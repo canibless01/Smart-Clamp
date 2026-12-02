@@ -37,7 +37,7 @@ Counts describe requirements, not a completion percentage. Partial items mix imp
 - [x] Populated building investigation → scoped utility visibility → owner request → support claim → inspection creation checked in the browser, including mobile.
 - [ ] Review all remaining populated/error/empty/long-content states manually. A route geometry check is not complete visual acceptance of every possible state.
 - [ ] Finish any UI exposed by the unfinished features below, keeping the approved layout and discoverability.
-- [ ] Perform actual deployment/browser/device acceptance, including intended mobile browsers/PWA/notifications, real provider flows and Lighthouse where required. Existing automated WCAG checks do not equal a production Lighthouse run.
+- [ ] Perform actual deployment/browser/device acceptance, including intended mobile browsers/PWA/notifications, real provider flows and Lighthouse where required. Four public states now scored 100/100 in Lighthouse accessibility against a local production build; private/populated/deployed states and manual acceptance remain.
 
 See [responsive audit](ui-overhaul/RESPONSIVE-AUDIT-2026-11-27.md), [screen coverage](ui-overhaul/SCREEN-COVERAGE.md), and [changed files](ui-overhaul/CHANGED-FILES.md).
 

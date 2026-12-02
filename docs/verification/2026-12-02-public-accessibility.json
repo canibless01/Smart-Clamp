@@ -1,0 +1,31 @@
+{
+  "environment": "isolated_local_production_build",
+  "category": "accessibility",
+  "checks": [
+    {
+      "route": "/login",
+      "score": 1,
+      "lighthouse_version": "12.8.2",
+      "failed_audits": []
+    },
+    {
+      "route": "/signup",
+      "score": 1,
+      "lighthouse_version": "12.8.2",
+      "failed_audits": []
+    },
+    {
+      "route": "/join",
+      "score": 1,
+      "lighthouse_version": "12.8.2",
+      "failed_audits": []
+    },
+    {
+      "route": "/",
+      "score": 1,
+      "lighthouse_version": "12.8.2",
+      "failed_audits": []
+    }
+  ],
+  "limitations": "Automated checks on these four public states only; not complete manual, deployed or assistive-technology acceptance."
+}

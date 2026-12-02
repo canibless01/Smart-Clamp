@@ -179,7 +179,7 @@ export default function PublicShell({
               ],
             ].map(([title, items]) => (
               <div className="footer-links" key={title as string}>
-                <h3>{title as string}</h3>
+                <h2>{title as string}</h2>
                 {(items as string[][]).map(([t, url]) => (
                   <Link key={url} href={url}>
                     {t}

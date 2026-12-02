@@ -496,3 +496,7 @@ Other screens were not restyled: this batch extends the History feature and pres
 ## 2 December 2026 — invited tenant setup
 
 Changed `apps/api/app/live_auth.py`, `apps/web/components/AuthPage.tsx`, `apps/web/app/account/complete-profile/page.tsx`, `apps/web/lib/signin.ts`, `apps/web/app/join/page.tsx`, API/browser invitation tests, the existing landlord journey URL expectation, runtime contract/generator and current register/handoff/verification documents. Existing layouts, branding and navigation are retained; other screens were not restyled because this batch repairs invited-account setup.
+
+## 2 December 2026 — footer accessibility
+
+`apps/web/components/PublicShell.tsx` and the matching two selectors in `apps/web/app/globals.css` correct the footer heading hierarchy without changing styling. Production rebuild and actual Lighthouse runs on home/login/signup/guest Join passed 100/100 for accessibility. Sanitized dated verification files and register/handoff notes updated. Other UI is retained.
