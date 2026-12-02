@@ -89,3 +89,7 @@ The frontend also needs a running API host. Set server-only `API_PROXY_TARGET` t
 ## 12. Account session metadata
 
 The API reads only the authenticated user’s rows from managed `auth.sessions`; the backend database role needs read access to that metadata. Never grant Auth-table reads to browser `anon`/`authenticated` roles. Refresh-session revocation goes through GoTrue (`logout?scope=others`), not SQL deletes. Already-issued access tokens may remain usable until expiry. Client descriptions are reported metadata and do not establish physical device identity. No new migration is needed for this feature.
+
+## 13. API serving capacity
+
+The API image includes its datastream and alert catalogs. Gunicorn uses threaded workers so bounded live streams do not serialize all sign-ins and ordinary requests. Optional settings: `GUNICORN_WORKERS` (default 2, range 1–32), `GUNICORN_THREADS` (default 8, range 2–128), `GUNICORN_TIMEOUT` (default 60 seconds, range 30–300), and `PORT` (default 5000). Size these for actual host resources and measured concurrent streams; defaults are not a fleet capacity guarantee. Access logs contain request ID, method, status and duration, without raw paths, queries or tokens. Configure equivalent redaction at the external proxy/hosting layer.
