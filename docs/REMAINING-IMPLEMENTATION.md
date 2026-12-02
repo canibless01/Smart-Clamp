@@ -5,9 +5,9 @@ Current working checkpoint: 2 December 2026 (Africa/Lagos), branch `ui-revamp`. 
 ## Current facts
 
 - A07 now has own-account session inventory and provider-backed sign-out-other-refresh-sessions. The current browser remains signed in; existing access tokens may remain usable until expiry.
-- Full isolated API suite: **101 tests, 100 passed, one dedicated SMTP class skipped**. Previous full main browser suite: **77 passed**. Current session/browser-refresh/three-size settings checks: **5 passed**. Production web build and native/protocol checks passed.
+- Full isolated API suite: **105 tests, 104 passed, one dedicated SMTP class skipped**. Previous full main browser suite: **77 passed**. Current session/browser-refresh/three-size settings checks: **5 passed**. Production web build and native/protocol checks passed.
 - These are local software checks with labelled, signed QA fixtures. No physical relay operation, genuine merchant charge, live review-account creation or manual publication occurred.
-- Local migrations are through **046**. The owner-relayed live Supabase receipt is through **039**. The actual external receipts remain in the other chat’s workspace and have not been read here.
+- Local migrations are through **047**. The owner-relayed live Supabase receipt is through **039**. The actual external receipts remain in the other chat’s workspace and have not been read here.
 - Target only: Supabase project `fmjzskjkvdbffwkiujnu`. No callable Supabase connector or configured remote administrative/runtime credentials were available in this implementation chat.
 - It would be inaccurate to say only SQL and environment variables remain. The feature-code checklist below still contains unfinished work.
 
@@ -43,7 +43,7 @@ See [responsive audit](ui-overhaul/RESPONSIVE-AUDIT-2026-11-27.md), [screen cove
 
 ## Database, configuration and deployment still required
 
-- [ ] Compare the live project’s migration names and SHA-256 values against the current checkout before applying anything. Relative to reported 039, pending development migrations are **040–046**. Do not reset the database or overwrite this branch’s 040 transport migration with the other chat’s conflicting draft sequence fix; the sequence fix here is 042.
+- [ ] Compare the live project’s migration names and SHA-256 values against the current checkout before applying anything. Relative to reported 039, pending development migrations are **040–047**. Do not reset the database or overwrite this branch’s 040 transport migration with the other chat’s conflicting draft sequence fix; the sequence fix here is 042.
 - [ ] Use the checksum-tracked [project SQL bundle](deployment/fmjzskjkvdbffwkiujnu-bootstrap.sql) and [target instructions](deployment/SUPABASE-fmjzskjkvdbffwkiujnu.md) when execution is authorised. No external migration was performed by this chat.
 - [ ] Configure and run the API and durable worker, database TLS/runtime credentials, canonical frontend/API origins and Next.js API proxy. Rebuild the frontend when changing rewrites/public variables. SQL alone does not host or connect these services.
 - [ ] Configure Supabase Auth Site URL/allowlisted callbacks, email/password, Google OAuth, SMTP and phone SMS. Last owner-relayed live findings: localhost Site URL, no approved redirects, Google/phone disabled, SMTP unset. Recheck rather than assuming unchanged.
@@ -61,7 +61,7 @@ Every non-Built Launch requirement is listed below; Partial items include remain
 ### A. Accounts and account lifecycle
 
 - [ ] **A06 — Role cards, invite-forced tenant role, enabled role discovery (Partial).** Customer role cards exist; finish invite-forced role/feature discovery before redirect. Deferred agent/referrer roles now default off server-side.
-- [ ] **A08 — Rate limits, lockout and security messaging (Partial).** Unify configurable bounded limits and genuine lockout states across all entry points.
+- [ ] **A08 — Rate limits, lockout and security messaging (Partial).** Shared database-backed attempt limits, retry windows and provider-throttle preservation implemented; deployed ingress/client attribution, approved capacities and provider limits remain acceptance work.
 - [ ] **A10 — Populated real review accounts for all roles (Missing).** Build guarded staging account/data provisioning, secure credential output and role journey matrix; no live fake metrology or real charges.
 
 ### B. Configuration, entitlements and rollout

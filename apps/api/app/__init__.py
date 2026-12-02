@@ -21,6 +21,11 @@ def create_app(settings=None):
     load_dotenv(root/'.env',override=False);load_dotenv(root/'apps/api/.env',override=False)
     app=Flask(__name__);app.json=JSONProvider(app);app.config.update(os.environ)
     if settings:app.config.update(settings)
+    hops=str(app.config.get('TRUSTED_PROXY_HOPS','0'))
+    if hops not in ('0','1','2'):raise ValueError('TRUSTED_PROXY_HOPS must be 0, 1 or 2')
+    if int(hops):
+        from werkzeug.middleware.proxy_fix import ProxyFix
+        app.wsgi_app=ProxyFix(app.wsgi_app,x_for=int(hops),x_proto=0,x_host=0,x_port=0,x_prefix=0)
     app.config['MAX_CONTENT_LENGTH']=3*1024*1024
     expected_migrations={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in (root/'database/migrations').glob('*.sql')}
     init_database(app)
@@ -35,14 +40,20 @@ def create_app(settings=None):
             raw=request.get_data(cache=True)
             if request.path!='/api/v1/ops/firmware/artifacts' and len(raw)>65536:raise DomainError('request_too_large','This request exceeds the endpoint limit.',413)
             if raw and not request.path.startswith('/api/v1/webhooks/') and not isinstance(request.get_json(),dict):raise DomainError('invalid_json','A JSON object is required.')
+        from .auth_limits import enforce
+        enforce()
     @app.after_request
     def finish(response):
+        if getattr(g,'auth_retry_after',None):response.headers['Retry-After']=str(g.auth_retry_after)
         response.headers['X-Request-Id']=getattr(g,'request_id','')
         response.headers['Cache-Control']='no-store, no-transform' if response.mimetype=='text/event-stream' else 'no-store'
         response.headers['X-Content-Type-Options']='nosniff'
         return response
     @app.errorhandler(DomainError)
-    def domain_error(e):return jsonify(code=e.code,message=e.message,request_id=getattr(g,'request_id','')),e.status
+    def domain_error(e):
+        body=dict(code=e.code,message=e.message,request_id=getattr(g,'request_id',''))
+        if getattr(g,'auth_retry_after',None):body['retry_after_seconds']=g.auth_retry_after
+        return jsonify(body),e.status
     @app.errorhandler(IntegrityError)
     def conflict(e):return jsonify(code='conflict',message='This operation conflicts with an existing record.',request_id=g.request_id),409
     @app.errorhandler(SQLAlchemyError)

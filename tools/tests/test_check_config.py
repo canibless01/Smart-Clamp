@@ -2,7 +2,7 @@
 import importlib.util,pathlib,unittest
 spec=importlib.util.spec_from_file_location('check_config',pathlib.Path(__file__).resolve().parents[1]/'check_config.py');config=importlib.util.module_from_spec(spec);spec.loader.exec_module(config)
 class AuthConfiguration(unittest.TestCase):
- def values(self):return {'DATABASE_URL':'postgresql://backend:fixture@db.example/smartclamp','SUPABASE_URL':'https://fmjzskjkvdbffwkiujnu.supabase.co','SUPABASE_ANON_KEY':'fixture-public-key','APP_ORIGIN':'https://smartclamp.example','LEGAL_TERMS_VERSION':'approved-v1','LEGAL_PRIVACY_VERSION':'approved-v1'}
+ def values(self):return {'DATABASE_URL':'postgresql://backend:fixture@db.example/smartclamp','SUPABASE_URL':'https://fmjzskjkvdbffwkiujnu.supabase.co','SUPABASE_ANON_KEY':'fixture-public-key','APP_ORIGIN':'https://smartclamp.example','LEGAL_TERMS_VERSION':'approved-v1','LEGAL_PRIVACY_VERSION':'approved-v1','AUTH_RATE_LIMIT_SECRET':'s'*32}
  def test_auth_profile_checks_only_required_identity_inputs(self):
   self.assertEqual(config.validate(self.values(),'auth'),([],[]))
   missing,invalid=config.validate({**self.values(),'EMAIL_ENABLED':'true','OTA_ENABLED':'true'},'auth');self.assertEqual((missing,invalid),([],[]))

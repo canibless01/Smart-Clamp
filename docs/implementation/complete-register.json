@@ -275,9 +275,9 @@
       "area": "A",
       "feature": "Rate limits, lockout and security messaging",
       "status": "Partial",
-      "evidence": "apps/api/app/live_auth.py; apps/api/app/providers.py",
-      "remaining": "Unify configurable bounded limits and genuine lockout states across all entry points.",
-      "settings": "Proposed: auth.rate_limits",
+      "evidence": "apps/api/app/auth_limits.py; apps/api/app/live_auth.py; apps/api/app/providers.py; apps/api/tests/test_auth_limits.py; apps/web/tests/session.spec.ts",
+      "remaining": "Shared configurable database-backed attempt caps, temporary retry windows and provider-429 preservation are implemented. Confirm deployed ingress client attribution, approved capacity and Supabase provider limits; no permanent account lockout is fabricated.",
+      "settings": "Current: AUTH_RATE_LIMIT_SECRET; AUTH_RATE_<GROUP>_NETWORK/CONTACT; TRUSTED_PROXY_HOPS",
       "source": "AtoZ P,R; supplement 1.1",
       "scope": "Launch",
       "lane": "Core"

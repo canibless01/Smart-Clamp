@@ -12,7 +12,7 @@ root=Path(__file__).resolve().parents[1]
 
 def validate(values,profile='full'):
     if profile not in ('auth','full'):raise ValueError('Unknown readiness profile')
-    required=['DATABASE_URL','SUPABASE_URL','SUPABASE_ANON_KEY','APP_ORIGIN','LEGAL_TERMS_VERSION','LEGAL_PRIVACY_VERSION']
+    required=['DATABASE_URL','SUPABASE_URL','SUPABASE_ANON_KEY','APP_ORIGIN','LEGAL_TERMS_VERSION','LEGAL_PRIVACY_VERSION','AUTH_RATE_LIMIT_SECRET']
     if profile=='full':required+=['DEVICE_HMAC_ENCRYPTION_KEY','PAYSTACK_SECRET_KEY','VTPASS_API_KEY','VTPASS_SECRET_KEY','PAYMENT_FEE_BPS','PAYMENT_FIXED_FEE_KOBO','PLATFORM_MARKUP_BPS','REPORT_SIGNING_KEY_FILE']
     if profile=='full' and values.get('SMS_ENABLED')=='true':required+=['AT_USERNAME','AT_API_KEY','AT_SENDER_ID']
     if profile=='full' and values.get('EMAIL_ENABLED')=='true':required+=['RESEND_API_KEY','RESEND_WEBHOOK_SECRET','EMAIL_FROM','EMAIL_ENCRYPTION_KEY']
@@ -21,6 +21,12 @@ def validate(values,profile='full'):
     if profile=='full' and values.get('ONESIGNAL_EMAIL_ENABLED')=='true':required+=['ONESIGNAL_APP_ID','ONESIGNAL_REST_API_KEY']
     if profile=='full' and values.get('ONESIGNAL_PUSH_ENABLED')=='true':required+=['ONESIGNAL_APP_ID','ONESIGNAL_REST_API_KEY','PUSH_ENCRYPTION_KEY']
     missing=[name for name in required if not values.get(name)];invalid=[]
+    if str(values.get('TRUSTED_PROXY_HOPS','0')) not in ('0','1','2'):invalid.append('TRUSTED_PROXY_HOPS must be 0, 1 or 2')
+    sys.path.insert(0,str(root/'apps/api'))
+    from app.auth_limits import settings as auth_limit_settings
+    if values.get('AUTH_RATE_LIMIT_SECRET'):
+        try:auth_limit_settings(values)
+        except ValueError as exc:invalid.append(str(exc))
     for name in ('LEGAL_TERMS_VERSION','LEGAL_PRIVACY_VERSION'):
         if values.get(name) and (values[name].lower().startswith('preview') or len(values[name])>100):invalid.append(name+' must identify an approved published legal document, not a preview')
     if profile=='full' and not values.get('VTPASS_ELECTRICITY_SERVICES_JSON') and not values.get('VTPASS_ELECTRICITY_SERVICE_ID'):missing.append('VTPASS_ELECTRICITY_SERVICES_JSON (or single service ID)')

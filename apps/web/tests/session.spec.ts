@@ -58,3 +58,15 @@ test("real auth/database: refresh transport failure retains the login and retrie
   await page.unroute("**/api/v1/auth/refresh"); await page.getByRole("button", { name: "Try again", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Usage history", exact: true })).toBeVisible();
 });
+
+test("real auth/database: refresh throttling retains the login and retries safely", async ({ page }) => {
+  test.skip(!fixture, "Requires isolated real GoTrue/API/database services."); const f = JSON.parse(fs.readFileSync(fixture!, "utf8"));
+  await page.goto("/login"); await page.getByLabel("Phone number").fill(f.owner.phone); await page.getByLabel("Password", { exact: true }).fill(f.owner.password);
+  await page.getByRole("button", { name: "Log in", exact: true }).click(); await expect(page).toHaveURL(/dashboard/);
+  await page.evaluate(() => localStorage.removeItem("smartclamp_token"));
+  await page.route("**/api/v1/auth/refresh", r => r.fulfill({status:429,headers:{"Retry-After":"1"},json:{code:"rate_limited",message:"Wait and retry.",retry_after_seconds:1}})); await page.goto("/history");
+  await expect(page.getByRole("heading", { name: "We couldn’t verify your workspace.", exact: true })).toBeVisible();
+  expect(await page.evaluate(() => !!localStorage.getItem("smartclamp_refresh_token"))).toBeTruthy();
+  await page.unroute("**/api/v1/auth/refresh"); await page.getByRole("button", { name: "Try again", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Usage history", exact: true })).toBeVisible();
+});

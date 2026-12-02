@@ -77,6 +77,11 @@ class LiveIntegration(unittest.TestCase):
         if not q['name'].startswith('smartclamp-qa-'):raise RuntimeError('Refusing a non-QA target')
         cls.qa=q;cls.key=Fernet.generate_key();cls.http=ThreadingHTTPServer(('127.0.0.1',0),ProviderFixture);cls.thread=threading.Thread(target=cls.http.serve_forever,daemon=True);cls.thread.start();provider='http://127.0.0.1:'+str(cls.http.server_port)
         cls.settings={'TESTING':True,'DATABASE_URL':f"postgresql://postgres:{q['password']}@127.0.0.1:{q['port']}/smartclamp",'SUPABASE_AUTH_URL':f"http://127.0.0.1:{q.get('auth_port',15433)}",'SUPABASE_ANON_KEY':q['anon_key'],'DEVICE_HMAC_ENCRYPTION_KEY':cls.key.decode(),'PAYSTACK_API_URL':provider,'VTPASS_API_URL':provider,'PAYSTACK_SECRET_KEY':'test-fixture-not-a-merchant-key','VTPASS_API_KEY':'test-only','VTPASS_SECRET_KEY':'test-only','VTPASS_ELECTRICITY_SERVICE_ID':'test-electricity','APP_ORIGIN':'http://localhost:3000','PAYMENT_FEE_BPS':'0','PAYMENT_FIXED_FEE_KOBO':'0','PLATFORM_MARKUP_BPS':'0'}
+        cls.settings['AUTH_RATE_LIMIT_SECRET']=secrets.token_hex(32)
+        from app.auth_limits import GROUPS
+        for name,network,contact in GROUPS.values():
+            cls.settings['AUTH_RATE_'+name+'_NETWORK']='10000'
+            if contact is not None:cls.settings['AUTH_RATE_'+name+'_CONTACT']='10000'
         cls.app=create_app(cls.settings)
     @classmethod
     def tearDownClass(cls):cls.http.shutdown();cls.http.server_close();cls.app.db_engine.dispose()

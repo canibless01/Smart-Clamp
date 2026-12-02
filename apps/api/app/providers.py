@@ -2,7 +2,7 @@
 import re,json
 from urllib.parse import urlparse
 import requests
-from flask import current_app,request,has_request_context
+from flask import current_app,request,has_request_context,g
 from .db import DomainError
 
 def config(name):
@@ -10,12 +10,16 @@ def config(name):
     if not value:raise DomainError('integration_not_configured',f'{name} must be configured before this service can be used.',503)
     return value
 
-def call(url,method='GET',headers=None,payload=None,params=None):
+def call(url,method='GET',headers=None,payload=None,params=None,auth_retry=False):
     parsed=urlparse(url)
     if parsed.scheme!='https' and not(current_app.testing and parsed.scheme=='http' and parsed.hostname in ('127.0.0.1','localhost')):
         raise DomainError('invalid_provider_configuration','Provider connections require HTTPS.',503)
     try:
         res=requests.request(method,url,headers=headers,json=payload,params=params,timeout=(5,20),allow_redirects=False)
+        if auth_retry and res.status_code==429:
+            retry=res.headers.get('Retry-After','')
+            if retry.isdigit() and 1<=int(retry)<=3600 and has_request_context():g.auth_retry_after=int(retry)
+            raise DomainError('provider_rate_limited','The sign-in provider requests a pause. Wait and retry; your session has not been declared invalid.',429)
         data={} if res.status_code==204 else res.json()
     except (requests.RequestException,ValueError):raise DomainError('provider_unavailable','The connected provider could not complete the request.',503)
     if res.status_code>=500:raise DomainError('provider_unavailable','The connected provider is temporarily unavailable.',503)
@@ -29,7 +33,7 @@ def auth_request(path,method='GET',payload=None,token=None):
         agent=request.headers.get('User-Agent','')[:512]
         if agent and all(32<=ord(character)<=126 for character in agent):headers['User-Agent']=agent
     try:
-        return call((current_app.config.get('SUPABASE_AUTH_URL') or config('SUPABASE_URL').rstrip('/')+'/auth/v1').rstrip('/')+'/'+path,method,headers,payload)
+        return call((current_app.config.get('SUPABASE_AUTH_URL') or config('SUPABASE_URL').rstrip('/')+'/auth/v1').rstrip('/')+'/'+path,method,headers,payload,auth_retry=True)
     except DomainError as e:
         if e.code=='provider_rejected' and path.startswith(('token','user','verify')):raise DomainError('unauthorized','The sign-in or verification details were not accepted.',401)
         raise

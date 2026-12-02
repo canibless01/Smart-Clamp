@@ -29,3 +29,5 @@
 | Later utilities/accessories | Server gates/unavailable pages | Default-off utility/accessory/provider flags and approved utility-specific fees/capabilities |
 
 Operational configuration must remain distinct from cryptographic/security invariants: do not create a switch that disables signatures, exposes device secrets, bypasses RLS/ownership, fabricates a physical receipt or exceeds a qualified component's electrical rating. Configurable values require validated types/bounds and appropriate delegated authority.
+
+Authentication security now uses `AUTH_RATE_LIMIT_SECRET`, bounded `AUTH_RATE_<GROUP>_NETWORK/CONTACT` caps and explicit `TRUSTED_PROXY_HOPS`; see launch inputs section 14. Migration 047 is locally tested only. Provider throttles preserve unavailable-vs-invalid session semantics.

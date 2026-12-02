@@ -14,7 +14,7 @@ The latest project health check returned HTTP 401. No callable Supabase tool or 
 
 ## Prepared migration
 
-[Review the complete 001–046 SQL bundle](fmjzskjkvdbffwkiujnu-bootstrap.sql).
+[Review the complete 001–047 SQL bundle](fmjzskjkvdbffwkiujnu-bootstrap.sql).
 It contains all current migration files, original SHA-256 checksums and a single
 transaction. It refuses untracked public tables or unknown migration history,
 skips matching applied migrations and stops on checksum drift. It creates no

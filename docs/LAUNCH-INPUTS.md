@@ -14,7 +14,7 @@ Choose one secure administration route:
 
 A project URL, anon/publishable key or service-role HTTP API key alone is **not** a Management API SQL credential. Service-role keys do not substitute for the database password or management access token. The project URL is already known; do not create another project.
 
-Prepared SQL: `docs/deployment/fmjzskjkvdbffwkiujnu-bootstrap.sql`, currently through migration 046. It checks migration hashes and refuses unknown/untracked schema state. The owner reports external 001–039 execution by the connected chat with matching checksums. Development migrations 040–046 have run only in isolated QA here. Wait for the single final consolidated handoff before further external SQL. See `docs/deployment/SUPABASE-fmjzskjkvdbffwkiujnu.md` for the exact commands.
+Prepared SQL: `docs/deployment/fmjzskjkvdbffwkiujnu-bootstrap.sql`, currently through migration 047. It checks migration hashes and refuses unknown/untracked schema state. The owner reports external 001–039 execution by the connected chat with matching checksums. Development migrations 040–047 have run only in isolated QA here. Wait for the single final consolidated handoff before further external SQL. See `docs/deployment/SUPABASE-fmjzskjkvdbffwkiujnu.md` for the exact commands.
 
 Runtime API also needs `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `DATABASE_URL`. Configure Supabase Auth's site URL and approved redirect URLs for the actual frontend domain.
 
@@ -93,3 +93,13 @@ The API reads only the authenticated user’s rows from managed `auth.sessions`;
 ## 13. API serving capacity
 
 The API image includes its datastream and alert catalogs. Gunicorn uses threaded workers so bounded live streams do not serialize all sign-ins and ordinary requests. Optional settings: `GUNICORN_WORKERS` (default 2, range 1–32), `GUNICORN_THREADS` (default 8, range 2–128), `GUNICORN_TIMEOUT` (default 60 seconds, range 30–300), and `PORT` (default 5000). Size these for actual host resources and measured concurrent streams; defaults are not a fleet capacity guarantee. Access logs contain request ID, method, status and duration, without raw paths, queries or tokens. Configure equivalent redaction at the external proxy/hosting layer.
+
+## 14. Shared authentication throttles
+
+Migration 047 adds backend-only rate buckets. Set `AUTH_RATE_LIMIT_SECRET` to a unique random value of 32–512 characters (for example, securely generate 32 random bytes encoded as hex), shared across API instances. Never expose it as a public frontend variable. Missing/invalid security configuration makes Auth entry points unavailable; it does not create an in-memory success fallback. Rotating this secret resets effective buckets.
+
+Limits count attempts per fixed UTC minute, including rejected credentials, and commit before calling Auth. Defaults (network/contact): login 30/10, signup 10/5, verification 30/10, recovery 10/5; refresh 120, OAuth 30, other account mutations 30, and Auth GET requests 120 are network-only. Overrides use `AUTH_RATE_<GROUP>_NETWORK` and, where supported, `_CONTACT`, integer 1–10000. Groups are `LOGIN`, `SIGNUP`, `VERIFY`, `RECOVERY`, `REFRESH`, `OAUTH`, `ACCOUNT`, `READ`. Logout is exempt. IPv6 network counting groups /64 addresses. Fixed windows permit bursts across a minute boundary; these are application controls, not DDoS capacity guarantees. Supabase's own limits still apply.
+
+The API persists HMAC bucket identifiers, counters and expiry times, never raw contacts, IPs, passwords or tokens. Expired buckets are eligible for bounded cleanup on subsequent authentication traffic. Responses include HTTP 429, `Retry-After` and `retry_after_seconds` when the retry interval is known. Provider throttles remain 429 and do not invalidate a retained refresh session.
+
+`TRUSTED_PROXY_HOPS=0` ignores forwarded IP headers. Set 1 or 2 only when the actual trusted ingress strips/rebuilds `X-Forwarded-For` and direct API access is blocked; specify the exact trusted hop count. Do not trust arbitrary caller headers. Without ingress configuration, proxied users share the proxy's network allowance. Verify actual client attribution and limits on the deployed path. This setting does not trust forwarded hosts or schemes.
