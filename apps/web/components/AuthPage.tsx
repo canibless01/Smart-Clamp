@@ -14,6 +14,7 @@ export default function AuthPage({ signup = false }: { signup?: boolean }) {
   const [returnTo, setReturnTo] = useState("");
   const [options,setOptions]=useState<any>(null);
   const [consent,setConsent]=useState(false);
+  const [invitation,setInvitation]=useState('');
   useEffect(()=>{const controller=new AbortController();fetch(`${API_BASE}/auth/options`,{signal:controller.signal,cache:"no-store"}).then(async r=>{if(r.ok)setOptions(await r.json());}).catch(()=>{});return()=>controller.abort();},[]);
   useEffect(() => { setReady(true); setReturnTo(new URLSearchParams(location.search).get("next") || ""); }, []);
   const [form, setForm] = useState({
@@ -30,6 +31,8 @@ export default function AuthPage({ signup = false }: { signup?: boolean }) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   useEffect(() => {
     if (signup) {
+      const pending=sessionStorage.getItem('smartclamp_invitation');
+      if(pending){setInvitation(pending);setForm(f=>({...f,role:'tenant'}));return;}
       const role = new URLSearchParams(location.search).get("setup");
       if (role && ["landlord", "tenant", "homeowner"].includes(role))
         setForm((f) => ({ ...f, role }));
@@ -67,7 +70,7 @@ export default function AuthPage({ signup = false }: { signup?: boolean }) {
             verification
               ? { ...contact, code }
               : signup
-                ? { ...contact, password:form.password, full_name:form.full_name, role:form.role, accepted_terms:consent, terms_version:options?.terms_version, privacy_version:options?.privacy_version }
+                ? { ...contact, password:form.password, full_name:form.full_name, role:invitation?'tenant':form.role, ...(invitation?{invitation_token:invitation}:{}), accepted_terms:consent, terms_version:options?.terms_version, privacy_version:options?.privacy_version }
                 : { ...contact, password: form.password },
           ),
           signal: controller.signal,
@@ -134,7 +137,8 @@ export default function AuthPage({ signup = false }: { signup?: boolean }) {
               ? "First, tell us a little about your setup."
               : "Log in to pick up where you left off."}
           </p>
-          {signup && (
+          {signup && invitation && <p>Joining a room · tenant setup. <button type="button" className="text-link" onClick={()=>{sessionStorage.removeItem('smartclamp_invitation');setInvitation('');setForm(f=>({...f,role:'homeowner'}));}}>Continue without this invitation</button></p>}
+          {signup && !invitation && (
             <div
               className="auth-role-options"
               role="group"

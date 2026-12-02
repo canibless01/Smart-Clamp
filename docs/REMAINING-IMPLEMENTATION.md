@@ -5,7 +5,7 @@ Current working checkpoint: 2 December 2026 (Africa/Lagos), branch `ui-revamp`. 
 ## Current facts
 
 - A07 now has own-account session inventory and provider-backed sign-out-other-refresh-sessions. The current browser remains signed in; existing access tokens may remain usable until expiry.
-- Full isolated API suite: **107 tests, 106 passed, one dedicated SMTP class skipped**. Previous full main browser suite: **77 passed**. Current session/browser-refresh/three-size settings checks: **5 passed**. Production web build and native/protocol checks passed.
+- Full isolated API suite: **110 tests, 109 passed, one dedicated SMTP class skipped**. Previous full main browser suite: **77 passed**. Current session/browser-refresh/three-size settings checks: **5 passed**. Production web build and native/protocol checks passed.
 - These are local software checks with labelled, signed QA fixtures. No physical relay operation, genuine merchant charge, live review-account creation or manual publication occurred.
 - Local migrations are through **047**. The owner-relayed live Supabase receipt is through **039**. The actual external receipts remain in the other chat’s workspace and have not been read here.
 - Target only: Supabase project `fmjzskjkvdbffwkiujnu`. No callable Supabase connector or configured remote administrative/runtime credentials were available in this implementation chat.
@@ -17,7 +17,7 @@ Counts describe requirements, not a completion percentage. Partial items mix imp
 
 | Scope | Built | Partial | Stub | Missing | Total |
 |---|---:|---:|---:|---:|---:|
-| Launch | 61 | 85 | 3 | 39 | 188 |
+| Launch | 62 | 84 | 3 | 39 | 188 |
 | Deferred | 0 | 5 | 5 | 26 | 36 |
 
 ## Immediate next implementation priorities
@@ -60,7 +60,7 @@ Every non-Built Launch requirement is listed below; Partial items include remain
 
 ### A. Accounts and account lifecycle
 
-- [ ] **A06 — Role cards, invite-forced tenant role, enabled role discovery (Partial).** Customer role cards exist; finish invite-forced role/feature discovery before redirect. Deferred agent/referrer roles now default off server-side.
+- [x] **A06 — Role cards, invite-forced tenant setup and enabled role discovery (Built).** New invited users retain tenant setup through signup/profile completion and return to explicit room acceptance. Existing roles stay unchanged; deferred agent/referrer roles stay off. Deployed Google acceptance remains required.
 - [ ] **A08 — Rate limits, lockout and security messaging (Partial).** Shared database-backed attempt limits, retry windows and provider-throttle preservation implemented; deployed ingress/client attribution, approved capacities and provider limits remain acceptance work.
 - [ ] **A10 — Populated real review accounts for all roles (Missing).** Build guarded staging account/data provisioning, secure credential output and role journey matrix; no live fake metrology or real charges.
 

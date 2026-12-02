@@ -492,3 +492,7 @@ Shared styling affects form bounds/wrapping across pages. Individual page design
 - Current register, remaining checklist, provenance and verification/handoff documents updated.
 
 Other screens were not restyled: this batch extends the History feature and preserves the approved UI.
+
+## 2 December 2026 — invited tenant setup
+
+Changed `apps/api/app/live_auth.py`, `apps/web/components/AuthPage.tsx`, `apps/web/app/account/complete-profile/page.tsx`, `apps/web/lib/signin.ts`, `apps/web/app/join/page.tsx`, API/browser invitation tests, the existing landlord journey URL expectation, runtime contract/generator and current register/handoff/verification documents. Existing layouts, branding and navigation are retained; other screens were not restyled because this batch repairs invited-account setup.

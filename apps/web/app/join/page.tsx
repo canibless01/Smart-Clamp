@@ -10,9 +10,10 @@ export default function Page() {
     [busy, setBusy] = useState(false),
     [done, setDone] = useState(false);
   useEffect(() => {
-    const invited = new URLSearchParams(location.search).get("token") || "";
+    const invited = new URLSearchParams(location.search).get("token") || sessionStorage.getItem("smartclamp_invitation") || "";
     setToken(invited);
     if (invited) sessionStorage.setItem("smartclamp_invitation", invited);
+    if(invited)history.replaceState(null,"","/join");
     setSignedIn(hasSession());
   }, []);
   return (
@@ -68,6 +69,7 @@ export default function Page() {
             {busy ? "Joining…" : "Join my room"}
           </button>
         )}
+        {!done&&token&&<button type="button" className="btn btn-secondary" disabled={busy} onClick={()=>{sessionStorage.removeItem('smartclamp_invitation');setToken('');location.assign(signedIn?'/settings':'/');}}>Continue without this invitation</button>}
         {status && <p role="alert">{status}</p>}
       </div>
     </PublicShell>

@@ -1063,6 +1063,10 @@ paths:
             schema:
               type: object
               properties:
+                invitation_token:
+                  type: string
+                  minLength: 32
+                  maxLength: 128
                 full_name: *id001
                 role: *id001
                 accepted_terms:
@@ -1801,6 +1805,10 @@ paths:
                 password:
                   type: string
                   minLength: 8
+                invitation_token:
+                  type: string
+                  minLength: 32
+                  maxLength: 128
                 role:
                   type: string
                   enum:

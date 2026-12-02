@@ -51,7 +51,7 @@ test("real auth/database: landlord creates room, links device, invites resident 
     .getByLabel("Password", { exact: true })
     .fill(fixture.tenant.password);
   await page.getByRole("button", { name: "Log in", exact: true }).click();
-  await expect(page).toHaveURL(/\/join\?token=/);
+  await expect(page).toHaveURL(/\/join$/);
   await page.getByRole("button", { name: "Join my room" }).click();
   await expect(
     page.getByText("You have joined your room.", { exact: true }),

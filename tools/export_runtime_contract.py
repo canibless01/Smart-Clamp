@@ -44,11 +44,11 @@ for path in ['/auth/signup','/auth/login']:
     props={'phone':{'type':'string','pattern':r'^\+[1-9]\d{7,14}$'},'email':{'type':'string','format':'email'},'password':{'type':'string','minLength':8}}
     required=['password']
     if path.endswith('signup'):
-        props.update({'role':{'type':'string','enum':['homeowner','tenant','landlord','agent','referrer']},'full_name':string,'accepted_terms':{'type':'boolean','enum':[True]},'terms_version':string,'privacy_version':string})
+        props.update({'invitation_token':{'type':'string','minLength':32,'maxLength':128},'role':{'type':'string','enum':['homeowner','tenant','landlord','agent','referrer']},'full_name':string,'accepted_terms':{'type':'boolean','enum':[True]},'terms_version':string,'privacy_version':string})
         required+=['role','full_name','accepted_terms','terms_version','privacy_version']
     body(path,'post',props,required)
     paths[path]['post']['requestBody']['content']['application/json']['schema']['oneOf']=[{'required':['phone'],'not':{'required':['email']}},{'required':['email'],'not':{'required':['phone']}}]
-body('/auth/onboarding','post',{'full_name':string,'role':string,'accepted_terms':{'type':'boolean','enum':[True]},'terms_version':string,'privacy_version':string},['full_name','accepted_terms','terms_version','privacy_version'])
+body('/auth/onboarding','post',{'invitation_token':{'type':'string','minLength':32,'maxLength':128},'full_name':string,'role':string,'accepted_terms':{'type':'boolean','enum':[True]},'terms_version':string,'privacy_version':string},['full_name','accepted_terms','terms_version','privacy_version'])
 body('/auth/oauth/start','post',{'code_challenge':string,'flow_id':string},['code_challenge','flow_id'])
 body('/auth/oauth/exchange','post',{'code':string,'code_verifier':string},['code','code_verifier'])
 for path in ['/auth/email/enroll','/auth/email/verify']:

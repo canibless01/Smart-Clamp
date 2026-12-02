@@ -64,6 +64,13 @@ def session_response(data,c):
             'user_id':uid,'role':p['role'] if p else None,'subscription_tier':p['subscription_tier'] if p else 'free',
             'onboarding_required':not p or not p['onboarding_completed_at']}
 
+def invitation_setup(c,token):
+    if not isinstance(token,str) or not 32<=len(token)<=128:
+        raise DomainError('invitation_invalid','This room invitation is invalid or expired. Ask for a new link.',404)
+    invitation=one(c,"SELECT id FROM invitations WHERE token=:token AND accepted_at IS NULL AND revoked_at IS NULL AND expires_at>now()",token=token)
+    if not invitation:raise DomainError('invitation_invalid','This room invitation is invalid or expired. Ask for a new link.',404)
+    return 'tenant'
+
 @bp.get('/api/v1/auth/options')
 def auth_options():
     settings=auth_request('settings');external=settings.get('external') or {}
@@ -72,6 +79,8 @@ def auth_options():
 @bp.post('/api/v1/auth/signup')
 def signup():
     d=request.get_json() or {};phone=str(d.get('phone','')).replace(' ','');email=str(d.get('email','')).strip().lower();role=d.get('role','tenant');name=str(d.get('full_name','')).strip()
+    if 'invitation_token' in d:
+        with transaction() as c:role=invitation_setup(c,d['invitation_token'])
     if role not in enabled_public_roles():raise DomainError('forbidden','Professional or utility roles require an invitation.',403)
     require_consent(d)
     if bool(phone)==bool(email) or (phone and not re.fullmatch(r'\+[1-9]\d{7,14}',phone)) or (email and not re.fullmatch(r'[^\s@]+@[^\s@]+\.[^\s@]+',email)) or not isinstance(d.get('password'),str) or len(d['password'])<8 or not 1<=len(name)<=160:
@@ -112,6 +121,10 @@ def onboarding():
         if request.method=='GET':
             return jsonify(full_name=p['full_name'] if p else (user.get('user_metadata') or {}).get('full_name',''),role=p['role'] if p else None,email=email,phone=phone,**legal_versions())
         d=request.get_json() or {};require_consent(d);name=str(d.get('full_name','')).strip();role=d.get('role','homeowner')
+        if 'invitation_token' in d:
+            invited_role=invitation_setup(c,d['invitation_token'])
+            if p and p['role']!=invited_role:raise DomainError('tenant_account_required','Use a tenant account for this invitation, or continue without the invitation. Your existing workspace has not been changed.',409)
+            role=invited_role
         if not 1<=len(name)<=160:raise DomainError('validation_error','Enter your full name.')
         if not phone and not email:raise DomainError('verification_required','Verify an email or phone with your sign-in provider.',403)
         if not p and role not in enabled_public_roles():raise DomainError('forbidden','This account type requires an invitation.',403)
