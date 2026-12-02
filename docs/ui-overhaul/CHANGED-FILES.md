@@ -482,3 +482,13 @@ Shared styling affects form bounds/wrapping across pages. Individual page design
 - `docs/NEXT-CHAT-PROMPT.md`
 - `docs/LAUNCH-INPUTS.md`
 - `docs/ui-overhaul/SCREEN-COVERAGE.md`
+
+## 2 December 2026 — measurement history
+
+- `apps/web/app/history/page.tsx`: date filtering, stable older/newer pagination, loaded-page qualification; approved shell, typography, charts and tables retained.
+- `apps/api/app/measurement_history.py`, `apps/api/app/live_resources.py`: scoped pages and traversal cutoff.
+- `apps/api/tests/test_measurement_history.py`, `apps/web/tests/measurement-history.spec.ts`: signed observations, cursor/scope checks and responsive UI journey.
+- `tools/browser_qa.py`, `tools/export_runtime_contract.py`, `contracts/runtime-openapi.yaml`: opt-in 105-reading QA fixture and documented query parameters.
+- Current register, remaining checklist, provenance and verification/handoff documents updated.
+
+Other screens were not restyled: this batch extends the History feature and preserves the approved UI.

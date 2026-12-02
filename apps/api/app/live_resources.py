@@ -210,8 +210,8 @@ def details(device_id):
 def history(device_id):
     with transaction() as c:
         d=device(c,g.actor,device_id)
-        # A current tenant sees only its active occupancy interval, even if the device predates it.
-        return page(rows(c,"""SELECT r.id,r.occurred_at_ms,r.quality,r.clock_quality,r.voltage_mv,r.current_ma,r.real_power_mw,r.import_mwh,r.export_mwh FROM readings r WHERE r.device_id=:id AND(CAST(:since AS timestamptz) IS NULL OR r.occurred_at_ms>=extract(epoch FROM CAST(:since AS timestamptz))*1000) ORDER BY r.occurred_at_ms DESC NULLS LAST LIMIT :limit""",id=device_id,role=g.actor['role'],room=d['room_id'],uid=g.actor['id'],since=reading_since(c,g.actor,d),limit=limit()))
+        from .measurement_history import measurement_page
+        return jsonify(measurement_page(c,g.actor,d))
 
 @bp.get('/api/v1/feature-flags/active')
 @authenticated

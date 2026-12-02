@@ -4988,6 +4988,33 @@ paths:
         required: true
         schema:
           type: string
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 50
+      - name: cursor
+        in: query
+        schema:
+          type: string
+          maxLength: 2048
+        description: Opaque page reference bound to device/date filters. Each page
+          rechecks current scope.
+      - name: from_ms
+        in: query
+        schema:
+          type: integer
+          minimum: 0
+        description: Inclusive timestamp in milliseconds; requires to_ms.
+      - name: to_ms
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+        description: Exclusive timestamp in milliseconds; requires from_ms. Unknown
+          timestamps cannot be placed in the range.
   /devices/{device_id}/relay:
     post:
       operationId: live_devices_relay_post_devices_device_id_relay

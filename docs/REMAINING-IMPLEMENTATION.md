@@ -5,7 +5,7 @@ Current working checkpoint: 2 December 2026 (Africa/Lagos), branch `ui-revamp`. 
 ## Current facts
 
 - A07 now has own-account session inventory and provider-backed sign-out-other-refresh-sessions. The current browser remains signed in; existing access tokens may remain usable until expiry.
-- Full isolated API suite: **105 tests, 104 passed, one dedicated SMTP class skipped**. Previous full main browser suite: **77 passed**. Current session/browser-refresh/three-size settings checks: **5 passed**. Production web build and native/protocol checks passed.
+- Full isolated API suite: **107 tests, 106 passed, one dedicated SMTP class skipped**. Previous full main browser suite: **77 passed**. Current session/browser-refresh/three-size settings checks: **5 passed**. Production web build and native/protocol checks passed.
 - These are local software checks with labelled, signed QA fixtures. No physical relay operation, genuine merchant charge, live review-account creation or manual publication occurred.
 - Local migrations are through **047**. The owner-relayed live Supabase receipt is through **039**. The actual external receipts remain in the other chat’s workspace and have not been read here.
 - Target only: Supabase project `fmjzskjkvdbffwkiujnu`. No callable Supabase connector or configured remote administrative/runtime credentials were available in this implementation chat.
@@ -85,7 +85,7 @@ Every non-Built Launch requirement is listed below; Partial items include remain
 
 ### D. Daily dashboard and measured history
 
-- [ ] **D05 — Historical charts, counter labels and exact readings (Partial).** Pagination, zoom/brush, compare usage periods and event-window links.
+- [ ] **D05 — Historical charts, counter labels and exact readings (Partial).** Stable pagination and Lagos date filtering are implemented and tested. Zoom/brush, equal-period usage comparison and event-window links remain.
 - [ ] **D07 — Source-backed peaks, daily/monthly energy and typical-hour comparison (Partial).** Complete aggregation/coverage and comparison UI without inventing gaps.
 - [ ] **D08 — First-link onboarding/checklist and sensory sequence (Partial).** Real account first-run state, checklist persistence and reported-data-only welcome progression.
 - [ ] **D09 — Unified meter-only, clamp-only and combined account view (Partial).** Meter-only history/manual entries in one source-aware dashboard; no voltage/relay invented for meter-only accounts.

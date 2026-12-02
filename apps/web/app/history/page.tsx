@@ -6,76 +6,49 @@ import { useState, useEffect } from "react";
 import RecordWorkspace, { RecordTable } from "@/components/RecordWorkspace";
 import { apiFetch, formatKwh } from "@/lib/api";
 function Readings({ id }: { id: string }) {
-  const live=useWorkspaceLive(),observation=live.snapshot?.context.devices?.find((device:any)=>device.id===id)?.measurement,changeKey=observation?String(observation.observed_at)+"|"+String(observation.value)+"|"+String(observation.quality):"";
-  const [items, setItems] = useState<any[]>([]),
-    [error, setError] = useState(""),
-    [loading, setLoading] = useState(true);
-  useEffect(() => {
-    setLoading(true);
-    setError("");
-    const c = new AbortController();
-    const fetchReadings=()=>apiFetch(`/devices/${id}/events`, { signal: c.signal })
-      .then((d) => setItems(d.items))
-      .catch((e) => {
-        if (!c.signal.aborted) setError(e.message);
-      })
-      .finally(() => {
-        if (!c.signal.aborted) setLoading(false);
-      });
-    void fetchReadings();
-
-    return () => {c.abort();};
-  }, [id,changeKey]);
-  return (
-    <section className="card">
-      {error ? (
-        <p role="alert">{error}</p>
-      ) : loading ? (
-        <p role="status">Loading measurements…</p>
-      ) : (
-        <>
-          <ElectricalTrends samples={items.slice().reverse().map(r=>({at:r.occurred_at_ms,voltage:r.quality==='valid'&&r.clock_quality==='trusted'&&r.voltage_mv!=null?r.voltage_mv/1000:null,current:r.quality==='valid'&&r.clock_quality==='trusted'&&r.current_ma!=null?r.current_ma/1000:null,power:r.quality==='valid'&&r.clock_quality==='trusted'&&r.real_power_mw!=null?r.real_power_mw/1000:null}))}/>
-          <details className="instrument-data"><summary>Measurement records</summary><RecordTable
-            items={items}
-            columns={[
-              {
-                key: "occurred_at_ms",
-                label: "Time (Lagos)",
-                render: (r) =>
-                  r.occurred_at_ms
-                    ? new Date(r.occurred_at_ms).toLocaleString("en-NG", {
-                        timeZone: "Africa/Lagos",
-                      })
-                    : "Unknown",
-              },
-              {
-                key: "real_power_mw",
-                label: "Measured power",
-                render: (r) =>
-                  r.real_power_mw === null
-                    ? "Unavailable"
-                    : `${r.real_power_mw / 1000} W`,
-              },
-              {
-                key: "import_mwh",
-                label: "Cumulative import",
-                render: (r) =>
-                  r.import_mwh === null
-                    ? "Unavailable"
-                    : formatKwh(r.import_mwh),
-              },
-              { key: "quality", label: "Quality" },
-              { key: "clock_quality", label: "Clock confidence" },
-            ]}
-          />
-          </details><p>
-            Cumulative counters are not period totals. Gaps remain unknown; they
-            are not converted to zero usage. Showing up to 50 recent records.
-          </p>
-        </>
-      )}
-    </section>
-  );
+  const live=useWorkspaceLive(),observation=live.snapshot?.context.devices?.find((device:any)=>device.id===id)?.measurement;
+  const [items,setItems]=useState<any[]>([]),[error,setError]=useState(''),[loading,setLoading]=useState(true);
+  const [start,setStart]=useState(''),[end,setEnd]=useState(''),[range,setRange]=useState<{from_ms?:number;to_ms?:number}>({});
+  const [cursors,setCursors]=useState<(string|null)[]>([null]),[pageIndex,setPageIndex]=useState(0),[next,setNext]=useState<string|null>(null),[refresh,setRefresh]=useState(0);
+  const changeKey=pageIndex===0&&range.from_ms===undefined&&observation?String(observation.observed_at)+'|'+String(observation.value)+'|'+String(observation.quality):'';
+  const cursor=cursors[pageIndex];
+  useEffect(()=>{
+    const controller=new AbortController();setLoading(true);setError('');
+    const query=new URLSearchParams({limit:'100'});
+    if(cursor)query.set('cursor',cursor);
+    if(range.from_ms!==undefined){query.set('from_ms',String(range.from_ms));query.set('to_ms',String(range.to_ms));}
+    apiFetch(`/devices/${id}/events?${query}`,{signal:controller.signal}).then(data=>{if(!controller.signal.aborted){setItems(data.items);setNext(data.next_cursor);}}).catch(e=>{if(!controller.signal.aborted)setError(e.message);}).finally(()=>{if(!controller.signal.aborted)setLoading(false);});
+    return()=>controller.abort();
+  },[id,cursor,range,refresh,changeKey]);
+  function apply(event:React.FormEvent){
+    event.preventDefault();const from=Date.parse(start+'T00:00:00+01:00'),to=Date.parse(end+'T00:00:00+01:00');
+    if(!Number.isFinite(from)||!Number.isFinite(to)||from>=to){setError('Choose a start date before the exclusive end date.');return;}
+    setCursors([null]);setPageIndex(0);setRange({from_ms:from,to_ms:to});
+  }
+  return <section className="card" aria-labelledby="measurement-history-heading">
+    <h2 id="measurement-history-heading">Electrical readings</h2>
+    <form className="form-grid" onSubmit={apply}>
+      <label>From date (Lagos)<input className="input" type="date" required value={start} onChange={e=>setStart(e.target.value)}/></label>
+      <label>Until date (exclusive, Lagos)<input className="input" type="date" required value={end} onChange={e=>setEnd(e.target.value)}/></label>
+      <div className="resource-actions"><button className="btn btn-secondary" disabled={loading}>Apply dates</button><button type="button" className="btn btn-secondary" disabled={loading} onClick={()=>{setStart('');setEnd('');setCursors([null]);setPageIndex(0);setRange({});}}>Latest readings</button></div>
+    </form>
+    {error&&<p role="alert">{error}</p>}
+    {loading?<p role="status">Loading measurements…</p>:!error&&<>
+      <ElectricalTrends samples={items.filter(r=>r.occurred_at_ms!=null).slice().reverse().map(r=>({at:r.occurred_at_ms,voltage:r.quality==='valid'&&r.clock_quality==='trusted'&&r.voltage_mv!=null?r.voltage_mv/1000:null,current:r.quality==='valid'&&r.clock_quality==='trusted'&&r.current_ma!=null?r.current_ma/1000:null,power:r.quality==='valid'&&r.clock_quality==='trusted'&&r.real_power_mw!=null?r.real_power_mw/1000:null}))}/>
+      <details className="instrument-data"><summary>Measurement records</summary><RecordTable items={items} columns={[
+        {key:'occurred_at_ms',label:'Time (Lagos)',render:r=>r.occurred_at_ms==null?'Unknown':new Date(r.occurred_at_ms).toLocaleString('en-NG',{timeZone:'Africa/Lagos'})},
+        {key:'real_power_mw',label:'Measured power',render:r=>r.real_power_mw==null?'Unavailable':`${r.real_power_mw/1000} W`},
+        {key:'import_mwh',label:'Cumulative import',render:r=>r.import_mwh==null?'Unavailable':formatKwh(r.import_mwh)},
+        {key:'quality',label:'Quality'},{key:'clock_quality',label:'Clock confidence'}
+      ]}/></details>
+      <p role="status">Page {pageIndex+1} · {items.length} observations. Charts show this page only. Cumulative counters are not period totals; missing intervals remain unknown.{range.from_ms!==undefined?' Records with unknown timestamps cannot be assigned to these dates.':''}</p>
+    </>}
+    <div className="resource-actions" aria-label="Measurement pagination">
+      <button type="button" className="btn btn-secondary" disabled={loading||pageIndex===0} onClick={()=>setPageIndex(i=>i-1)}>Newer records</button>
+      <button type="button" className="btn btn-secondary" disabled={loading||!!error||!next} onClick={()=>{if(next){setCursors(current=>[...current.slice(0,pageIndex+1),next]);setPageIndex(i=>i+1);}}}>Older records</button>
+      <button type="button" className="btn btn-secondary" disabled={loading} onClick={()=>{setCursors([null]);setPageIndex(0);setRefresh(v=>v+1);}}>Refresh first page</button>
+    </div>
+  </section>;
 }
 export default function Page() {
   const [selected, setSelected] = useState("");
@@ -103,7 +76,7 @@ export default function Page() {
               </select>
             </label>
             <SupplyHistory deviceId={selected || data.devices[0].id}/>
-            <Readings id={selected || data.devices[0].id} />
+            <Readings key={selected || data.devices[0].id} id={selected || data.devices[0].id} />
             <div className="resource-actions"><a className="btn btn-secondary" href="/reports">Create a signed report or CSV export</a></div>
           </>
         ) : (

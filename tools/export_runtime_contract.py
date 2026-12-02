@@ -14,6 +14,13 @@ for rule in sorted(app.url_map.iter_rules(),key=lambda r:r.rule):
         if method in ('POST','PATCH','PUT'):op['requestBody']={'required':True,'content':{'application/json':{'schema':{'type':'object','additionalProperties':True}}}}
         paths.setdefault(path,{})[method.lower()]=op;routes.append({'method':method,'path':'/api/v1'+path,'handler':rule.endpoint})
 
+paths['/devices/{device_id}/events']['get']['parameters'] += [
+    {'name':'limit','in':'query','schema':{'type':'integer','minimum':1,'maximum':100,'default':50}},
+    {'name':'cursor','in':'query','schema':{'type':'string','maxLength':2048},'description':'Opaque page reference bound to device/date filters. Each page rechecks current scope.'},
+    {'name':'from_ms','in':'query','schema':{'type':'integer','minimum':0},'description':'Inclusive timestamp in milliseconds; requires to_ms.'},
+    {'name':'to_ms','in':'query','schema':{'type':'integer','minimum':1},'description':'Exclusive timestamp in milliseconds; requires from_ms. Unknown timestamps cannot be placed in the range.'},
+]
+
 def body(path,method,properties,required):
     paths[path][method]['requestBody']={'required':True,'content':{'application/json':{'schema':{'type':'object','properties':properties,**({'required':required} if required else {}),'additionalProperties':False}}}}
 string={'type':'string'};uid={'type':'string','format':'uuid'}
