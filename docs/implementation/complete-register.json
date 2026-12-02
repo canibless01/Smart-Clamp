@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-27",
+  "updated": "2026-12-02",
   "scope_decision": "Focused electricity launch; retain deferred requirements without advertising them as launch-ready.",
   "areas": [
     {
@@ -262,10 +262,10 @@
       "id": "A07",
       "area": "A",
       "feature": "Session/device list and sign out other sessions",
-      "status": "Missing",
-      "evidence": "",
-      "remaining": "Session inventory, owner-scoped revoke, UI and tests.",
-      "settings": "Proposed: auth.session_retention",
+      "status": "Built",
+      "evidence": "apps/api/app/account_sessions.py; apps/web/components/AccountSessions.tsx; apps/api/tests/test_account_sessions.py; apps/web/tests/account-sessions.spec.ts",
+      "remaining": "Own session metadata and provider-backed sign-out-other-refresh-sessions are implemented. Deployment backend needs read access to Auth session metadata; existing access JWTs may remain usable until expiry. Confirm intended live GoTrue compatibility.",
+      "settings": "Current: managed Auth sessions; no browser Auth-table grants or invented device identity",
       "source": "AtoZ P,R; supplement 1.1",
       "scope": "Launch",
       "lane": "Core"
@@ -384,7 +384,7 @@
       "feature": "Drift windows and privacy thresholds",
       "status": "Partial",
       "evidence": "apps/api/app/business_rules.py; apps/api/app/energy_reconciliation.py",
-      "remaining": "Typed scoped comparison gap, boundary skew and tolerance rules exist; persistence windows, calibrated approval workflow and aggregate privacy cohorts remain unimplemented.",
+      "remaining": "Scoped gap/skew/tolerance/consecutive-window rules and durable window counting are implemented. Calibration approval and aggregate privacy cohort policies remain open.",
       "settings": "Proposed: reconciliation.*; privacy.minimum_cohort",
       "source": "AtoZ V; supplement 2.1b,2.13",
       "scope": "Launch",

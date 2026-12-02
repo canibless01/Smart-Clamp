@@ -1,11 +1,11 @@
 # SmartClamp remaining implementation and launch handoff
 
-Implementation checkpoint: 27 November 2026; handoff finalized 28 November 2026 (Africa/Lagos). Branch `ui-revamp`. Latest implementation commit: **`d236215`**; preceding scheduler commit `4e59b92`, responsive/Auth-readiness commit `d3f6a2b`. New feature work was stopped at the owner’s request. This document records the stop point; it is not a production-ready declaration.
+Current working checkpoint: 2 December 2026 (Africa/Lagos), branch `ui-revamp`. Work resumed at the owner’s request after the 28 November handoff. This is a remaining-work register, not a production-ready declaration.
 
 ## Current facts
 
-- All implementation through `d236215` is pushed. No account session-management changes were started after that commit; session inventory/sign-out-other-sessions remains A07.
-- Full isolated API suite: **99 tests, 98 passed, one dedicated SMTP class skipped**. Main browser suite: **77 passed**, including the three-size responsive matrix. Final targeted UI checks: **4 passed**. Production web build and native/protocol checks passed.
+- A07 now has own-account session inventory and provider-backed sign-out-other-refresh-sessions. The current browser remains signed in; existing access tokens may remain usable until expiry.
+- Full isolated API suite: **101 tests, 100 passed, one dedicated SMTP class skipped**. Previous full main browser suite: **77 passed**. Current session/browser-refresh/three-size settings checks: **5 passed**. Production web build and native/protocol checks passed.
 - These are local software checks with labelled, signed QA fixtures. No physical relay operation, genuine merchant charge, live review-account creation or manual publication occurred.
 - Local migrations are through **046**. The owner-relayed live Supabase receipt is through **039**. The actual external receipts remain in the other chat’s workspace and have not been read here.
 - Target only: Supabase project `fmjzskjkvdbffwkiujnu`. No callable Supabase connector or configured remote administrative/runtime credentials were available in this implementation chat.
@@ -17,12 +17,12 @@ Counts describe requirements, not a completion percentage. Partial items mix imp
 
 | Scope | Built | Partial | Stub | Missing | Total |
 |---|---:|---:|---:|---:|---:|
-| Launch | 60 | 85 | 3 | 40 | 188 |
+| Launch | 61 | 85 | 3 | 39 | 188 |
 | Deferred | 0 | 5 | 5 | 26 | 36 |
 
 ## Immediate next implementation priorities
 
-- [ ] A07: account session list and sign out other sessions. Only preliminary inspection was done. Use verified provider semantics; never claim immediate invalidation of already-issued access tokens without evidence.
+- [x] A07: own session list and sign out other refresh sessions implemented and tested. Live metadata permissions/provider compatibility remain acceptance inputs.
 - [ ] Complete shared-meter/no-meter settlement and bill allocation with explicit participant agreements, real source balances, reviewed adjustments and no inferred resident debt.
 - [ ] Implement recurring subscription lifecycle, auto-recharge mandates/consent/caps, cancellation, refunds/uncertain outcomes and provider-backed invoice reconciliation.
 - [ ] Finish qualified runtime/protection settings and production hardware adapters after receiving the actual BOM/pins/feedback/network details. Do not invent hardware or certified limits.
@@ -56,12 +56,11 @@ Exact names and separation of Auth-only versus full readiness: [launch inputs](L
 
 ## Complete unfinished launch checklist
 
-This section includes every Launch requirement whose canonical status is Partial, Stub or Missing. The stated remainder comes directly from the curated register; source IDs make it traceable to the original documents.
+Every non-Built Launch requirement is listed below; Partial items include remaining code or acceptance.
 
 ### A. Accounts and account lifecycle
 
 - [ ] **A06 — Role cards, invite-forced tenant role, enabled role discovery (Partial).** Customer role cards exist; finish invite-forced role/feature discovery before redirect. Deferred agent/referrer roles now default off server-side.
-- [ ] **A07 — Session/device list and sign out other sessions (Missing).** Session inventory, owner-scoped revoke, UI and tests.
 - [ ] **A08 — Rate limits, lockout and security messaging (Partial).** Unify configurable bounded limits and genuine lockout states across all entry points.
 - [ ] **A10 — Populated real review accounts for all roles (Missing).** Build guarded staging account/data provisioning, secure credential output and role journey matrix; no live fake metrology or real charges.
 
@@ -71,7 +70,7 @@ This section includes every Launch requirement whose canonical status is Partial
 - [ ] **B03 — Subscription prices and frequencies (Partial).** Approved monthly NGN prices are configurable and shown publicly; subscription cadence/product mapping and paid checkout remain unimplemented.
 - [ ] **B04 — Discounts, grace and retention rules (Partial).** Typed scoped quarterly/yearly discounts and grace settings exist; subscription application and retention workflow remain unimplemented.
 - [ ] **B06 — Installation protection profiles and approved ranges (Partial).** Separate install-approved limits from display bands; eliminate fixed production protection values.
-- [ ] **B07 — Drift windows and privacy thresholds (Partial).** Typed scoped comparison gap, boundary skew and tolerance rules exist; persistence windows, calibrated approval workflow and aggregate privacy cohorts remain unimplemented.
+- [ ] **B07 — Drift windows and privacy thresholds (Partial).** Scoped gap/skew/tolerance/consecutive-window rules and durable window counting are implemented. Calibration approval and aggregate privacy cohort policies remain open.
 - [ ] **B08 — Alert repeat, quiet hours and report lifetime rules (Partial).** Report link lifetime is scoped/versioned; alert repeat/escalation intervals still need configuration.
 - [ ] **B10 — Per-environment defaults with validation (Partial).** Document existing vs proposed keys; missing paid prices remain unset; enforce security/rating bounds.
 
@@ -254,13 +253,14 @@ This section includes every Launch requirement whose canonical status is Partial
 
 ## Acceptance still attached to implemented launch paths
 
-Built means the named software path exists, not that real providers, hardware or deployment are accepted. Keep these stated boundaries alongside the code checklist.
+Built describes a software path, not real-provider, hardware or deployment acceptance.
 
 - [ ] **A01 — Phone and email/password signup, login and verification.** Live project phone provider is disabled; configure and verify real handset/inbox delivery.
 - [ ] **A02 — Google PKCE signup/login and profile completion.** Google credentials and approved redirects need live acceptance.
 - [ ] **A03 — Explicit versioned terms/privacy acceptance.** Replace provisional legal text/version with approved copy.
 - [ ] **A04 — Verified contact enrollment and account recovery.** Live SMTP/SMS acceptance; local real GoTrue/SMTP OTP checks pass.
 - [ ] **A05 — Persistent refresh, logout and private-route guards.** Deployed API/session acceptance and browser/device coverage.
+- [ ] **A07 — Session/device list and sign out other sessions.** Own session metadata and provider-backed sign-out-other-refresh-sessions are implemented. Deployment backend needs read access to Auth session metadata; existing access JWTs may remain usable until expiry. Confirm intended live GoTrue compatibility.
 - [ ] **A09 — Action-bound step-up verification.** Live SMS provider acceptance; retain distinct hashes per sensitive action.
 - [ ] **B02 — Versioned audited configuration editor.** Typed setting registry and administrator editor; immutable scope versions, CAS, effective dates, restore-as-new-version and old/new audit. Provider approval remains external.
 - [ ] **B05 — Configurable payment markup/fees and tariff provenance.** Scoped audited fee/markup rules resolve into immutable quotes with rule-version provenance. Approved actual values and provider acceptance remain external.

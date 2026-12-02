@@ -85,3 +85,7 @@ For the API identity path, supply `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_ANON
 Run `.venv/bin/python tools/check_config.py --profile auth --database` to validate formats and read-only migration checksums without requiring payment, device-encryption, report-signing or OTA credentials merely to assess sign-in. The default `--profile full` retains the wider launch checks. Neither profile proves provider delivery or user sign-in on the deployed site.
 
 The frontend also needs a running API host. Set server-only `API_PROXY_TARGET` to it, with `NEXT_PUBLIC_API_BASE=/api/v1`, or use the documented absolute API/CORS setup. Next.js rewrites and public variables require a frontend rebuild after changing them. Supabase Auth must enable the intended providers, SMTP/SMS, Site URL and approved callbacks. Google credentials belong in Supabase Auth. Applying SQL alone does not host the API, configure providers or connect the frontend. The worker is additionally required for background payment/notification processing.
+
+## 12. Account session metadata
+
+The API reads only the authenticated user’s rows from managed `auth.sessions`; the backend database role needs read access to that metadata. Never grant Auth-table reads to browser `anon`/`authenticated` roles. Refresh-session revocation goes through GoTrue (`logout?scope=others`), not SQL deletes. Already-issued access tokens may remain usable until expiry. Client descriptions are reported metadata and do not establish physical device identity. No new migration is needed for this feature.

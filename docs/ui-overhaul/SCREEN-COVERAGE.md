@@ -108,3 +108,7 @@ Touched landlord building recorded-window disclosure only: explicit opt-in, inte
 ## 27 November 2026 — energy investigation loop
 
 Touched landlord building comparisons (visible active investigation), utility dashboard (scope-checked aggregate queue), Notifications (known-route review link), support ticket detail (claim-gated source summary/inspection), and shared resource-list grid bounds for long evidence. Automatic recording state text now distinguishes disabled ownership-change from retry. Other page designs, colours, navigation and device controls remain unchanged; they were exercised in the full 77-test main browser run. This is not live provider or physical hardware acceptance.
+
+## 2 December 2026 — account sessions
+
+Touched Settings only: own sessions, truthful created/refreshed/expiry labels and provider-backed sign-out-other-sessions. No new navigation or visual redesign. Real Auth revocation/current-browser preservation and Settings bounds checked at 390/768/1440. Other screens retain approved layout.

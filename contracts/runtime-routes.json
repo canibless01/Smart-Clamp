@@ -741,6 +741,16 @@
   },
   {
     "method": "GET",
+    "path": "/api/v1/users/me/sessions",
+    "handler": "account_sessions.sessions"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/users/me/sessions/revoke-others",
+    "handler": "account_sessions.revoke_others"
+  },
+  {
+    "method": "GET",
     "path": "/api/v1/users/me/subscription",
     "handler": "live_auth.subscription"
   },

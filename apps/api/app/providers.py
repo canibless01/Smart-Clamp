@@ -2,7 +2,7 @@
 import re,json
 from urllib.parse import urlparse
 import requests
-from flask import current_app
+from flask import current_app,request,has_request_context
 from .db import DomainError
 
 def config(name):
@@ -24,8 +24,12 @@ def call(url,method='GET',headers=None,payload=None,params=None):
     return data
 
 def auth_request(path,method='GET',payload=None,token=None):
+    headers={'apikey':config('SUPABASE_ANON_KEY'),'Authorization':'Bearer '+(token or config('SUPABASE_ANON_KEY'))}
+    if method=='POST' and path.startswith(('token?','signup','verify')) and has_request_context():
+        agent=request.headers.get('User-Agent','')[:512]
+        if agent and all(32<=ord(character)<=126 for character in agent):headers['User-Agent']=agent
     try:
-        return call((current_app.config.get('SUPABASE_AUTH_URL') or config('SUPABASE_URL').rstrip('/')+'/auth/v1').rstrip('/')+'/'+path,method,{'apikey':config('SUPABASE_ANON_KEY'),'Authorization':'Bearer '+(token or config('SUPABASE_ANON_KEY'))},payload)
+        return call((current_app.config.get('SUPABASE_AUTH_URL') or config('SUPABASE_URL').rstrip('/')+'/auth/v1').rstrip('/')+'/'+path,method,headers,payload)
     except DomainError as e:
         if e.code=='provider_rejected' and path.startswith(('token','user','verify')):raise DomainError('unauthorized','The sign-in or verification details were not accepted.',401)
         raise

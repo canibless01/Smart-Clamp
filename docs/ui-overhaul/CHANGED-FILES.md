@@ -463,3 +463,22 @@ Shared styling affects form bounds/wrapping across pages. Individual page design
 - `apps/web/tests/energy-review.spec.ts`
 - `database/migrations/046_energy_review_cases.sql`
 - `docs/verification/2026-11-27-energy-investigations.md`
+
+## 2 December 2026 — account sessions
+
+- `apps/api/app/account_sessions.py`
+- `apps/api/app/__init__.py`
+- `apps/api/app/providers.py`
+- `apps/api/tests/test_account_sessions.py`
+- `apps/web/components/AccountSessions.tsx`
+- `apps/web/app/settings/page.tsx`
+- `apps/web/tests/account-sessions.spec.ts`
+- `tools/browser_qa.py`
+- `contracts/runtime-openapi.yaml`
+- `contracts/runtime-routes.json`
+- `docs/implementation/complete-register.json`
+- `docs/BUILD_STATUS.md`
+- `docs/REMAINING-IMPLEMENTATION.md`
+- `docs/NEXT-CHAT-PROMPT.md`
+- `docs/LAUNCH-INPUTS.md`
+- `docs/ui-overhaul/SCREEN-COVERAGE.md`
