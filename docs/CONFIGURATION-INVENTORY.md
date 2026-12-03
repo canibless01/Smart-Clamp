@@ -1,6 +1,6 @@
 # Configuration inventory
 
-2 December 2026. Versioned typed settings are now available at `/ops/settings` (administrator edits; ops/engineering read-only). Scope order is device → building → organisation → region → global → environment/default. Every edit appends an audited effective version; restoring never rewrites history. Migrations 043–047 are local-tested and pending the final live handoff. **Current** means the named setting/storage exists. **Required** is a work item, not a callable setting yet. Unknown approved monetary values stay unset; old examples are not production prices. All business edits need role/scope checks, validation, effective versions and old/new audit. The complete register identifies each feature and owner.
+3 December 2026. Versioned typed settings are now available at `/ops/settings` (administrator edits; ops/engineering read-only). Scope order is device → building → organisation → region → global → environment/default. Every edit appends an audited effective version; restoring never rewrites history. Migrations 043–048 are local-tested and pending the final live handoff. **Current** means the named setting/storage exists. **Required** is a work item, not a callable setting yet. Unknown approved monetary values stay unset; old examples are not production prices. All business edits need role/scope checks, validation, effective versions and old/new audit. The complete register identifies each feature and owner.
 
 | Domain | Current implementation | Required configurable controls |
 |---|---|---|
@@ -31,3 +31,5 @@
 Operational configuration must remain distinct from cryptographic/security invariants: do not create a switch that disables signatures, exposes device secrets, bypasses RLS/ownership, fabricates a physical receipt or exceeds a qualified component's electrical rating. Configurable values require validated types/bounds and appropriate delegated authority.
 
 Authentication security now uses `AUTH_RATE_LIMIT_SECRET`, bounded `AUTH_RATE_<GROUP>_NETWORK/CONTACT` caps and explicit `TRUSTED_PROXY_HOPS`; see launch inputs section 14. Migration 047 is locally tested only. Provider throttles preserve unavailable-vs-invalid session semantics.
+
+Private monthly summaries now use per-device consent and `REPORT_SCHEDULER_BATCH_SIZE` / `REPORT_SCHEDULER_TICK_SECONDS`, the report signing key, durable worker and existing optional notice preferences. See launch inputs section 15.

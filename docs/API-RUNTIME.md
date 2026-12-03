@@ -118,3 +118,9 @@ The ownership-scoped building room list now includes `monitoring`: supply_state,
 ## Sampled electrical trends —26 November2026
 
 Dashboard/context projection adds `electrical_history` with up to120 chronological samples (`at`, `voltage`, `current`, `power`). The history uses current occupancy boundaries for tenants. Unknown-clock/invalid measurements have null channels, preserving chart gaps. The device events endpoint additionally returns `current_ma`. Core real overview/history refresh visible measurements every15seconds; production command authorization and physical receipt semantics are unchanged. See `VISUAL-INSTRUMENTS.md`. No SQL migration.
+
+## Private monthly summary schedules
+
+`GET/POST /devices/{id}/report-schedule` requires current report/write authority. POST accepts exactly `enabled` and `expected_version`, plus the normal idempotency header. Client dates cannot backdate consent. The first period starts at opt-in, ends at Lagos month-end and is labelled partial; subsequent periods are full calendar months. Every due period rechecks current and historical residence. Scope changes pause the schedule; re-enabling starts from the new opt-in.
+
+The worker signs aggregate recorded measurements once per scheduled period, appends private issue history, advances the cursor and writes consent-aware completion notices transactionally. Missing readings remain unknown; an unavailable signing key does not skip the period or invent a completed report. Summaries disable public sharing and use a distinct aggregate CSV. Existing manual observation snapshots retain their limits and exports. The legacy global report-preference endpoint refuses a blanket enable; disabling stops the current account’s schedules.

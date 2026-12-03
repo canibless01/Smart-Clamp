@@ -275,6 +275,16 @@
     "handler": "live_devices.relay"
   },
   {
+    "method": "GET",
+    "path": "/api/v1/devices/{device_id}/report-schedule",
+    "handler": "report_schedule.schedule"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/devices/{device_id}/report-schedule",
+    "handler": "report_schedule.schedule"
+  },
+  {
     "method": "POST",
     "path": "/api/v1/devices/{device_id}/signals/{signal_id}/review",
     "handler": "trust.request_review"

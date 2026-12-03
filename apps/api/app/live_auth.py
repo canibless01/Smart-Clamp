@@ -264,10 +264,13 @@ def leave_viewer_grant(grant_id):
 @authenticated
 def report_preferences():
     d=request.get_json() or {}
-    if type(d.get('auto_delivery_enabled')) is not bool or d.get('frequency','monthly') not in('monthly',):raise DomainError('validation_error','Choose monthly delivery on or off.')
+    if type(d.get('auto_delivery_enabled')) is not bool or d.get('frequency','monthly')!='monthly':raise DomainError('validation_error','Choose monthly delivery on or off.')
+    if d['auto_delivery_enabled']:raise DomainError('per_device_report_schedule_required','Open Measurement reports and enable a monthly summary for each authorised device.',422)
     with transaction() as c:
-        query(c,'INSERT INTO report_preferences(user_id,auto_delivery_enabled,frequency) VALUES(:id,:active,:freq) ON CONFLICT(user_id) DO UPDATE SET auto_delivery_enabled=excluded.auto_delivery_enabled,frequency=excluded.frequency',id=g.actor['id'],active=d['auto_delivery_enabled'],freq=d.get('frequency','monthly'))
-    return jsonify(status='updated')
+        query(c,"INSERT INTO report_preferences(user_id,auto_delivery_enabled,frequency) VALUES(:id,false,'monthly') ON CONFLICT(user_id) DO UPDATE SET auto_delivery_enabled=false",id=g.actor['id'])
+        query(c,"UPDATE device_report_schedules SET enabled=false,version=version+1,last_error=NULL,updated_at=now() WHERE recipient_id=:uid AND enabled",uid=g.actor['id'])
+        audit(c,g.actor['id'],'report_schedules_disabled_all',g.actor['id'])
+    return jsonify(status='disabled',message='Your current monthly summary schedules are disabled. Previously issued reports are retained.')
 
 @bp.get('/api/v1/users/me/subscription')
 @authenticated

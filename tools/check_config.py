@@ -27,6 +27,10 @@ def validate(values,profile='full'):
     if values.get('AUTH_RATE_LIMIT_SECRET'):
         try:auth_limit_settings(values)
         except ValueError as exc:invalid.append(str(exc))
+    if profile=='full':
+        from app.report_schedule import worker_settings as report_worker_settings
+        try:report_worker_settings(values)
+        except ValueError as exc:invalid.append(str(exc))
     for name in ('LEGAL_TERMS_VERSION','LEGAL_PRIVACY_VERSION'):
         if values.get(name) and (values[name].lower().startswith('preview') or len(values[name])>100):invalid.append(name+' must identify an approved published legal document, not a preview')
     if profile=='full' and not values.get('VTPASS_ELECTRICITY_SERVICES_JSON') and not values.get('VTPASS_ELECTRICITY_SERVICE_ID'):missing.append('VTPASS_ELECTRICITY_SERVICES_JSON (or single service ID)')

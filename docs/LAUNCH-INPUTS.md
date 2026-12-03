@@ -14,7 +14,7 @@ Choose one secure administration route:
 
 A project URL, anon/publishable key or service-role HTTP API key alone is **not** a Management API SQL credential. Service-role keys do not substitute for the database password or management access token. The project URL is already known; do not create another project.
 
-Prepared SQL: `docs/deployment/fmjzskjkvdbffwkiujnu-bootstrap.sql`, currently through migration 047. It checks migration hashes and refuses unknown/untracked schema state. The owner reports external 001–039 execution by the connected chat with matching checksums. Development migrations 040–047 have run only in isolated QA here. Wait for the single final consolidated handoff before further external SQL. See `docs/deployment/SUPABASE-fmjzskjkvdbffwkiujnu.md` for the exact commands.
+Prepared SQL: `docs/deployment/fmjzskjkvdbffwkiujnu-bootstrap.sql`, currently through migration 048. It checks migration hashes and refuses unknown/untracked schema state. The owner reports external 001–039 execution by the connected chat with matching checksums. Development migrations 040–048 have run only in isolated QA here. Wait for the single final consolidated handoff before further external SQL. See `docs/deployment/SUPABASE-fmjzskjkvdbffwkiujnu.md` for the exact commands.
 
 Runtime API also needs `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `DATABASE_URL`. Configure Supabase Auth's site URL and approved redirect URLs for the actual frontend domain.
 
@@ -103,3 +103,9 @@ Limits count attempts per fixed UTC minute, including rejected credentials, and 
 The API persists HMAC bucket identifiers, counters and expiry times, never raw contacts, IPs, passwords or tokens. Expired buckets are eligible for bounded cleanup on subsequent authentication traffic. Responses include HTTP 429, `Retry-After` and `retry_after_seconds` when the retry interval is known. Provider throttles remain 429 and do not invalidate a retained refresh session.
 
 `TRUSTED_PROXY_HOPS=0` ignores forwarded IP headers. Set 1 or 2 only when the actual trusted ingress strips/rebuilds `X-Forwarded-For` and direct API access is blocked; specify the exact trusted hop count. Do not trust arbitrary caller headers. Without ingress configuration, proxied users share the proxy's network allowance. Verify actual client attribution and limits on the deployed path. This setting does not trust forwarded hosts or schemes.
+
+## 15. Private monthly measurement summaries
+
+Migration 048 adds backend-only schedules and issue history, plus caller-privilege triggers that pause opt-in on device ownership/location or residence changes. Use the same API/worker `DATABASE_URL` and private `REPORT_SIGNING_KEY_FILE` (RSA at least 3072 bits). The durable worker must actually run. Optional `REPORT_SCHEDULER_BATCH_SIZE` defaults to 5 (1–100), `REPORT_SCHEDULER_TICK_SECONDS` to 60 (1–3600). A failed generation retains its period and retries after five minutes; queue capacity and host resources require measurement.
+
+Users explicitly opt in per authorised device at `/reports`. The first period starts at actual opt-in and is labelled partial; later periods follow Lagos calendar months. Report generation never claims an email was delivered or a physical action occurred. Reports are private, with public sharing disabled; an in-app completion record is durable. Optional email/push follows existing separate preferences, provider configuration, quotas and delivery receipts. Exact measurements remain separately paged; a summary CSV contains aggregate fields and unknown consumption is blank with `unavailable` status. Legacy global enable requests now direct callers to per-device opt-in; global disable stops current schedules without deleting issued reports.

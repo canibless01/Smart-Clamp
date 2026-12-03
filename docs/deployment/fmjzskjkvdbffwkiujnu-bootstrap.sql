@@ -10,7 +10,7 @@ AND NOT EXISTS(SELECT 1 FROM pg_depend d WHERE d.objid=c.oid AND d.classid='pg_c
 
 CREATE TABLE IF NOT EXISTS public.schema_migrations(name text PRIMARY KEY,sha256 text NOT NULL,applied_at timestamptz NOT NULL DEFAULT now());
 
-DO $sc_known$ BEGIN IF EXISTS(SELECT 1 FROM public.schema_migrations WHERE name NOT IN('001_extensions_enums_identity.sql','002_buildings_rooms_devices.sql','003_telemetry_inbox.sql','004_wallets_ledger.sql','005_commands_outbox.sql','006_disputes_evidence_reports.sql','007_policies_rls.sql','008_consent_subscriptions_ops.sql','009_live_runtime.sql','010_financial_guardrails.sql','011_accounting_watermarks.sql','012_claims_and_utility_scope.sql','013_signal_observation.sql','014_measured_usage_intervals.sql','015_field_workflow.sql','016_sms_dispatch.sql','017_firmware_delivery.sql','018_provider_unit_reconciliation.sql','019_meter_payment_destinations.sql','020_central_meter_destinations.sql','021_signed_report_exports.sql','022_immutable_quotes_tariffs.sql','023_prepaid_policy_sync.sql','024_account_onboarding.sql','025_web_push.sql','026_scoped_service_notices.sql','027_email_dispatch.sql','028_email_provider_routing.sql','029_frozen_provider_payload.sql','030_onesignal_web_push.sql','031_notice_audiences.sql','032_notice_batch_capacity.sql','033_support_workflow.sql','034_dispute_review.sql','035_email_delivery_receipts.sql','036_alert_interactions.sql','037_device_experience_state.sql','038_signed_channel_manifests.sql','039_signal_investigations.sql','040_transport_reports.sql','041_automation_policy_sync.sql','042_revoke_browser_sequence_access.sql','043_versioned_business_rules.sql','044_energy_comparison_history.sql','045_energy_comparison_schedules.sql','046_energy_review_cases.sql','047_auth_rate_limits.sql')) THEN RAISE EXCEPTION 'Unknown migration history; review the target or checkout'; END IF; END $sc_known$;
+DO $sc_known$ BEGIN IF EXISTS(SELECT 1 FROM public.schema_migrations WHERE name NOT IN('001_extensions_enums_identity.sql','002_buildings_rooms_devices.sql','003_telemetry_inbox.sql','004_wallets_ledger.sql','005_commands_outbox.sql','006_disputes_evidence_reports.sql','007_policies_rls.sql','008_consent_subscriptions_ops.sql','009_live_runtime.sql','010_financial_guardrails.sql','011_accounting_watermarks.sql','012_claims_and_utility_scope.sql','013_signal_observation.sql','014_measured_usage_intervals.sql','015_field_workflow.sql','016_sms_dispatch.sql','017_firmware_delivery.sql','018_provider_unit_reconciliation.sql','019_meter_payment_destinations.sql','020_central_meter_destinations.sql','021_signed_report_exports.sql','022_immutable_quotes_tariffs.sql','023_prepaid_policy_sync.sql','024_account_onboarding.sql','025_web_push.sql','026_scoped_service_notices.sql','027_email_dispatch.sql','028_email_provider_routing.sql','029_frozen_provider_payload.sql','030_onesignal_web_push.sql','031_notice_audiences.sql','032_notice_batch_capacity.sql','033_support_workflow.sql','034_dispute_review.sql','035_email_delivery_receipts.sql','036_alert_interactions.sql','037_device_experience_state.sql','038_signed_channel_manifests.sql','039_signal_investigations.sql','040_transport_reports.sql','041_automation_policy_sync.sql','042_revoke_browser_sequence_access.sql','043_versioned_business_rules.sql','044_energy_comparison_history.sql','045_energy_comparison_schedules.sql','046_energy_review_cases.sql','047_auth_rate_limits.sql','048_scheduled_measurement_reports.sql')) THEN RAISE EXCEPTION 'Unknown migration history; review the target or checkout'; END IF; END $sc_known$;
 
 DO $sc_step_0$
 DECLARE seen text;
@@ -2377,5 +2377,75 @@ $sc_source_04bb7a74d40cbd48de91f0b9a964090a043337b538b98c46b6635a2781662014$;
     INSERT INTO public.schema_migrations(name,sha256) VALUES('047_auth_rate_limits.sql','04bb7a74d40cbd48de91f0b9a964090a043337b538b98c46b6635a2781662014');
   END IF;
 END $sc_step_46$;
+
+DO $sc_step_47$
+DECLARE seen text;
+BEGIN
+  SELECT sha256 INTO seen FROM public.schema_migrations WHERE name='048_scheduled_measurement_reports.sql';
+  IF FOUND THEN
+    IF seen IS DISTINCT FROM 'e9030bb707f0d94b297e30a88ca575040e142e1551e83ceb857951e446f0c529' THEN RAISE EXCEPTION 'Migration checksum mismatch: 048_scheduled_measurement_reports.sql'; END IF;
+  ELSE
+    EXECUTE $sc_source_e9030bb707f0d94b297e30a88ca575040e142e1551e83ceb857951e446f0c529$
+-- Explicit per-device opt-in. A saved schedule never implies worker delivery.
+create table device_report_schedules (
+ device_id uuid primary key references devices(id),
+ recipient_id uuid not null references profiles(id),
+ enabled boolean not null default false,
+ version integer not null check(version>0),
+ scope jsonb not null,
+ enabled_since timestamptz not null,
+ period_start timestamptz not null,
+ next_check_at timestamptz not null,
+ last_report_id uuid references reports(id),
+ last_completed_at timestamptz,
+ last_error text,
+ updated_at timestamptz not null default now()
+);
+create index device_report_schedule_due on device_report_schedules(next_check_at) where enabled;
+alter table device_report_schedules enable row level security;
+revoke all on device_report_schedules from public,anon,authenticated;
+create table scheduled_report_issues (
+ device_id uuid not null references devices(id),
+ recipient_id uuid not null references profiles(id),
+ period_start timestamptz not null,
+ period_end timestamptz not null check(period_end>period_start),
+ report_id uuid unique not null references reports(id),
+ created_at timestamptz not null default now(),
+ primary key(device_id,recipient_id,period_start)
+);
+alter table scheduled_report_issues enable row level security;
+revoke all on scheduled_report_issues from public,anon,authenticated;
+
+-- An intervening residence/ownership change pauses opt-in, even if scope later returns.
+create function pause_device_report_schedule() returns trigger language plpgsql as $$
+declare previous_room uuid;
+begin
+ if TG_TABLE_NAME='devices' then
+  with paused as (
+   update device_report_schedules set enabled=false,version=version+1,last_error='scope_changed',updated_at=now()
+   where device_id=NEW.id and enabled returning device_id
+  ) insert into audit_log(action,target_id,metadata)
+    select 'report_schedule_paused',device_id,'{"reason":"scope_changed"}'::jsonb from paused;
+ else
+  if TG_OP='UPDATE' then previous_room=OLD.room_id; end if;
+  with paused as (
+   update device_report_schedules set enabled=false,version=version+1,last_error='scope_changed',updated_at=now()
+   where enabled and device_id in(select id from devices where room_id=NEW.room_id or room_id=previous_room) returning device_id
+  ) insert into audit_log(action,target_id,metadata)
+    select 'report_schedule_paused',device_id,'{"reason":"scope_changed"}'::jsonb from paused;
+ end if;
+ return NEW;
+end $$;
+revoke all on function pause_device_report_schedule() from public,anon,authenticated;
+create trigger pause_report_on_device_scope after update of owner_id,room_id,building_id on devices
+for each row when (OLD.owner_id is distinct from NEW.owner_id or OLD.room_id is distinct from NEW.room_id or OLD.building_id is distinct from NEW.building_id)
+execute function pause_device_report_schedule();
+create trigger pause_report_on_residence after insert or update of tenant_id,room_id,end_at on occupancies
+for each row execute function pause_device_report_schedule();
+
+$sc_source_e9030bb707f0d94b297e30a88ca575040e142e1551e83ceb857951e446f0c529$;
+    INSERT INTO public.schema_migrations(name,sha256) VALUES('048_scheduled_measurement_reports.sql','e9030bb707f0d94b297e30a88ca575040e142e1551e83ceb857951e446f0c529');
+  END IF;
+END $sc_step_47$;
 
 COMMIT;

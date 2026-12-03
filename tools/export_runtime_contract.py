@@ -24,6 +24,7 @@ paths['/devices/{device_id}/events']['get']['parameters'] += [
 def body(path,method,properties,required):
     paths[path][method]['requestBody']={'required':True,'content':{'application/json':{'schema':{'type':'object','properties':properties,**({'required':required} if required else {}),'additionalProperties':False}}}}
 string={'type':'string'};uid={'type':'string','format':'uuid'}
+body('/devices/{device_id}/report-schedule','post',{'enabled':{'type':'boolean'},'expected_version':{'type':'integer','minimum':0}},['enabled','expected_version'])
 body('/disputes/{dispute_id}/workflow','post',{'action':{'type':'string','enum':['claim','assign','release','respond','escalate','close_no_adjustment','reopen']},'version':{'type':'integer','minimum':1},'assignee_id':uid,'note':{'type':'string','minLength':1,'maxLength':4000}},['action','version','note'])
 body('/disputes','post',{'bill_id':uid,'note':{'type':'string','minLength':1,'maxLength':4000}},['bill_id','note'])
 body('/support/tickets/{ticket_id}/workflow','post',{'action':{'type':'string','enum':['claim','assign','release','waiting_customer','waiting_provider','resolve','reopen']},'version':{'type':'integer','minimum':1},'assignee_id':uid,'note':{'type':'string','minLength':1,'maxLength':4000}},['action','version','note'])

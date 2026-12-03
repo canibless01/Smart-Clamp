@@ -10,7 +10,7 @@ root=pathlib.Path(__file__).resolve().parents[1];sys.path.insert(0,str(root/'app
 from test_api import LiveIntegration
 from app.db import transaction,query,one
 from app.providers import auth_request
-parser=argparse.ArgumentParser();parser.add_argument('--fixture',type=pathlib.Path,required=True);parser.add_argument('--port',type=int,default=5000);parser.add_argument('--onesignal',action='store_true');parser.add_argument('--history',action='store_true');a=parser.parse_args()
+parser=argparse.ArgumentParser();parser.add_argument('--fixture',type=pathlib.Path,required=True);parser.add_argument('--port',type=int,default=5000);parser.add_argument('--onesignal',action='store_true');parser.add_argument('--history',action='store_true');parser.add_argument('--reports',action='store_true');a=parser.parse_args()
 LiveIntegration.setUpClass();t=LiveIntegration();t.setUp()
 owner=t.user('landlord');tenant=t.user();session_owner=t.user('homeowner');ops=t.promote(t.user('homeowner'),'internal_ops');d=t.provision(owner)
 installer=t.promote(t.user('homeowner'),'installer');engineer=t.promote(t.user('homeowner'),'internal_engineering')
@@ -108,7 +108,25 @@ if a.history:
         if t.client.post('/api/v1/device/events',json=event).status_code!=200:raise RuntimeError('Isolated history fixture failed')
         if index%25==0:t.drain()
     t.drain()
-a.fixture.parent.mkdir(parents=True,exist_ok=True);a.fixture.touch(mode=0o600);a.fixture.write_text(json.dumps({'history_owner':history_owner,'history_device_id':history_device['id'] if history_device else None,'session_owner':session_owner,'energy_owner':energy_owner,'energy_building_id':energy_building,'energy_case_id':energy_case_id,'topology_owner':topology_owner,'topology_building_id':str(topology_building),'topology_incoming_id':topology_devices[0]['id'],'topology_branch_id':topology_devices[1]['id'],'support_reviewer':support_reviewer,'finance_reviewer':finance_reviewer,'dispute_bill_id':str(dispute_bill),'onesignal':bool(a.onesignal),'owner':owner,'tenant':tenant,'device_id':d['id'],'claim_code':response.json['claim_code'],'ops':ops,'installer':installer,'engineer':engineer,'pending_email':pending_email,'email_recipient':email_recipient,'email_device_id':email_device['id'] if email_device else None,'utility':utility,'admin':admin,'message_recipient':message_recipient,'message_device_id':message_device['id'],'cohort_ops':cohort_ops,'service_region':service_region,'service_area_id':area.json['id'],'utility_organization_id':str(utility_org),'job_id':job.json['id'],'firmware_bin':str(root/'firmware/.pio/build/house_full/firmware.bin')}));a.fixture.chmod(0o600)
+report_owner=None;scheduled_report_id=None
+if a.reports:
+    from app.report_schedule import LAGOS,process_due as process_reports
+    report_owner=t.user('homeowner');report_device=t.provision(report_owner)
+    local_now=datetime.now(LAGOS);report_end=datetime(local_now.year,local_now.month,1,tzinfo=LAGOS).astimezone(timezone.utc)
+    report_start=datetime(local_now.year-(local_now.month==1),12 if local_now.month==1 else local_now.month-1,1,tzinfo=LAGOS).astimezone(timezone.utc)
+    for index in range(3):
+        event=t.envelope(report_device,occurred_at_ms=int(report_start.timestamp()*1000)+(index+1)*60000,metrics={'voltage_mv':230000,'import_mwh':index*1000000})
+        if t.client.post('/api/v1/device/events',json=event).status_code!=200:raise RuntimeError('QA monthly report observation failed')
+        t.drain()
+    saved=t.client.post('/api/v1/devices/'+report_device['id']+'/report-schedule',headers=t.headers(report_owner),json={'enabled':True,'expected_version':0})
+    if saved.status_code!=200:raise RuntimeError('QA report schedule failed')
+    # Isolated QA represents a previous opt-in; production API cannot backdate it.
+    with t.app.app_context(),transaction() as c:
+        query(c,"UPDATE device_report_schedules SET enabled_since=:start-interval '1 day',period_start=:start,next_check_at=:end WHERE device_id=:id",id=report_device['id'],start=report_start,end=report_end)
+    with t.app.app_context():process_reports(100)
+    with t.app.app_context(),transaction() as c:scheduled_report_id=one(c,'SELECT last_report_id FROM device_report_schedules WHERE device_id=:id',id=report_device['id'])['last_report_id']
+    if not scheduled_report_id:raise RuntimeError('QA report worker did not complete')
+a.fixture.parent.mkdir(parents=True,exist_ok=True);a.fixture.touch(mode=0o600);a.fixture.write_text(json.dumps({'report_owner':report_owner,'scheduled_report_id':str(scheduled_report_id) if scheduled_report_id else None,'history_owner':history_owner,'history_device_id':history_device['id'] if history_device else None,'session_owner':session_owner,'energy_owner':energy_owner,'energy_building_id':energy_building,'energy_case_id':energy_case_id,'topology_owner':topology_owner,'topology_building_id':str(topology_building),'topology_incoming_id':topology_devices[0]['id'],'topology_branch_id':topology_devices[1]['id'],'support_reviewer':support_reviewer,'finance_reviewer':finance_reviewer,'dispute_bill_id':str(dispute_bill),'onesignal':bool(a.onesignal),'owner':owner,'tenant':tenant,'device_id':d['id'],'claim_code':response.json['claim_code'],'ops':ops,'installer':installer,'engineer':engineer,'pending_email':pending_email,'email_recipient':email_recipient,'email_device_id':email_device['id'] if email_device else None,'utility':utility,'admin':admin,'message_recipient':message_recipient,'message_device_id':message_device['id'],'cohort_ops':cohort_ops,'service_region':service_region,'service_area_id':area.json['id'],'utility_organization_id':str(utility_org),'job_id':job.json['id'],'firmware_bin':str(root/'firmware/.pio/build/house_full/firmware.bin')}));a.fixture.chmod(0o600)
 print('Isolated browser QA API ready',flush=True)
 try:t.app.run(host='127.0.0.1',port=a.port,use_reloader=False)
 finally:

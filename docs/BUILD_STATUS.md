@@ -1,6 +1,6 @@
 # Complete SmartClamp build register
 
-Updated 2026-12-02 (Africa/Lagos). 224 curated requirements across A–Z. This is the authoritative current register; [historical status](BUILD_STATUS-HISTORY-2026-11-27.md) is retained separately.
+Updated 2026-12-03 (Africa/Lagos). 224 curated requirements across A–Z. This is the authoritative current register; [historical status](BUILD_STATUS-HISTORY-2026-11-27.md) is retained separately.
 
 The owner approved a focused electricity launch. Deferred requirements remain in this inventory, with flags off and no claim of launch availability. Preserve the approved light UI and familiar navigation. Status describes the named software path, not provider approval, certification, hardware qualification or live deployment.
 
@@ -12,7 +12,7 @@ The machine-readable source is [complete-register.json](implementation/complete-
 
 | Scope | Built | Partial | Stub | Missing | Total |
 |---|---:|---:|---:|---:|---:|
-| Launch | 62 | 84 | 3 | 39 | 188 |
+| Launch | 63 | 84 | 3 | 38 | 188 |
 | Deferred | 0 | 5 | 5 | 26 | 36 |
 
 Counts are an inventory, not a completion percentage. One missing physical adapter can block several otherwise implemented loops.
@@ -199,7 +199,7 @@ Source: AtoZ L; supplement 1.6,2.11.
 | L02 CSV, signed JSON evidence and independent verification | Built / Launch | apps/web/components/MeasurementReport.tsx; apps/web/tests/operations-journey.spec.ts | Consumer must establish issuer key trust independently of embedded key. | No business value introduced by this item.; Core |
 | L03 Local QR, seven-day share, expiry and revoke | Built / Launch | apps/web/components/ReportSharingQr.tsx; apps/api/app/reports.py | Configurable approved lifetime; printed/downloaded copies cannot be recalled. | Proposed: reports.link_lifetime; Core |
 | L04 Print/save PDF with qualification and QA provenance | Built / Launch | apps/web/components/MeasurementReport.tsx; apps/web/app/experience.css | Manual browser export acceptance on supported devices. | No business value introduced by this item.; Core |
-| L05 Scheduled report delivery | Missing / Launch | No executable implementation identified. | Period scheduler, source readiness, issue once, purpose/channel consent, retries and history. | Proposed: report schedules and delivery rules; Core |
+| L05 Scheduled report delivery | Built / Launch | apps/api/app/report_schedule.py; database/migrations/048_scheduled_measurement_reports.sql; services/worker/worker.py; apps/web/components/ReportSchedule.tsx; apps/api/tests/test_report_schedule.py; apps/web/tests/report-schedule.spec.ts | Private monthly signed summaries, partial first period after opt-in, issue-once worker, scope-change pause, retry, CSV/history and consent-aware notices are implemented. Verify actual deployed worker, signer and external optional delivery; signature is not metrology certification. | Current: REPORT_SCHEDULER_BATCH_SIZE; REPORT_SCHEDULER_TICK_SECONDS; REPORT_SIGNING_KEY_FILE; per-device opt-in and channel preferences; Core |
 | L06 Verified payment-and-usage record page | Missing / Launch | No executable implementation identified. | Own verified records only, purpose-named revocable consent and signed export. | Proposed: verified-record sharing purposes; Core |
 | L07 Upstream alignment and chain evidence in report | Partial / Launch | apps/api/app/reports.py | Actual reconciled chain numbers/status and source qualification; never fabricate verification. | No business value introduced by this item.; Core |
 ## M. Disputes and resolution
@@ -405,10 +405,10 @@ Source: AtoZ 1,9,14; supplement 0,2.14.
 ## Current external and acceptance boundaries
 
 - Owner reports external migrations 001–039 verified with matching checksums. 039 hash: `80d823892481e1b2a3390c65d146e2f52d19c76ed7e22ad1a8de50170778b7e8`. The receipts are in the other chat’s checkout; this workspace has not read those files.
-- Development migrations 040–047 are local pending work for one final consolidated handoff. The other chat’s proposed sequence fix must not overwrite this branch’s existing 040 transport migration.
+- Development migrations 040–048 are local pending work for one final consolidated handoff. The other chat’s proposed sequence fix must not overwrite this branch’s existing 040 transport migration.
 - An earlier checkpoint reported Supabase project health HTTP 401; no fresh remote health observation was made in the December implementation batches. No callable Supabase connector or configured administrative/runtime credentials are exposed in this chat. No review accounts have been created here.
 - Live Auth findings relayed by the owner: email confirmation on; SMTP unset; Google and phone disabled; localhost Site URL; no redirect allowlist; JWT 3600s, refresh rotation enabled. Production API/worker/TLS and app-level checks remain unverified behind the protected preview.
-- Latest full API checkpoint: 110 tests run, one separate SMTP class skipped (109 passed). December targeted browser checks cover session inventory, refresh/throttle recovery, paged history and invited signup/profile completion. Earlier main browser suite passed 77/77; it has not been rerun in full after every December change. See dated verification documents for exact run boundaries.
+- Latest full API checkpoint: 115 tests run, one separate SMTP class skipped (114 passed). December targeted browser checks cover session inventory, refresh/throttle recovery, paged history and invited signup/profile completion. Earlier main browser suite passed 77/77; it has not been rerun in full after every December change. See dated verification documents for exact run boundaries.
 - Responsive checkpoint: clean 21-test matrix passed across 390/768/1440 (234 visits; guards/error states explicitly included). Functional browser run 52 passed plus two corrected fixture retries; Auth-only readiness profile tests passed 3/3. Live sign-in/provider acceptance remains unverified.
 - All six ESP profiles compiled in the automation checkpoint; native policy tests pass. This does not instantiate production sensing, actuation, BLE, GSM or local-link adapters.
 - Exact launch BOM/pin map is still requested. No new price, payout, loss-allocation policy or claimed certification is invented.

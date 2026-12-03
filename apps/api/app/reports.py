@@ -131,7 +131,12 @@ def export(report_id):
         r=owned_report(c,report_id);snapshot=view(r)['snapshot'];out=io.StringIO(newline='');writer=csv.writer(out,lineterminator='\r\n')
         columns=['occurred_at_ms','quality','clock_quality','voltage_mv','current_ma','real_power_mw','import_mwh','export_mwh','accounting_quality','consumed_mwh','payload_sha256']
         writer.writerow(columns)
-        for row in snapshot['readings']:writer.writerow([row.get(k) for k in columns])
+        if snapshot.get('summary_kind')=='measured_interval_aggregate':
+            out=io.StringIO(newline='');writer=csv.writer(out,lineterminator='\r\n')
+            writer.writerow(['period_start','period_end','consumption_status','measured_consumption_mwh','counter_interval_ms','requested_period_ms','eligible_intervals','observation_count'])
+            writer.writerow([snapshot['period_start'],snapshot['period_end'],snapshot['consumption_status'],snapshot['measured_consumption_mwh'],*[snapshot['coverage'][key] for key in ('counter_interval_ms','requested_period_ms','eligible_intervals','observation_count')]])
+        else:
+            for row in snapshot['readings']:writer.writerow([row.get(k) for k in columns])
         content=out.getvalue().encode('utf-8');digest=hashlib.sha256(content).hexdigest()
         result=one(c,"""INSERT INTO exports(scope_id,format,period_start,period_end,status,requester_id,result_path)
             VALUES(:report,'csv',:start,:end,'ready',:uid,:path) RETURNING id""",report=r['id'],start=snapshot['period_start'],end=snapshot['period_end'],uid=g.actor['id'],path='report:'+str(r['id']))

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-02",
+  "updated": "2026-12-03",
   "scope_decision": "Focused electricity launch; retain deferred requirements without advertising them as launch-ready.",
   "areas": [
     {
@@ -1462,10 +1462,10 @@
       "id": "L05",
       "area": "L",
       "feature": "Scheduled report delivery",
-      "status": "Missing",
-      "evidence": "",
-      "remaining": "Period scheduler, source readiness, issue once, purpose/channel consent, retries and history.",
-      "settings": "Proposed: report schedules and delivery rules",
+      "status": "Built",
+      "evidence": "apps/api/app/report_schedule.py; database/migrations/048_scheduled_measurement_reports.sql; services/worker/worker.py; apps/web/components/ReportSchedule.tsx; apps/api/tests/test_report_schedule.py; apps/web/tests/report-schedule.spec.ts",
+      "remaining": "Private monthly signed summaries, partial first period after opt-in, issue-once worker, scope-change pause, retry, CSV/history and consent-aware notices are implemented. Verify actual deployed worker, signer and external optional delivery; signature is not metrology certification.",
+      "settings": "Current: REPORT_SCHEDULER_BATCH_SIZE; REPORT_SCHEDULER_TICK_SECONDS; REPORT_SIGNING_KEY_FILE; per-device opt-in and channel preferences",
       "source": "AtoZ L; supplement 1.6,2.11",
       "scope": "Launch",
       "lane": "Core"

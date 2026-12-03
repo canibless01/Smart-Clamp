@@ -500,3 +500,9 @@ Changed `apps/api/app/live_auth.py`, `apps/web/components/AuthPage.tsx`, `apps/w
 ## 2 December 2026 — footer accessibility
 
 `apps/web/components/PublicShell.tsx` and the matching two selectors in `apps/web/app/globals.css` correct the footer heading hierarchy without changing styling. Production rebuild and actual Lighthouse runs on home/login/signup/guest Join passed 100/100 for accessibility. Sanitized dated verification files and register/handoff notes updated. Other UI is retained.
+
+## 3 December 2026 — monthly report journey
+
+Changed/new: `apps/api/app/report_schedule.py`, API registration, report aggregate CSV, legacy report preferences, `services/worker/worker.py`, migration 048; `apps/web/components/ReportSchedule.tsx`, `apps/web/components/MeasurementReport.tsx`, `apps/web/app/reports/page.tsx`; dedicated API/browser/config tests; optional `--reports` QA fixture; runtime contracts/generator; readiness checker and environment examples. Current register, migration bundle, provenance/configuration/verification/handoff documents updated.
+
+The Reports page adds discoverable opt-in, actual completion and direct summary access. Other screens retain the approved UI; this batch does not restyle unrelated roles or navigation.

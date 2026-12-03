@@ -1,0 +1,14 @@
+import {test,expect} from '@playwright/test';
+import fs from 'node:fs';
+const file=process.env.SMARTCLAMP_BROWSER_FIXTURE;
+test('real report worker: private summary discovery, CSV and explicit opt-in states',async({page})=>{
+ test.skip(!file,'Requires isolated Auth/API fixture with --reports');const f=JSON.parse(fs.readFileSync(file!,'utf8'));test.skip(!f.report_owner,'Requires --reports fixture');
+ await page.goto('/login');await page.getByLabel('Phone number').fill(f.report_owner.phone);await page.getByLabel('Password',{exact:true}).fill(f.report_owner.password);await page.getByRole('button',{name:'Log in',exact:true}).click();await expect(page).toHaveURL(/dashboard/);
+ await page.goto('/reports');const schedule=page.locator('section').filter({has:page.getByRole('heading',{name:'Monthly private summaries',exact:true})}).last();
+ await expect(schedule.getByRole('checkbox')).toBeChecked();await expect(schedule.getByRole('link',{name:'Open last completed summary',exact:true})).toBeVisible();await schedule.getByRole('link',{name:'Open last completed summary',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Issued monthly measurement summary',exact:true})).toBeVisible();await expect(page.getByText('Consumption in eligible measured intervals: 2.000 kWh',{exact:true})).toBeVisible();await expect(page.getByText('Public sharing disabled for this private summary.',{exact:false})).toBeVisible();
+ const downloaded=page.waitForEvent('download');await page.getByRole('button',{name:'Download summary CSV',exact:true}).click();const csv=await downloaded;const filePath=await csv.path();const content=fs.readFileSync(filePath!,'utf8');expect(content).toContain('measured_consumption_mwh');expect(content).toContain('2000000');expect(content.trim().split(/\r?\n/)).toHaveLength(2);
+ const active=page.locator('section').filter({has:page.getByRole('heading',{name:'Monthly private summaries',exact:true})}).last();await active.getByRole('checkbox').uncheck();await active.getByRole('button',{name:'Save monthly schedule',exact:true}).click();await expect(active.getByText('Monthly summaries disabled. Previously issued reports are retained.',{exact:true})).toBeVisible();await expect(active.getByRole('link',{name:'Open last completed summary',exact:true})).toBeVisible();
+ await active.getByRole('checkbox').check();await active.getByRole('button',{name:'Save monthly schedule',exact:true}).click();await expect(active.getByText('Monthly summaries enabled. No report is claimed until the worker completes it.',{exact:true})).toBeVisible();await expect(active.getByRole('link',{name:'Open last completed summary',exact:true})).toHaveCount(0);
+ for(const width of [390,768,1440]){await page.setViewportSize({width,height:900});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();}
+});

@@ -1,13 +1,13 @@
 # SmartClamp remaining implementation and launch handoff
 
-Current working checkpoint: 2 December 2026 (Africa/Lagos), branch `ui-revamp`. Work resumed at the owner’s request after the 28 November handoff. This is a remaining-work register, not a production-ready declaration.
+Current working checkpoint: 3 December 2026 (Africa/Lagos), branch `ui-revamp`. Work resumed at the owner’s request after the 28 November handoff. This is a remaining-work register, not a production-ready declaration.
 
 ## Current facts
 
 - A07 now has own-account session inventory and provider-backed sign-out-other-refresh-sessions. The current browser remains signed in; existing access tokens may remain usable until expiry.
-- Full isolated API suite: **110 tests, 109 passed, one dedicated SMTP class skipped**. Previous full main browser suite: **77 passed**. Current session/browser-refresh/three-size settings checks: **5 passed**. Production web build and native/protocol checks passed.
+- Full isolated API suite: **115 tests, 114 passed, one dedicated SMTP class skipped**. Previous full main browser suite: **77 passed**. Current session/browser-refresh/three-size settings checks: **5 passed**. Production web build and native/protocol checks passed.
 - These are local software checks with labelled, signed QA fixtures. No physical relay operation, genuine merchant charge, live review-account creation or manual publication occurred.
-- Local migrations are through **047**. The owner-relayed live Supabase receipt is through **039**. The actual external receipts remain in the other chat’s workspace and have not been read here.
+- Local migrations are through **048**. The owner-relayed live Supabase receipt is through **039**. The actual external receipts remain in the other chat’s workspace and have not been read here.
 - Target only: Supabase project `fmjzskjkvdbffwkiujnu`. No callable Supabase connector or configured remote administrative/runtime credentials were available in this implementation chat.
 - It would be inaccurate to say only SQL and environment variables remain. The feature-code checklist below still contains unfinished work.
 
@@ -17,7 +17,7 @@ Counts describe requirements, not a completion percentage. Partial items mix imp
 
 | Scope | Built | Partial | Stub | Missing | Total |
 |---|---:|---:|---:|---:|---:|
-| Launch | 62 | 84 | 3 | 39 | 188 |
+| Launch | 63 | 84 | 3 | 38 | 188 |
 | Deferred | 0 | 5 | 5 | 26 | 36 |
 
 ## Immediate next implementation priorities
@@ -26,7 +26,7 @@ Counts describe requirements, not a completion percentage. Partial items mix imp
 - [ ] Complete shared-meter/no-meter settlement and bill allocation with explicit participant agreements, real source balances, reviewed adjustments and no inferred resident debt.
 - [ ] Implement recurring subscription lifecycle, auto-recharge mandates/consent/caps, cancellation, refunds/uncertain outcomes and provider-backed invoice reconciliation.
 - [ ] Finish qualified runtime/protection settings and production hardware adapters after receiving the actual BOM/pins/feedback/network details. Do not invent hardware or certified limits.
-- [ ] Complete wider transformer/pole/building topology, source-qualified correlations, scheduled reports, remaining account/privacy/compliance and minimum operations flows.
+- [ ] Complete wider transformer/pole/building topology, source-qualified correlations, remaining account/privacy/compliance and minimum operations flows.
 - [ ] Build guarded populated review-account provisioning and final role-by-role deployed acceptance. No fake Gmail mailboxes or unlabelled production measurements/credits.
 
 ## UI: implemented fixes and remaining acceptance
@@ -43,7 +43,7 @@ See [responsive audit](ui-overhaul/RESPONSIVE-AUDIT-2026-11-27.md), [screen cove
 
 ## Database, configuration and deployment still required
 
-- [ ] Compare the live project’s migration names and SHA-256 values against the current checkout before applying anything. Relative to reported 039, pending development migrations are **040–047**. Do not reset the database or overwrite this branch’s 040 transport migration with the other chat’s conflicting draft sequence fix; the sequence fix here is 042.
+- [ ] Compare the live project’s migration names and SHA-256 values against the current checkout before applying anything. Relative to reported 039, pending development migrations are **040–048**. Do not reset the database or overwrite this branch’s 040 transport migration with the other chat’s conflicting draft sequence fix; the sequence fix here is 042.
 - [ ] Use the checksum-tracked [project SQL bundle](deployment/fmjzskjkvdbffwkiujnu-bootstrap.sql) and [target instructions](deployment/SUPABASE-fmjzskjkvdbffwkiujnu.md) when execution is authorised. No external migration was performed by this chat.
 - [ ] Configure and run the API and durable worker, database TLS/runtime credentials, canonical frontend/API origins and Next.js API proxy. Rebuild the frontend when changing rewrites/public variables. SQL alone does not host or connect these services.
 - [ ] Configure Supabase Auth Site URL/allowlisted callbacks, email/password, Google OAuth, SMTP and phone SMS. Last owner-relayed live findings: localhost Site URL, no approved redirects, Google/phone disabled, SMTP unset. Recheck rather than assuming unchanged.
@@ -161,7 +161,7 @@ Every non-Built Launch requirement is listed below; Partial items include remain
 
 ### L. Reports and verified records
 
-- [ ] **L05 — Scheduled report delivery (Missing).** Period scheduler, source readiness, issue once, purpose/channel consent, retries and history.
+- [x] **L05 — Scheduled report delivery (Built).** Explicit per-device monthly opt-in, first partial period, private signed summaries, issue-once worker, scope-change pause, CSV/history and consent-aware completion notices implemented. Deployed worker and provider delivery remain acceptance inputs.
 - [ ] **L06 — Verified payment-and-usage record page (Missing).** Own verified records only, purpose-named revocable consent and signed export.
 - [ ] **L07 — Upstream alignment and chain evidence in report (Partial).** Actual reconciled chain numbers/status and source qualification; never fabricate verification.
 
