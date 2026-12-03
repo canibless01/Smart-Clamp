@@ -112,7 +112,7 @@ def validate(values,profile='full'):
         import uuid
         try:uuid.UUID(values['ONESIGNAL_APP_ID'])
         except (ValueError,TypeError):invalid.append('ONESIGNAL_APP_ID must be an app UUID')
-    for name in ('OTA_ENABLED','SMS_ENABLED','WEB_PUSH_ENABLED','EMAIL_ENABLED','ONESIGNAL_EMAIL_ENABLED','ONESIGNAL_PUSH_ENABLED','PLATFORM_SUBSCRIPTIONS_ENABLED'):
+    for name in ('OTA_ENABLED','SMS_ENABLED','WEB_PUSH_ENABLED','EMAIL_ENABLED','ONESIGNAL_EMAIL_ENABLED','ONESIGNAL_PUSH_ENABLED','PLATFORM_SUBSCRIPTIONS_ENABLED','SHARED_PURCHASES_ENABLED'):
         if values.get(name) not in (None,'','true','false'):invalid.append(name+' must be lowercase true or false')
     return missing,invalid
 

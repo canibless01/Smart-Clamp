@@ -48,6 +48,10 @@ class ProviderFixture(BaseHTTPRequestHandler):
             if callback:callback(d,self.email_records[key]['id'])
             if self.email_mode=='unknown':self.close_connection=True;return
             return self.send({'id':self.email_records[key]['id']})
+        if self.path=='/_qa/joint/complete':
+            callback=getattr(type(self),'joint_callback',None)
+            if not callback:return self.send({},404)
+            result=callback(d.get('payment_id'));return self.send({'completed':result},200 if result else 404)
         if self.path=='/_qa/platform/settle':
             intent=next((entry for entry in self.platform_initializations if entry.get('metadata',{}).get('platform_checkout_id')==d.get('checkout_id')),None)
             if not intent:return self.send({},404)

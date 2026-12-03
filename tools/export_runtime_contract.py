@@ -25,6 +25,7 @@ paths['/devices/{device_id}/events']['get']['parameters'] += [
 def body(path,method,properties,required):
     paths[path][method]['requestBody']={'required':True,'content':{'application/json':{'schema':{'type':'object','properties':properties,**({'required':required} if required else {}),'additionalProperties':False}}}}
 string={'type':'string'};uid={'type':'string','format':'uuid'}
+body('/payments/quotes/{quote_id}/allocation','post',{'gift_consent':{'type':'boolean','enum':[True]},'items':{'type':'array','minItems':2,'maxItems':50,'items':{'type':'object','additionalProperties':False,'required':['wallet_id','share_bps'],'properties':{'wallet_id':uid,'share_bps':{'type':'integer','minimum':1,'maximum':10000}}}}},['items','gift_consent'])
 body('/users/me/subscription/checkout','post',{'quote_id':uid,'accept_recurring':{'type':'boolean','enum':[True]}},['quote_id','accept_recurring'])
 body('/users/me/subscription/quotes','post',{'plan':{'type':'string','enum':['basic','basic_pro','pro']},'cadence':{'type':'string','enum':['monthly','quarterly','yearly']}},['plan','cadence'])
 body('/devices/{device_id}/report-schedule','post',{'enabled':{'type':'boolean'},'expected_version':{'type':'integer','minimum':0}},['enabled','expected_version'])

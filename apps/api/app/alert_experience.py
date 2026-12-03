@@ -3,7 +3,7 @@ import json,re
 from pathlib import Path
 from .db import DomainError
 CATALOG=json.loads((Path(__file__).resolve().parents[3]/'contracts/alert-types.json').read_text())
-ALIASES={'supply.lost':'supply_lost','supply.restored':'supply_restored','payment.confirmed':'topup_success','wallet.low':'low_credit','wallet.zero':'credit_empty','relay.changed':'relay_changed','device.offline':'device_offline','device.online':'device_online','tamper':'tamper','protection':'protection'}
+ALIASES={'supply.lost':'supply_lost','supply.restored':'supply_restored','payment.confirmed':'topup_success','payment.shared_credit':'topup_success','wallet.low':'low_credit','wallet.zero':'credit_empty','relay.changed':'relay_changed','device.offline':'device_offline','device.online':'device_online','tamper':'tamper','protection':'protection'}
 def alert_details(key,details=None):
     code=(details or {}).get('alert_type') or ALIASES.get(key,'info')
     if code not in CATALOG:code='info'

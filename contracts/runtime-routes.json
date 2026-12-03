@@ -560,6 +560,11 @@
     "handler": "live_payments.quote"
   },
   {
+    "method": "POST",
+    "path": "/api/v1/payments/quotes/{quote_id}/allocation",
+    "handler": "joint_purchase.freeze"
+  },
+  {
     "method": "GET",
     "path": "/api/v1/portal/jobs",
     "handler": "live_resources.portal"
@@ -761,6 +766,11 @@
   },
   {
     "method": "GET",
+    "path": "/api/v1/users/me/shared-purchase-receipts",
+    "handler": "joint_purchase.receipts"
+  },
+  {
+    "method": "GET",
     "path": "/api/v1/users/me/subscription",
     "handler": "live_auth.subscription"
   },
@@ -833,6 +843,11 @@
     "method": "POST",
     "path": "/api/v1/wallets/{wallet_id}/recharge",
     "handler": "live_payments.old_recharge"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/wallets/{wallet_id}/share-options",
+    "handler": "joint_purchase.options"
   },
   {
     "method": "POST",

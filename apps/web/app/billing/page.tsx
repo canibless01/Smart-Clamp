@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import {CreditTank} from "@/components/MeasurementInstruments";
 import ShortId,{shortReference} from "@/components/ShortId";
+import JointPurchaseAllocation,{SharedPurchaseReceipts,type PurchaseAllocation} from '@/components/JointPurchaseAllocation';
 import AppShell from "@/components/AppShell";
 import { apiFetch, formatNaira, formatKwh } from "@/lib/api";
 import { RecordTable } from "@/components/RecordWorkspace";
@@ -16,6 +17,8 @@ export default function Page() {
     [busy, setBusy] = useState(false),
     [loaded, setLoaded] = useState(false),
     [payments, setPayments] = useState<any[]>([]);
+  const [allocation,setAllocation]=useState<PurchaseAllocation|null>(null);
+  useEffect(()=>{setAllocation(null);},[selected,quote?.id]);
   useEffect(() => {
     Promise.all([apiFetch("/wallets"), apiFetch("/transactions")])
       .then(([w, p]) => {
@@ -35,6 +38,7 @@ export default function Page() {
     setBusy(true);
     setError("");
     try {
+      if(allocation){if(!allocation.valid)throw new Error('Review the room shares and agree before continuing.');await apiFetch('/payments/quotes/'+quote.id+'/allocation',{method:'POST',body:JSON.stringify({items:allocation.items,gift_consent:true})});}
       const p = await apiFetch("/payments/checkout", {
         method: "POST",
         body: JSON.stringify({
@@ -196,9 +200,10 @@ export default function Page() {
                 Tariff: {quote.tariff_version}. Expires{" "}
                 {new Date(quote.expires_at).toLocaleString()}.
               </p>
+              {wallet.device_id&&<JointPurchaseAllocation key={quote.id} walletId={wallet.id} estimatedUnits={quote.units_mwh} onChange={setAllocation}/>}
               <button
                 className="btn btn-primary"
-                disabled={busy || Date.parse(quote.expires_at) <= Date.now()}
+                disabled={busy || Boolean(allocation&&!allocation.valid) || Date.parse(quote.expires_at) <= Date.now()}
                 onClick={() => void checkout()}
               >
                 Continue to secure checkout
@@ -211,6 +216,7 @@ export default function Page() {
           )}
         </section>
       )}
+      <SharedPurchaseReceipts/>
       <section className="card" style={{ marginTop: 24 }}>
         <h2>Your payment history</h2>
         <RecordTable

@@ -5,9 +5,9 @@ Current working checkpoint: 3 December 2026 (Africa/Lagos), branch `ui-revamp`. 
 ## Current facts
 
 - A07 now has own-account session inventory and provider-backed sign-out-other-refresh-sessions. The current browser remains signed in; existing access tokens may remain usable until expiry.
-- Full isolated API suite: **134 tests, 133 passed, one dedicated SMTP class skipped**. Previous full main browser suite: **77 passed**. Current session/browser-refresh/three-size settings checks: **5 passed**. Production web build and native/protocol checks passed.
+- Full isolated API suite: **138 tests, 137 passed, one dedicated SMTP class skipped**. Previous full main browser suite: **77 passed**. Current session/browser-refresh/three-size settings checks: **5 passed**. Production web build and native/protocol checks passed.
 - These are local software checks with labelled, signed QA fixtures. No physical relay operation, genuine merchant charge, live review-account creation or manual publication occurred.
-- Local migrations are through **054**. The owner-relayed live Supabase receipt is through **039**. The actual external receipts remain in the other chat’s workspace and have not been read here.
+- Local migrations are through **055**. The owner-relayed live Supabase receipt is through **039**. The actual external receipts remain in the other chat’s workspace and have not been read here.
 - Target only: Supabase project `fmjzskjkvdbffwkiujnu`. No callable Supabase connector or configured remote administrative/runtime credentials were available in this implementation chat.
 - It would be inaccurate to say only SQL and environment variables remain. The feature-code checklist below still contains unfinished work.
 
@@ -17,13 +17,14 @@ Counts describe requirements, not a completion percentage. Partial items mix imp
 
 | Scope | Built | Partial | Stub | Missing | Total |
 |---|---:|---:|---:|---:|---:|
-| Launch | 63 | 85 | 2 | 38 | 188 |
+| Launch | 63 | 86 | 1 | 38 | 188 |
 | Deferred | 0 | 5 | 5 | 26 | 36 |
 
 ## Immediate next implementation priorities
 
 - [x] A07: own session list and sign out other refresh sessions implemented and tested. Live metadata permissions/provider compatibility remain acceptance inputs.
-- [ ] Complete shared-meter/no-meter settlement and bill allocation with explicit participant agreements, real source balances, reviewed adjustments and no inferred resident debt.
+- [x] Optional new shared-meter purchase allocation: resident authority, gift consent, actual-vend conserved splits, per-beneficiary lots and private receipts; API and two-tenant browser proof.
+- [ ] Complete held-allocation operator resolution and shared-meter/no-meter settlement and bill allocation with explicit participant agreements, real source balances, reviewed adjustments and no inferred resident debt.
 - [x] Implement hosted recurring checkout, verified charge callbacks, paid/grace expiry and provider-confirmed stop-renewal management; two local browser journeys and the API suite passed.
 - [x] Recover missed recurring-payment events through bounded durable provider-history scans; expose private paged verified-payment history and provider check time.
 - [ ] Finish refund/chargeback and operator resolution workflows, mid-period changes, live merchant acceptance and electricity auto-recharge mandates/consent/caps.

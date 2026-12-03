@@ -24,7 +24,10 @@ def release_credit(c,payment_id,source='provider_confirmed'):
     if p['credit_state']=='available':return
     actual=p['delivered_units_mwh']
     if actual is None:raise DomainError('units_reconciliation_required','The meter provider must confirm actual vended units before room credit can be released.',503)
-    q=one(c,'SELECT * FROM quotes WHERE id=:id',id=p['quote_id']);w=one(c,'SELECT * FROM wallets WHERE id=:id FOR UPDATE',id=q['wallet_id'])
+    q=one(c,'SELECT * FROM quotes WHERE id=:id',id=p['quote_id'])
+    from .joint_purchase import release as release_joint
+    if release_joint(c,p,q,actual,source):return
+    w=one(c,'SELECT * FROM wallets WHERE id=:id FOR UPDATE',id=q['wallet_id'])
     if not w:raise DomainError('wallet_missing','The destination wallet requires reconciliation.',409)
     if w['reserved_mwh']<p['units_mwh'] or w['reserved_kobo']<q['wallet_value_kobo']:raise DomainError('reservation_mismatch','The wallet reservation requires reconciliation.',409)
     tx=one(c,"INSERT INTO ledger_transactions(wallet_id,kind,provider_reference,created_by) VALUES(:wallet,'recharge',:ref,:uid) RETURNING id",wallet=w['id'],ref='credit:'+str(p['id']),uid=p['payer_id'])

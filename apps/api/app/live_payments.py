@@ -76,6 +76,8 @@ def checkout():
             resumable=previous['payment_state']=='pending'
             return jsonify({**public_payment(previous),'checkout_url':previous['checkout_url'] if resumable else None,'status_token':previous['status_token'],'status':('checkout_pending' if previous['checkout_url'] else 'outcome_unknown') if resumable else previous['payment_state']}),202
         q=quote_lookup(c,qid)
+        from .joint_purchase import checkout_guard
+        checkout_guard(c,q,g.actor)
         pid=str(uuid.uuid4());reference='SC_'+uuid.UUID(str(q['id'])).hex
         token=secrets.token_urlsafe(32)
         query(c,"INSERT INTO payments(id,quote_id,payer_id,provider_reference,gateway_ref,status_token,payment_state,vending_state,amount_kobo,units_mwh) VALUES(:id,:quote,:uid,:ref,:ref,:token,'pending','pending',:amount,:units)",id=pid,quote=q['id'],uid=g.actor['id'],ref=reference,token=token,amount=q['amount_kobo'],units=q['units_mwh'])
