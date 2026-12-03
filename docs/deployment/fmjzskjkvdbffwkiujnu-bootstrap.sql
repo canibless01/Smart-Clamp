@@ -10,7 +10,7 @@ AND NOT EXISTS(SELECT 1 FROM pg_depend d WHERE d.objid=c.oid AND d.classid='pg_c
 
 CREATE TABLE IF NOT EXISTS public.schema_migrations(name text PRIMARY KEY,sha256 text NOT NULL,applied_at timestamptz NOT NULL DEFAULT now());
 
-DO $sc_known$ BEGIN IF EXISTS(SELECT 1 FROM public.schema_migrations WHERE name NOT IN('001_extensions_enums_identity.sql','002_buildings_rooms_devices.sql','003_telemetry_inbox.sql','004_wallets_ledger.sql','005_commands_outbox.sql','006_disputes_evidence_reports.sql','007_policies_rls.sql','008_consent_subscriptions_ops.sql','009_live_runtime.sql','010_financial_guardrails.sql','011_accounting_watermarks.sql','012_claims_and_utility_scope.sql','013_signal_observation.sql','014_measured_usage_intervals.sql','015_field_workflow.sql','016_sms_dispatch.sql','017_firmware_delivery.sql','018_provider_unit_reconciliation.sql','019_meter_payment_destinations.sql','020_central_meter_destinations.sql','021_signed_report_exports.sql','022_immutable_quotes_tariffs.sql','023_prepaid_policy_sync.sql','024_account_onboarding.sql','025_web_push.sql','026_scoped_service_notices.sql','027_email_dispatch.sql','028_email_provider_routing.sql','029_frozen_provider_payload.sql','030_onesignal_web_push.sql','031_notice_audiences.sql','032_notice_batch_capacity.sql','033_support_workflow.sql','034_dispute_review.sql','035_email_delivery_receipts.sql','036_alert_interactions.sql','037_device_experience_state.sql','038_signed_channel_manifests.sql','039_signal_investigations.sql','040_transport_reports.sql','041_automation_policy_sync.sql','042_revoke_browser_sequence_access.sql','043_versioned_business_rules.sql','044_energy_comparison_history.sql','045_energy_comparison_schedules.sql','046_energy_review_cases.sql','047_auth_rate_limits.sql','048_scheduled_measurement_reports.sql','049_minimise_payment_event_data.sql','050_payment_event_payload_allowlist.sql','051_subscription_review_quotes.sql','052_subscription_quote_immutability.sql')) THEN RAISE EXCEPTION 'Unknown migration history; review the target or checkout'; END IF; END $sc_known$;
+DO $sc_known$ BEGIN IF EXISTS(SELECT 1 FROM public.schema_migrations WHERE name NOT IN('001_extensions_enums_identity.sql','002_buildings_rooms_devices.sql','003_telemetry_inbox.sql','004_wallets_ledger.sql','005_commands_outbox.sql','006_disputes_evidence_reports.sql','007_policies_rls.sql','008_consent_subscriptions_ops.sql','009_live_runtime.sql','010_financial_guardrails.sql','011_accounting_watermarks.sql','012_claims_and_utility_scope.sql','013_signal_observation.sql','014_measured_usage_intervals.sql','015_field_workflow.sql','016_sms_dispatch.sql','017_firmware_delivery.sql','018_provider_unit_reconciliation.sql','019_meter_payment_destinations.sql','020_central_meter_destinations.sql','021_signed_report_exports.sql','022_immutable_quotes_tariffs.sql','023_prepaid_policy_sync.sql','024_account_onboarding.sql','025_web_push.sql','026_scoped_service_notices.sql','027_email_dispatch.sql','028_email_provider_routing.sql','029_frozen_provider_payload.sql','030_onesignal_web_push.sql','031_notice_audiences.sql','032_notice_batch_capacity.sql','033_support_workflow.sql','034_dispute_review.sql','035_email_delivery_receipts.sql','036_alert_interactions.sql','037_device_experience_state.sql','038_signed_channel_manifests.sql','039_signal_investigations.sql','040_transport_reports.sql','041_automation_policy_sync.sql','042_revoke_browser_sequence_access.sql','043_versioned_business_rules.sql','044_energy_comparison_history.sql','045_energy_comparison_schedules.sql','046_energy_review_cases.sql','047_auth_rate_limits.sql','048_scheduled_measurement_reports.sql','049_minimise_payment_event_data.sql','050_payment_event_payload_allowlist.sql','051_subscription_review_quotes.sql','052_subscription_quote_immutability.sql','053_platform_subscription_lifecycle.sql')) THEN RAISE EXCEPTION 'Unknown migration history; review the target or checkout'; END IF; END $sc_known$;
 
 DO $sc_step_0$
 DECLARE seen text;
@@ -2560,5 +2560,110 @@ $sc_source_3c63daee44b0423f85b187e177ef3b51e13a5f7fc419f8b3ca94e54545430406$;
     INSERT INTO public.schema_migrations(name,sha256) VALUES('052_subscription_quote_immutability.sql','3c63daee44b0423f85b187e177ef3b51e13a5f7fc419f8b3ca94e54545430406');
   END IF;
 END $sc_step_51$;
+
+DO $sc_step_52$
+DECLARE seen text;
+BEGIN
+  SELECT sha256 INTO seen FROM public.schema_migrations WHERE name='053_platform_subscription_lifecycle.sql';
+  IF FOUND THEN
+    IF seen IS DISTINCT FROM '84d5752122ffa8b65a6aa6d4f97cbfdbd893128aa6f5b7947a8b3221343c42a3' THEN RAISE EXCEPTION 'Migration checksum mismatch: 053_platform_subscription_lifecycle.sql'; END IF;
+  ELSE
+    EXECUTE $sc_source_84d5752122ffa8b65a6aa6d4f97cbfdbd893128aa6f5b7947a8b3221343c42a3$
+-- Separate platform subscriptions from electricity money/energy ledgers.
+alter table subscription_quotes add constraint subscription_quote_owner unique(id,user_id);
+create table platform_checkouts (
+ id uuid primary key,
+ user_id uuid not null references profiles(id),
+ quote_id uuid unique not null,
+ provider_reference text unique not null,
+ email_hash text not null,
+ state text not null check(state in('initializing','pending','unknown','paid','failed','needs_review')),
+ checkout_url text,
+ last_error text,
+ next_check_at timestamptz not null default now(),
+ created_at timestamptz not null default now(),
+ updated_at timestamptz not null default now(),
+ foreign key(quote_id,user_id) references subscription_quotes(id,user_id)
+);
+create index platform_checkout_due on platform_checkouts(next_check_at) where state in('initializing','pending','unknown');
+create table platform_accounts (
+ user_id uuid primary key references profiles(id),
+ quote_id uuid not null references subscription_quotes(id),
+ checkout_id uuid not null references platform_checkouts(id),
+ plan subscription_tier not null check(plan<>'free'),
+ cadence text not null check(cadence in('monthly','quarterly','yearly')),
+ customer_code text not null,
+ customer_id bigint not null check(customer_id>0),
+ subscription_code text unique,
+ provider_status text,
+ next_payment_at timestamptz,
+ paid_until timestamptz not null,
+ grace_days integer not null check(grace_days between 0 and 90),
+ review_required boolean not null default false,
+ last_error text,
+ last_checked_at timestamptz,
+ next_check_at timestamptz not null default now(),
+ version integer not null default 1
+);
+create index platform_account_due on platform_accounts(next_check_at);
+create table platform_charges (
+ provider_reference text primary key,
+ user_id uuid not null references profiles(id),
+ quote_id uuid not null references subscription_quotes(id),
+ amount_kobo bigint not null check(amount_kobo>0),
+ currency text not null check(currency='NGN'),
+ paid_at timestamptz,
+ verified_at timestamptz not null default now(),
+ service_start timestamptz not null,
+ service_end timestamptz not null check(service_end>service_start),
+ evidence_hash text not null check(evidence_hash ~ '^[a-f0-9]{64}$')
+);
+create trigger platform_charge_immutable before update or delete on platform_charges for each row execute function private.immutable_record();
+create table platform_billing_inbox (
+ body_hash text primary key,
+ kind text not null,
+ reference text,
+ transaction_id bigint,
+ subscription_code text,
+ customer_code text,
+ plan_id bigint,
+ plan_code text,
+ status text not null default 'queued' check(status in('queued','processed','unmatched')),
+ attempts integer not null default 0,
+ last_error text,
+ next_attempt_at timestamptz not null default now(),
+ received_at timestamptz not null default now()
+);
+create index platform_billing_inbox_due on platform_billing_inbox(next_attempt_at) where status='queued';
+alter table platform_checkouts enable row level security;
+alter table platform_accounts enable row level security;
+alter table platform_charges enable row level security;
+alter table platform_billing_inbox enable row level security;
+revoke all on platform_checkouts,platform_accounts,platform_charges,platform_billing_inbox from public,anon,authenticated;
+create table platform_subscription_links (
+ subscription_code text primary key,
+ user_id uuid not null references profiles(id),
+ quote_id uuid not null references subscription_quotes(id),
+ checkout_id uuid not null references platform_checkouts(id),
+ customer_code text not null,
+ customer_id bigint not null,
+ created_at timestamptz not null default now()
+);
+alter table platform_subscription_links enable row level security;
+revoke all on platform_subscription_links from public,anon,authenticated;
+create trigger platform_subscription_link_immutable before update or delete on platform_subscription_links for each row execute function private.immutable_record();
+create table platform_billing_contacts (
+ email_hash text primary key check(email_hash ~ '^[a-f0-9]{64}$'),
+ user_id uuid not null references profiles(id),
+ created_at timestamptz not null default now()
+);
+alter table platform_billing_contacts enable row level security;
+revoke all on platform_billing_contacts from public,anon,authenticated;
+create trigger platform_billing_contact_immutable before update or delete on platform_billing_contacts for each row execute function private.immutable_record();
+
+$sc_source_84d5752122ffa8b65a6aa6d4f97cbfdbd893128aa6f5b7947a8b3221343c42a3$;
+    INSERT INTO public.schema_migrations(name,sha256) VALUES('053_platform_subscription_lifecycle.sql','84d5752122ffa8b65a6aa6d4f97cbfdbd893128aa6f5b7947a8b3221343c42a3');
+  END IF;
+END $sc_step_52$;
 
 COMMIT;

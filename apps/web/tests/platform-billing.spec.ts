@@ -1,0 +1,21 @@
+import {test,expect} from '@playwright/test';
+import fs from 'node:fs';
+const file=process.env.SMARTCLAMP_BROWSER_FIXTURE;
+test('real billing flow: discover, consent, hosted checkout, verified return and provider-confirmed stop renewal',async({page,request})=>{
+ test.skip(!file,'Requires isolated --billing fixture');const f=JSON.parse(fs.readFileSync(file!,'utf8'));test.skip(!f.billing_user,'Requires --billing fixture');
+ await page.route('https://checkout.paystack.com/**',route=>route.fulfill({contentType:'text/html',body:'<h1>Isolated QA payment provider</h1>'}));await page.route('https://paystack.com/manage/subscriptions/**',route=>route.fulfill({contentType:'text/html',body:'<h1>Isolated QA billing manager</h1>'}));
+ await page.goto('/login');await page.getByLabel('Phone number').fill(f.billing_user.email);await page.getByLabel('Password',{exact:true}).fill(f.billing_user.password);await page.getByRole('button',{name:'Log in',exact:true}).click();await expect(page).toHaveURL(/dashboard/);
+ await page.goto('/settings');await page.getByRole('link',{name:'Platform plan & billing',exact:true}).click();await expect(page.getByRole('heading',{name:'Choose your platform plan',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Review exact price',exact:true}).click();const pay=page.getByRole('button',{name:'Continue to secure plan checkout',exact:true});await expect(pay).toBeDisabled();await page.getByRole('checkbox').check();
+ const initialized=page.waitForResponse(response=>response.url().endsWith('/users/me/subscription/checkout')&&response.request().method()==='POST');await pay.click();const purchase=await (await initialized).json();await expect(page.getByRole('heading',{name:'Isolated QA payment provider',exact:true})).toBeVisible();
+ await page.goto('/settings/subscription?purchase='+purchase.id);await expect(page.getByText('Payment is not yet confirmed. Your electricity credit is unchanged.',{exact:true})).toBeVisible();
+ const settled=await request.post(f.billing_provider_url+'/_qa/platform/settle',{data:{checkout_id:purchase.id}});expect(settled.status()).toBe(200);const code=(await settled.json()).subscription_code;
+ await page.getByRole('button',{name:'Check plan payment',exact:true}).click();await expect(page.getByText('Payment confirmed. Your platform access has been updated.',{exact:true})).toBeVisible();await expect(page.getByText('Status: active',{exact:true})).toBeVisible();await expect(page.getByText('Automatic renewal: On.',{exact:false})).toBeVisible();
+ await page.getByRole('button',{name:'Manage card or stop renewal',exact:true}).click();await expect(page.getByRole('heading',{name:'Isolated QA billing manager',exact:true})).toBeVisible();
+ await page.goto('/settings/subscription?cancelled=true');await expect(page.getByText('Automatic renewal: On.',{exact:false})).toBeVisible();
+ expect((await request.post(f.billing_provider_url+'/_qa/platform/status',{data:{subscription_code:code,status:'non-renewing'}})).status()).toBe(200);await page.getByRole('button',{name:'Check billing status',exact:true}).click();await expect(page.getByText('Automatic renewal: Off.',{exact:false})).toBeVisible();await expect(page.getByText('Status: active',{exact:true})).toBeVisible();
+ for(const width of [390,768,1440]){await page.setViewportSize({width,height:900});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();}
+});
+test('phone-only billing setup points directly to verified-email enrollment before checkout',async({page})=>{
+ test.skip(!file,'Requires isolated --billing fixture');const f=JSON.parse(fs.readFileSync(file!,'utf8'));test.skip(!f.billing_user,'Requires --billing fixture');await page.goto('/login');await page.getByLabel('Phone number').fill(f.session_owner.phone);await page.getByLabel('Password',{exact:true}).fill(f.session_owner.password);await page.getByRole('button',{name:'Log in',exact:true}).click();await expect(page).toHaveURL(/dashboard/);await page.goto('/settings/subscription');await expect(page.getByRole('link',{name:'Add a verified email',exact:true})).toHaveAttribute('href','/settings#verified-email');await expect(page.getByRole('button',{name:'Review exact price',exact:true})).toHaveCount(0);
+});

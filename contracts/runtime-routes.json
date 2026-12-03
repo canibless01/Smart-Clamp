@@ -775,6 +775,21 @@
     "handler": "live_auth.cancel"
   },
   {
+    "method": "POST",
+    "path": "/api/v1/users/me/subscription/checkout",
+    "handler": "platform_billing.checkout"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/users/me/subscription/checkouts/{purchase_id}",
+    "handler": "platform_billing.purchase"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/users/me/subscription/manage",
+    "handler": "platform_billing.manage"
+  },
+  {
     "method": "GET",
     "path": "/api/v1/users/me/subscription/options",
     "handler": "subscription_quotes.options"
@@ -783,6 +798,11 @@
     "method": "POST",
     "path": "/api/v1/users/me/subscription/quotes",
     "handler": "subscription_quotes.quote"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/users/me/subscription/refresh",
+    "handler": "platform_billing.refresh"
   },
   {
     "method": "DELETE",

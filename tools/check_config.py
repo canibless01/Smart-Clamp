@@ -28,6 +28,9 @@ def validate(values,profile='full'):
         try:auth_limit_settings(values)
         except ValueError as exc:invalid.append(str(exc))
     if profile=='full':
+        from app.platform_billing import worker_settings as platform_worker_settings
+        try:platform_worker_settings(values)
+        except ValueError as exc:invalid.append(str(exc))
         from app.subscription_quotes import configuration as billing_review_configuration
         from app.db import DomainError
         try:billing_review_configuration(values)
@@ -109,7 +112,7 @@ def validate(values,profile='full'):
         import uuid
         try:uuid.UUID(values['ONESIGNAL_APP_ID'])
         except (ValueError,TypeError):invalid.append('ONESIGNAL_APP_ID must be an app UUID')
-    for name in ('OTA_ENABLED','SMS_ENABLED','WEB_PUSH_ENABLED','EMAIL_ENABLED','ONESIGNAL_EMAIL_ENABLED','ONESIGNAL_PUSH_ENABLED'):
+    for name in ('OTA_ENABLED','SMS_ENABLED','WEB_PUSH_ENABLED','EMAIL_ENABLED','ONESIGNAL_EMAIL_ENABLED','ONESIGNAL_PUSH_ENABLED','PLATFORM_SUBSCRIPTIONS_ENABLED'):
         if values.get(name) not in (None,'','true','false'):invalid.append(name+' must be lowercase true or false')
     return missing,invalid
 

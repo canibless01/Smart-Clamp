@@ -15,7 +15,7 @@ from app.work import run_once
 from cryptography.fernet import Fernet
 
 class ProviderFixture(BaseHTTPRequestHandler):
-    plan_records={};plan_requests=[];plan_callback=None
+    plan_records={};plan_requests=[];plan_callback=None;platform_subscriptions={};platform_initializations=[];platform_portal_mode="valid"
     """Only in tests; never import this from runtime code."""
     records={};vends=0;vend_requests=[];token=None;sms_requests=[];sms_mode="accepted";vend_records={};vend_units=None;omit_token=False;key_changes={};init_mode="success";initializations=0
     def log_message(self,*args):pass
@@ -48,9 +48,24 @@ class ProviderFixture(BaseHTTPRequestHandler):
             if callback:callback(d,self.email_records[key]['id'])
             if self.email_mode=='unknown':self.close_connection=True;return
             return self.send({'id':self.email_records[key]['id']})
+        if self.path=='/_qa/platform/settle':
+            intent=next((entry for entry in self.platform_initializations if entry.get('metadata',{}).get('platform_checkout_id')==d.get('checkout_id')),None)
+            if not intent:return self.send({},404)
+            record=self.records[intent['reference']];record.update(status='success',paid_at=datetime.now(timezone.utc).isoformat(),id=10000+len(self.records))
+            code='SUB_qa'+hashlib.sha256(intent['reference'].encode()).hexdigest()[:20]
+            self.platform_subscriptions[code]={'subscription_code':code,'customer':dict(record['customer']),'plan':dict(record['plan']),'amount':record['amount'],'status':'active','createdAt':datetime.now(timezone.utc).isoformat(),'next_payment_date':(datetime.now(timezone.utc)+timedelta(days=30)).isoformat()}
+            return self.send({'subscription_code':code})
+        if self.path=='/_qa/platform/status':
+            record=self.platform_subscriptions.get(d.get('subscription_code'))
+            if not record or d.get('status') not in ('active','non-renewing','attention'):return self.send({},400)
+            record['status']=d['status'];return self.send({'updated':True})
         if self.path=='/transaction/initialize':
             type(self).initializations+=1
-            self.records[d['reference']]={'reference':d['reference'],'amount':d['amount'],'currency':'NGN','status':'pending' if self.init_mode=='pending' else 'success'}
+            self.records[d['reference']]={'reference':d['reference'],'amount':d['amount'],'currency':'NGN','status':'pending' if self.init_mode=='pending' or d.get('plan') else 'success'}
+            if d.get('plan'):
+                type(self).platform_initializations.append(d)
+                token=hashlib.sha256(d['email'].lower().encode()).hexdigest()[:12];plan=self.plan_records[d['plan']]
+                self.records[d['reference']].update(customer={'id':int(token[:8],16)+1,'customer_code':'CUS_qa'+token,'email':d['email']},plan=dict(plan),paid_at=None,authorization={'authorization_code':'AUTH_private_fixture_must_not_persist'})
             if self.init_mode=='disconnect':self.close_connection=True;return
             return self.send({'status':True,'data':{'reference':d['reference'],'authorization_url':'https://checkout.paystack.com/'+d['reference']}})
         if self.path=='/merchant-verify':return self.send({'code':'000','content':{'Customer_Name':'Private Example Person'}})
@@ -65,6 +80,19 @@ class ProviderFixture(BaseHTTPRequestHandler):
             return self.send(response)
         self.send({},404)
     def do_GET(self):
+        if self.path.startswith('/subscription?'):
+            from urllib.parse import urlparse,parse_qs
+            filters=parse_qs(urlparse(self.path).query)
+            return self.send({'status':True,'data':[record for record in self.platform_subscriptions.values() if str(record['customer']['id'])==filters.get('customer',[''])[0] and str(record['plan']['id'])==filters.get('plan',[''])[0]]})
+        if self.path.startswith('/subscription/'):
+            code=self.path.split('/')[2];record=self.platform_subscriptions.get(code)
+            if not record:return self.send({},404)
+            if self.path.endswith('/manage/link'):
+                return self.send({'status':True,'data':{'link':('https://untrusted.example/' if self.platform_portal_mode=='invalid' else 'https://paystack.com/manage/subscriptions/'+code+'?subscription_token=PRIVATE_QA_PORTAL_TOKEN')}})
+            return self.send({'status':True,'data':record})
+        if self.path.startswith('/transaction/') and not self.path.startswith('/transaction/verify/'):
+            record=next((item for item in self.records.values() if str(item.get('id'))==self.path.rsplit('/',1)[-1]),None)
+            return self.send({'status':True,'data':record}) if record else self.send({},404)
         if self.path.startswith('/plan/'):
             type(self).plan_requests.append(self.path)
             callback=type(self).plan_callback
@@ -94,7 +122,7 @@ class LiveIntegration(unittest.TestCase):
     def tearDownClass(cls):cls.http.shutdown();cls.http.server_close();cls.app.db_engine.dispose()
     def setUp(self):
         self.client=self.app.test_client();self.users=[];ProviderFixture.token=None;ProviderFixture.vend_units=None;ProviderFixture.omit_token=False;ProviderFixture.key_changes={};ProviderFixture.init_mode="success"
-        ProviderFixture.plan_records={};ProviderFixture.plan_requests=[];ProviderFixture.plan_callback=None
+        ProviderFixture.plan_records={};ProviderFixture.plan_requests=[];ProviderFixture.plan_callback=None;ProviderFixture.platform_subscriptions={};ProviderFixture.platform_initializations=[];ProviderFixture.platform_portal_mode="valid"
         ProviderFixture.push_requests=[];ProviderFixture.push_mode='accepted'
         ProviderFixture.email_requests=[];ProviderFixture.email_records={};ProviderFixture.email_mode='accepted';ProviderFixture.email_callback=None
         ProviderFixture.onesignal_requests=[];ProviderFixture.onesignal_records={};ProviderFixture.onesignal_mode='accepted'

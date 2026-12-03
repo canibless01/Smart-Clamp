@@ -22,9 +22,13 @@ def authenticated(fn):
         header=request.headers.get('Authorization','')
         if not header.startswith('Bearer '):raise DomainError('unauthorized','Please log in to continue.',401)
         user=auth_request('user',token=header[7:])
-        with transaction() as c:p=one(c,'SELECT * FROM profiles WHERE id=:id',id=uuid_string(user.get('id')))
+        with transaction() as c:
+            p=one(c,'SELECT * FROM profiles WHERE id=:id',id=uuid_string(user.get('id')))
+            if p:
+                from .platform_billing import effective_tier
+                p=dict(p);p['subscription_tier']=effective_tier(c,p)
         if not p or not p['onboarding_completed_at']:raise DomainError('profile_required','Complete your account profile and accept the terms to continue.',403)
-        g.actor=dict(p);g.actor['id']=str(p['id']);g.access_token=header[7:]
+        g.actor=dict(p);g.actor['id']=str(p['id']);g.access_token=header[7:];g.auth_user=user
         return fn(*args,**kwargs)
     return wrapper
 
@@ -60,8 +64,9 @@ def session_response(data,c):
     user=data.get('user') or {};uid=user.get('id')
     if not data.get('access_token') or not uid:raise DomainError('verification_required','Verify your email or phone before logging in.',403)
     p=one(c,'SELECT id,role,subscription_tier,onboarding_completed_at FROM profiles WHERE id=:id',id=uid)
+    from .platform_billing import effective_tier
     return {**{k:data[k] for k in('access_token','refresh_token','expires_in') if k in data},
-            'user_id':uid,'role':p['role'] if p else None,'subscription_tier':p['subscription_tier'] if p else 'free',
+            'user_id':uid,'role':p['role'] if p else None,'subscription_tier':effective_tier(c,p) if p else 'free',
             'onboarding_required':not p or not p['onboarding_completed_at']}
 
 def invitation_setup(c,token):
@@ -275,9 +280,8 @@ def report_preferences():
 @bp.get('/api/v1/users/me/subscription')
 @authenticated
 def subscription():
-    with transaction() as c:
-        s=one(c,'SELECT * FROM subscriptions WHERE user_id=:id ORDER BY updated_at DESC LIMIT 1',id=g.actor['id'])
-        return jsonify(dict(s) if s else {'plan':'free','status':'not_subscribed','version':0})
+    from .platform_billing import account_view
+    with transaction() as c:return jsonify(account_view(c,g.actor['id']))
 
 @bp.patch('/api/v1/users/me/subscription')
 @authenticated
@@ -287,8 +291,8 @@ def upgrade():
 @bp.post('/api/v1/users/me/subscription/cancel')
 @authenticated
 def cancel():
-    # Never pretend provider recurring billing has stopped.
-    raise DomainError('subscription_provider_required','Cancellation requires the linked subscription provider. Contact support if you have an active charge.',503)
+    from .platform_billing import manage
+    return manage.__wrapped__()
 
 @bp.post('/api/v1/auth/step-up/challenges')
 @authenticated

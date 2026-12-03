@@ -36,7 +36,7 @@ def approved(c,plan,cadence):
     return amount,{name:{key:rule.get(key) for key in ('key','value','source','id','version','scope_type','scope_ref')} for name,rule in rules.items()}
 
 def view(row):
-    return {key:row[key] for key in ('id','plan','cadence','amount_kobo','currency','expires_at')}|{'checkout_available':False,'qualification':'Plan review only. No payment, recurring mandate, subscription entitlement or electricity credit has been created.'}
+    return {key:row[key] for key in ('id','plan','cadence','amount_kobo','currency','expires_at')}|{'checkout_available':current_app.config.get('PLATFORM_SUBSCRIPTIONS_ENABLED')=='true','qualification':'A price review does not create a payment, recurring mandate, subscription entitlement or electricity credit.'}
 
 @bp.get('/api/v1/users/me/subscription/options')
 @authenticated
@@ -50,7 +50,8 @@ def options():
                     if error.code!='billing_rules_unconfirmed':raise
                     continue
                 if mapping.get(plan,{}).get(cadence):items.append({'plan':plan,'cadence':cadence,'amount_kobo':amount,'currency':'NGN','can_review':bool(current_app.config.get('PAYSTACK_SECRET_KEY'))})
-    return jsonify(items=items,checkout_available=False,qualification='Approved global prices only. Paid checkout is not enabled by this review endpoint.')
+    from .live_auth import verified_contacts
+    return jsonify(items=items,checkout_available=any(item['can_review'] for item in items) and current_app.config.get('PLATFORM_SUBSCRIPTIONS_ENABLED')=='true',email_verified=bool(verified_contacts(getattr(g,'auth_user',{}))[1]),qualification='Approved global prices only. Paid checkout is not enabled by this review endpoint.')
 
 @bp.post('/api/v1/users/me/subscription/quotes')
 @authenticated

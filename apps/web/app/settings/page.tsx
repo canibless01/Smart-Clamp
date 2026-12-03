@@ -48,8 +48,9 @@ export default function Page() {
               Request an account change
             </a>
           </section>
+          <div className="resource-actions" style={{marginTop:16}}><a className="btn btn-secondary" href="/settings/subscription">Platform plan & billing</a><a className="btn btn-secondary" href="/reports">Measurement reports</a></div>
           {!data.authorized_context.phone && <PhoneEnrollment/>}
-          {!data.authorized_context.email && <EmailEnrollment/>}
+          {!data.authorized_context.email && <div id="verified-email"><EmailEnrollment/></div>}
           <section className="card" style={{ marginTop: 24 }}>
             <h2>Preferences</h2>
             {prefs && (

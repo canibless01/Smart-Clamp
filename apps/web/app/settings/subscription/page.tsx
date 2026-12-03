@@ -1,31 +1,38 @@
-"use client";
-import RecordWorkspace from "@/components/RecordWorkspace";
-export default function Page() {
-  return (
-    <RecordWorkspace
-      title="Your platform plan"
-      description="Your electricity credit is separate from your subscription."
-      endpoint="/users/me/subscription"
-    >
-      {(data) => (
-        <section className="card">
-          <h2>{data.plan || "Free"}</h2>
-          <p>Status: {data.status}</p>
-          {data.current_period_end && (
-            <p>
-              Current period ends{" "}
-              {new Date(data.current_period_end).toLocaleDateString()}
-            </p>
-          )}
-          <p>
-            Paid subscription checkout is not enabled. Pricing will be confirmed
-            before purchase.
-          </p>
-          <a className="btn btn-secondary" href="/pricing#compare">
-            Compare the full feature list
-          </a>
-        </section>
-      )}
-    </RecordWorkspace>
-  );
+'use client';
+import {useEffect,useState} from 'react';
+import RecordWorkspace from '@/components/RecordWorkspace';
+import FormCheckRow from '@/components/FormCheckRow';
+import ShortId from '@/components/ShortId';
+import {apiFetch,formatNaira} from '@/lib/api';
+const names:Record<string,string>={free:'Free',basic:'Basic',basic_pro:'Basic Pro',pro:'Pro'};
+const periods:Record<string,string>={monthly:'month',quarterly:'3 months',yearly:'year'};
+export default function Page(){
+ const [options,setOptions]=useState<any>(null),[selected,setSelected]=useState(''),[quote,setQuote]=useState<any>(null),[consent,setConsent]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[purchase,setPurchase]=useState<any>(null),[status,setStatus]=useState('');
+ useEffect(()=>{const controller=new AbortController();apiFetch('/users/me/subscription/options',{signal:controller.signal}).then(data=>{if(!controller.signal.aborted)setOptions(data);}).catch(e=>{if(!controller.signal.aborted)setError(e.message);});return()=>controller.abort();},[]);
+ async function perform(work:()=>Promise<void>){setBusy(true);setError('');setStatus('');try{await work();}catch(e){setError(e instanceof Error?e.message:'Billing could not be completed.');}finally{setBusy(false);}}
+ const date=(value:string|null)=>value?new Date(value).toLocaleString('en-NG',{timeZone:'Africa/Lagos'}):'—';
+ return <RecordWorkspace keepContentWhileRefreshing title="Your platform plan" description="Your electricity credit is separate. Payment and renewal status are confirmed by the provider." endpoint="/users/me/subscription">{(data,reload)=><>
+  <section className="card"><h2>{names[data.plan]||data.plan}</h2><p>Status: {data.status==='not_subscribed'?'No paid platform plan':data.status==='managed_grant'?'Access managed by SmartClamp':data.status==='needs_review'?'Billing review needed':data.status.replace(/_/g,' ')}</p><p>Paid access until: {date(data.paid_until)}</p><p>Automatic renewal: {data.renewal==='on'?'On':data.renewal==='off'?'Off':'Not yet confirmed'}. Next provider billing date: {date(data.next_payment_at)}</p>
+   {data.provider_status==='attention'&&<p role="status">Your renewal needs attention. Review your payment method with Paystack.</p>}
+   {data.last_error&&<p role="status">A billing update needs confirmation. Your recorded paid period and electricity credit remain separate. Check the latest status or contact support.</p>}
+   <div className="resource-actions"><button className="btn btn-secondary" disabled={busy} onClick={()=>void perform(async()=>{await apiFetch('/users/me/subscription/refresh',{method:'POST',body:'{}'});reload();setStatus('Latest billing status checked.');})}>Check billing status</button>{data.can_manage&&<button className="btn btn-secondary" disabled={busy} onClick={()=>void perform(async()=>{const result=await apiFetch('/users/me/subscription/manage',{method:'POST',body:'{}'});location.assign(result.url);})}>Manage card or stop renewal</button>}<a className="text-link" href="/billing">Buy electricity units</a></div>
+   <p>Stopping renewal does not remove time already paid for. Use Paystack’s secure page, then return and check billing status; opening that page does not itself cancel renewal.</p>
+  </section>
+  {error&&<p role="alert" className="error-panel">{error}</p>}{status&&<p role="status">{status}</p>}
+  <PurchaseReturn busy={busy} purchase={purchase} setPurchase={setPurchase} setError={setError} reload={reload}/>
+  {data.pending_checkout&&<section className="card" style={{marginTop:24}}><h2>Payment awaiting confirmation</h2><p>Check this existing payment before starting another. A return link or a wait does not confirm payment.</p><a className="btn btn-secondary" href={'/settings/subscription?purchase='+encodeURIComponent(data.pending_checkout.id)}>Check existing plan payment</a></section>}
+  {options?.checkout_available&&data.can_start_checkout&&<section className="card" style={{marginTop:24}}><h2>Choose your platform plan</h2>{!options.email_verified?<><p>Use a verified email for recurring billing so your payment method stays linked to the right account.</p><a className="btn btn-primary" href="/settings#verified-email">Add a verified email</a></>:<>
+   <form className="resource-form" onSubmit={event=>{event.preventDefault();void perform(async()=>{const choice=options.items.find((item:any)=>item.plan+'|'+item.cadence===(selected||options.items[0]?.plan+'|'+options.items[0]?.cadence));if(!choice)throw new Error('Choose an available plan.');setQuote(await apiFetch('/users/me/subscription/quotes',{method:'POST',body:JSON.stringify({plan:choice.plan,cadence:choice.cadence})}));setConsent(false);});}}><label>Plan and billing period<select className="input" value={selected||options.items[0]?.plan+'|'+options.items[0]?.cadence} onChange={event=>{setSelected(event.target.value);setQuote(null);setConsent(false);}}>{options.items.filter((item:any)=>item.can_review).map((item:any)=><option key={item.plan+'|'+item.cadence} value={item.plan+'|'+item.cadence}>{names[item.plan]} · {formatNaira(item.amount_kobo)} every {periods[item.cadence]}</option>)}</select></label><button className="btn btn-secondary" disabled={busy}>Review exact price</button></form>
+   {quote&&<div className="quote-breakdown"><h3>{names[quote.plan]} · {formatNaira(quote.amount_kobo)} every {periods[quote.cadence]}</h3><p>Price review valid until {date(quote.expires_at)}. Each confirmed charge adds the agreed calendar period to your access. Changing to another plan requires stopping renewal and waiting until the current paid period ends.</p><FormCheckRow><input type="checkbox" checked={consent} onChange={event=>setConsent(event.target.checked)} disabled={busy}/><span>I agree to recurring card charges of {formatNaira(quote.amount_kobo)} every {periods[quote.cadence]} until I stop renewal with Paystack. Electricity credit is separate.</span></FormCheckRow><button className="btn btn-primary" disabled={busy||!consent} onClick={()=>void perform(async()=>{const result=await apiFetch('/users/me/subscription/checkout',{method:'POST',body:JSON.stringify({quote_id:quote.id,accept_recurring:true})});setPurchase(result);if(result.checkout_url)location.assign(result.checkout_url);else{history.replaceState(null,'','/settings/subscription?purchase='+encodeURIComponent(result.id));setStatus('Checkout is not yet confirmed. Check this payment before trying again.');reload();}})}>Continue to secure plan checkout</button></div>}
+  </>}</section>}
+  {options&&!options.checkout_available&&data.status==='not_subscribed'&&<section className="card" style={{marginTop:24}}><h2>Platform billing is not enabled yet</h2><p>Your electricity wallet and hardware capabilities are separate from this plan.</p></section>}
+  <div className="resource-actions"><a className="text-link" href="/pricing#compare">Compare features and hardware requirements</a><a className="text-link" href="/support">Get billing help</a></div>
+ </>}</RecordWorkspace>;
+}
+function PurchaseReturn({busy,purchase,setPurchase,setError,reload}:{busy:boolean;purchase:any;setPurchase:(value:any)=>void;setError:(value:string)=>void;reload:()=>void}){
+ const [id,setId]=useState(''),[checking,setChecking]=useState(false);
+ async function check(pid:string){setChecking(true);try{const item=await apiFetch('/users/me/subscription/checkouts/'+encodeURIComponent(pid));setPurchase(item);if(item.payment_confirmed){await apiFetch('/users/me/subscription/refresh',{method:'POST',body:'{}'});reload();}}catch(e){setError(e instanceof Error?e.message:'Payment confirmation is unavailable.');}finally{setChecking(false);}}
+ useEffect(()=>{const pid=new URLSearchParams(location.search).get('purchase');if(pid&&/^[0-9a-f-]{36}$/i.test(pid)){setId(pid);void check(pid);}},[]);
+ if(!id&&!purchase)return null;
+ return <section className="card" style={{marginTop:24}} aria-labelledby="plan-payment-heading"><h2 id="plan-payment-heading">Plan payment</h2><p>Payment reference: <ShortId value={id||purchase.id}/></p><p role="status">{checking?'Checking the provider…':purchase?.payment_confirmed?'Payment confirmed. Your platform access has been updated.':purchase?.state==='needs_review'?'This payment needs a billing review. Another payment has not been started.':purchase?.state==='failed'?'The provider reports that this payment did not complete.':'Payment is not yet confirmed. Your electricity credit is unchanged.'}</p><div className="resource-actions">{purchase?.checkout_url&&!purchase.payment_confirmed&&<a className="btn btn-primary" href={purchase.checkout_url}>Resume secure checkout</a>}<button className="btn btn-secondary" disabled={busy||checking} onClick={()=>void check(id||purchase.id)}>Check plan payment</button></div></section>;
 }

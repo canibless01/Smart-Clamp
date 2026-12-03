@@ -137,6 +137,8 @@ def webhook():
     verify_paystack(raw,request.headers)
     payload=request.get_json(silent=True)
     if not isinstance(payload,dict):raise DomainError('invalid_webhook','A payment event object is required.')
+    from .platform_billing import enqueue_event
+    if enqueue_event(payload,raw):return jsonify(status='recorded_pending_subscription_verification'),202
     if payload.get('event')!='charge.success':return jsonify(status='ignored_non_success_event')
     event_data=payload.get('data')
     if not isinstance(event_data,dict):raise DomainError('invalid_webhook','Payment event data must be an object.')

@@ -11,12 +11,14 @@ export default function RecordWorkspace({
   role,
   children,
   refreshSeconds=0,
+  keepContentWhileRefreshing=false,
 }: {
   title: string;
   description: string;
   endpoint: string;
   role?: string;
   refreshSeconds?: number;
+  keepContentWhileRefreshing?: boolean;
   children: (data: any, reload: () => void) => React.ReactNode;
 }) {
   const live=useWorkspaceLive();
@@ -66,7 +68,7 @@ export default function RecordWorkspace({
           </a>
         </div>
       )}
-      {loading ? (
+      {loading && !(keepContentWhileRefreshing && data) ? (
         <p role="status">Loading your records…</p>
       ) : (
         data && children(data, () => void load())
