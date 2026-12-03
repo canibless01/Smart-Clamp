@@ -34,6 +34,7 @@ Counts describe requirements, not a completion percentage. Partial items mix imp
 - [x] Approved light forest/sage design preserved; no dark/purple redesign or changed navigation.
 - [x] Shared checkbox/radio geometry, shrinking selects/fieldsets, long-link wrapping, card spacing and evidence-rich support-grid overflow corrected.
 - [x] Every App Router entry represented in the responsive matrix at 390/768/1440; some entries are guards, redirects or unavailable/not-found states.
+- [x] Credit alerts open the correct authorised wallet or supported budget page; monthly report notices open the private summary. Stale wallet links require an explicit new choice.
 - [x] Populated building investigation → scoped utility visibility → owner request → support claim → inspection creation checked in the browser, including mobile.
 - [ ] Review all remaining populated/error/empty/long-content states manually. A route geometry check is not complete visual acceptance of every possible state.
 - [ ] Finish any UI exposed by the unfinished features below, keeping the approved layout and discoverability.

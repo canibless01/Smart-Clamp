@@ -8,6 +8,7 @@ import { RecordTable } from "@/components/RecordWorkspace";
 export default function Page() {
   const [wallets, setWallets] = useState<any[]>([]),
     [selected, setSelected] = useState(""),
+    [targetUnavailable,setTargetUnavailable]=useState(false),
     [amount, setAmount] = useState(""),
     [email, setEmail] = useState(""),
     [quote, setQuote] = useState<any>(null),
@@ -19,7 +20,10 @@ export default function Page() {
     Promise.all([apiFetch("/wallets"), apiFetch("/transactions")])
       .then(([w, p]) => {
         setWallets(w.items);
-        setSelected(w.items[0]?.id || "");
+        const requested=new URLSearchParams(location.search).get('wallet');
+        const target=requested?w.items.find((item:any)=>item.id===requested):null;
+        setSelected(target?.id||w.items[0]?.id||'');
+        if(requested&&!target){setTargetUnavailable(true);setError('This wallet is no longer available to your account. Choose an authorised payment destination to continue.');}
         setPayments(p.items);
       })
       .catch((e) => setError(e.message))
@@ -87,7 +91,7 @@ export default function Page() {
           </a>
           <a className="btn btn-secondary" href="/meters/link">Link a meter account</a></div>
         </div>
-      ) : (
+      ) : targetUnavailable ? <section className="card"><h2>Choose your payment destination</h2><p>The wallet from that link is unavailable. No replacement wallet has been chosen for payment.</p><label>Payment destination<select className="input" value="" onChange={event=>{setSelected(event.target.value);setTargetUnavailable(false);setError('');setQuote(null);}}><option value="" disabled>Choose a wallet</option>{wallets.map(item=><option key={item.id} value={item.id}>{item.balance_kind==='meter_purchases'?`Meter ending ${item.meter_hint}`:`SmartClamp ${shortReference(item.device_id)}`}</option>)}</select></label></section> : (
         <section className="card recharge-primary">
           <div className="recharge-instrument"><CreditTank amount={wallet?.balance_kind==='meter_purchases'?null:wallet?.available_mwh==null?null:wallet.available_mwh/1000000} unit="kWh" secondary={wallet?.available_kobo==null?'Balance unavailable':formatNaira(wallet.available_kobo)}/>{wallet?.device_id&&<ShortId value={wallet.device_id}/>}</div>
           <form

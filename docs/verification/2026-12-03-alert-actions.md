@@ -1,0 +1,9 @@
+# Alert-to-action journeys — 3 December 2026
+
+Recorded low/empty credit notices offer Buy units for the wallet from the current authorised context. Supported resident relay control also exposes its exact device budget page; monitoring-only and read-only scopes receive no unsupported control. QA simulation events never gain links into actual money/control workflows. Monthly completion notices link directly to their own authenticated report. URLs are constructed from whitelisted identifiers and relative routes, never copied from arbitrary payload links.
+
+The wallet page validates the target against its own current wallet response. If the destination is gone or unavailable, the user must explicitly choose another wallet before the quote form appears. Navigation does not acknowledge an alert, create a payment, apply a budget or confirm physical state. Existing backend scope, quote review and receipt requirements remain authoritative. Automatic recharge remains unimplemented and is not advertised by this change.
+
+Verification: production Next.js build and TypeScript checks passed. Two actual Auth/API browser journeys passed for the non-default wallet, stale-link recovery, three widths and private report navigation. One additional guard test passed for read-only/monitoring-only/QA/malformed-link cases. Five existing session, guest-access and wallet-spacing browser tests passed. Initial wallet test used an exact label locator that included option text; corrected accessible combobox-role locator passed. Latest full API proof remains 115 tests, 114 passed / one SMTP skip from the preceding backend checkpoint; no backend handler was changed in this batch.
+
+The controlled QA credit notice reflects a real empty local wallet and creates no invented paid credit or physical measurement. No external SQL, real payment, external message or manual publication occurred.

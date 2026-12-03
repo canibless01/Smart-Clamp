@@ -506,3 +506,7 @@ Changed `apps/api/app/live_auth.py`, `apps/web/components/AuthPage.tsx`, `apps/w
 Changed/new: `apps/api/app/report_schedule.py`, API registration, report aggregate CSV, legacy report preferences, `services/worker/worker.py`, migration 048; `apps/web/components/ReportSchedule.tsx`, `apps/web/components/MeasurementReport.tsx`, `apps/web/app/reports/page.tsx`; dedicated API/browser/config tests; optional `--reports` QA fixture; runtime contracts/generator; readiness checker and environment examples. Current register, migration bundle, provenance/configuration/verification/handoff documents updated.
 
 The Reports page adds discoverable opt-in, actual completion and direct summary access. Other screens retain the approved UI; this batch does not restyle unrelated roles or navigation.
+
+## 3 December 2026 — contextual alert actions
+
+Changed `apps/web/lib/experience-actions.ts`, `apps/web/lib/experience-events.ts`, `apps/web/components/ExperienceProvider.tsx`, `apps/web/app/alerts/page.tsx`, `apps/web/app/billing/page.tsx` and link styling in `apps/web/app/experience.css`. Added `apps/web/tests/alert-actions.spec.ts` and optional `--actions` QA fixtures in `tools/browser_qa.py`. Dated verification and handoff documents updated. Other screens retain the approved design; existing alerts now lead to exact relevant destinations without changing financial/control authority.
