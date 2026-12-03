@@ -1,0 +1,11 @@
+# Payment-event minimisation — 3 December 2026
+
+Successful Paystack webhooks previously persisted their whole event payload. Paystack documents that authorisation codes can be reused for recurring charges; those codes and customer contact objects are unnecessary for the current electricity checkout. The handler now retains only event/reference and independently verified amount/currency/status facts, alongside the original incoming body SHA-256. HMAC verification, provider verification, duplicate/conflict handling and financial reconciliation remain in force. Signed malformed root/data objects now return 400.
+
+Migration 049 redacts legacy event JSON with an audit trail, retaining original digests and financial rows. Migration 050 enforces a strict future-write allowlist and then scrubs existing rows under its table lock, covering legacy writers during deployment. Trigger functions run with caller privileges; no SECURITY DEFINER bypass was introduced. This minimises database rows, not historical backups/external logs.
+
+Verification: a fresh isolated PostgreSQL/GoTrue installation applied all 50 migrations; a second application verified/replayed all hashes without changing them. All 105 public application tables have RLS and no public SECURITY DEFINER functions were found. Sanitized checksum/catalog receipt is `2026-12-03-fresh-schema.json`, explicitly marked local and not live Supabase. Full API suite: 119 tests, 118 passed and one SMTP-only skip. Four dedicated tests cover actual successful payment/credit and webhook hash retention, signed malformed objects, legacy-style writes through the DB allowlist, and the actual historical cleanup SQL against temporary legacy-shaped tables without disabling public triggers.
+
+The uncommitted migration 050 was refined before its first push, then verified on this fresh stack rather than altering earlier local migration tracking. No externally deployed baseline was changed. No external SQL, real merchant charge, provider message, physical action or manual publication occurred.
+
+Reference: [Paystack recurring charges](https://paystack.com/docs/payments/recurring-charges/) (retrieved 3 December 2026). This checkpoint does not implement recurring billing; subscription/provider lifecycle work remains open.

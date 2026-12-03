@@ -10,7 +10,7 @@ AND NOT EXISTS(SELECT 1 FROM pg_depend d WHERE d.objid=c.oid AND d.classid='pg_c
 
 CREATE TABLE IF NOT EXISTS public.schema_migrations(name text PRIMARY KEY,sha256 text NOT NULL,applied_at timestamptz NOT NULL DEFAULT now());
 
-DO $sc_known$ BEGIN IF EXISTS(SELECT 1 FROM public.schema_migrations WHERE name NOT IN('001_extensions_enums_identity.sql','002_buildings_rooms_devices.sql','003_telemetry_inbox.sql','004_wallets_ledger.sql','005_commands_outbox.sql','006_disputes_evidence_reports.sql','007_policies_rls.sql','008_consent_subscriptions_ops.sql','009_live_runtime.sql','010_financial_guardrails.sql','011_accounting_watermarks.sql','012_claims_and_utility_scope.sql','013_signal_observation.sql','014_measured_usage_intervals.sql','015_field_workflow.sql','016_sms_dispatch.sql','017_firmware_delivery.sql','018_provider_unit_reconciliation.sql','019_meter_payment_destinations.sql','020_central_meter_destinations.sql','021_signed_report_exports.sql','022_immutable_quotes_tariffs.sql','023_prepaid_policy_sync.sql','024_account_onboarding.sql','025_web_push.sql','026_scoped_service_notices.sql','027_email_dispatch.sql','028_email_provider_routing.sql','029_frozen_provider_payload.sql','030_onesignal_web_push.sql','031_notice_audiences.sql','032_notice_batch_capacity.sql','033_support_workflow.sql','034_dispute_review.sql','035_email_delivery_receipts.sql','036_alert_interactions.sql','037_device_experience_state.sql','038_signed_channel_manifests.sql','039_signal_investigations.sql','040_transport_reports.sql','041_automation_policy_sync.sql','042_revoke_browser_sequence_access.sql','043_versioned_business_rules.sql','044_energy_comparison_history.sql','045_energy_comparison_schedules.sql','046_energy_review_cases.sql','047_auth_rate_limits.sql','048_scheduled_measurement_reports.sql')) THEN RAISE EXCEPTION 'Unknown migration history; review the target or checkout'; END IF; END $sc_known$;
+DO $sc_known$ BEGIN IF EXISTS(SELECT 1 FROM public.schema_migrations WHERE name NOT IN('001_extensions_enums_identity.sql','002_buildings_rooms_devices.sql','003_telemetry_inbox.sql','004_wallets_ledger.sql','005_commands_outbox.sql','006_disputes_evidence_reports.sql','007_policies_rls.sql','008_consent_subscriptions_ops.sql','009_live_runtime.sql','010_financial_guardrails.sql','011_accounting_watermarks.sql','012_claims_and_utility_scope.sql','013_signal_observation.sql','014_measured_usage_intervals.sql','015_field_workflow.sql','016_sms_dispatch.sql','017_firmware_delivery.sql','018_provider_unit_reconciliation.sql','019_meter_payment_destinations.sql','020_central_meter_destinations.sql','021_signed_report_exports.sql','022_immutable_quotes_tariffs.sql','023_prepaid_policy_sync.sql','024_account_onboarding.sql','025_web_push.sql','026_scoped_service_notices.sql','027_email_dispatch.sql','028_email_provider_routing.sql','029_frozen_provider_payload.sql','030_onesignal_web_push.sql','031_notice_audiences.sql','032_notice_batch_capacity.sql','033_support_workflow.sql','034_dispute_review.sql','035_email_delivery_receipts.sql','036_alert_interactions.sql','037_device_experience_state.sql','038_signed_channel_manifests.sql','039_signal_investigations.sql','040_transport_reports.sql','041_automation_policy_sync.sql','042_revoke_browser_sequence_access.sql','043_versioned_business_rules.sql','044_energy_comparison_history.sql','045_energy_comparison_schedules.sql','046_energy_review_cases.sql','047_auth_rate_limits.sql','048_scheduled_measurement_reports.sql','049_minimise_payment_event_data.sql','050_payment_event_payload_allowlist.sql')) THEN RAISE EXCEPTION 'Unknown migration history; review the target or checkout'; END IF; END $sc_known$;
 
 DO $sc_step_0$
 DECLARE seen text;
@@ -2447,5 +2447,67 @@ $sc_source_e9030bb707f0d94b297e30a88ca575040e142e1551e83ceb857951e446f0c529$;
     INSERT INTO public.schema_migrations(name,sha256) VALUES('048_scheduled_measurement_reports.sql','e9030bb707f0d94b297e30a88ca575040e142e1551e83ceb857951e446f0c529');
   END IF;
 END $sc_step_47$;
+
+DO $sc_step_48$
+DECLARE seen text;
+BEGIN
+  SELECT sha256 INTO seen FROM public.schema_migrations WHERE name='049_minimise_payment_event_data.sql';
+  IF FOUND THEN
+    IF seen IS DISTINCT FROM 'd6d6d8bd077f2f906c41ddf03dc2fb80f180c10a63d07535fa580c473e110099' THEN RAISE EXCEPTION 'Migration checksum mismatch: 049_minimise_payment_event_data.sql'; END IF;
+  ELSE
+    EXECUTE $sc_source_d6d6d8bd077f2f906c41ddf03dc2fb80f180c10a63d07535fa580c473e110099$
+-- Retain original webhook digests and financial rows, not reusable card credentials/contact data.
+with minimised as (
+ update provider_events
+ set payload=jsonb_build_object('schema_version',2,'event',kind,'data',jsonb_build_object('reference',reference),'payload_storage','minimal_historical_reference')
+ where provider='paystack' and kind='charge.success' and payload->>'payload_storage' is distinct from 'minimal_verified_payment'
+   and payload->>'payload_storage' is distinct from 'minimal_historical_reference'
+ returning reference,body_hash
+)
+insert into audit_log(action,target_id,metadata)
+select 'payment_event_data_minimised',p.id,jsonb_build_object('provider','paystack','reference',m.reference,'original_body_sha256',m.body_hash)
+from minimised m left join payments p on p.provider_reference=m.reference;
+
+$sc_source_d6d6d8bd077f2f906c41ddf03dc2fb80f180c10a63d07535fa580c473e110099$;
+    INSERT INTO public.schema_migrations(name,sha256) VALUES('049_minimise_payment_event_data.sql','d6d6d8bd077f2f906c41ddf03dc2fb80f180c10a63d07535fa580c473e110099');
+  END IF;
+END $sc_step_48$;
+
+DO $sc_step_49$
+DECLARE seen text;
+BEGIN
+  SELECT sha256 INTO seen FROM public.schema_migrations WHERE name='050_payment_event_payload_allowlist.sql';
+  IF FOUND THEN
+    IF seen IS DISTINCT FROM '019438847b03cc217943538df7f310d84317473f666dba129330c81d8d6a07cf' THEN RAISE EXCEPTION 'Migration checksum mismatch: 050_payment_event_payload_allowlist.sql'; END IF;
+  ELSE
+    EXECUTE $sc_source_019438847b03cc217943538df7f310d84317473f666dba129330c81d8d6a07cf$
+-- Keep legacy API instances and future payload expansion from reintroducing raw provider credentials.
+create function minimise_paystack_event_payload() returns trigger language plpgsql as $$
+declare facts jsonb;
+begin
+ if NEW.provider='paystack' and NEW.kind='charge.success' then
+  facts=jsonb_build_object('reference',NEW.reference);
+  if jsonb_typeof(NEW.payload#>'{data,amount}')='number' and NEW.payload#>>'{data,amount}' ~ '^[0-9]+$' then
+   facts=facts||jsonb_build_object('amount',NEW.payload#>'{data,amount}');
+  end if;
+  if NEW.payload#>>'{data,currency}'='NGN' then facts=facts||'{"currency":"NGN"}'::jsonb; end if;
+  if NEW.payload#>>'{data,status}'='success' then facts=facts||'{"status":"success"}'::jsonb; end if;
+  NEW.payload=jsonb_build_object('schema_version',2,'event',NEW.kind,'data',facts,'payload_storage',
+   case when NEW.payload->>'payload_storage'='minimal_verified_payment' then 'minimal_verified_payment' else 'minimal_database_reference' end);
+ end if;
+ return NEW;
+end $$;
+revoke all on function minimise_paystack_event_payload() from public,anon,authenticated;
+create trigger minimise_paystack_event_payload before insert or update of payload,provider,reference,kind on provider_events
+for each row execute function minimise_paystack_event_payload();
+
+-- The trigger now holds its table lock: also scrub rows committed by legacy
+-- writers between the earlier cleanup and installation of this allowlist.
+update provider_events set payload=payload where provider='paystack' and kind='charge.success';
+
+$sc_source_019438847b03cc217943538df7f310d84317473f666dba129330c81d8d6a07cf$;
+    INSERT INTO public.schema_migrations(name,sha256) VALUES('050_payment_event_payload_allowlist.sql','019438847b03cc217943538df7f310d84317473f666dba129330c81d8d6a07cf');
+  END IF;
+END $sc_step_49$;
 
 COMMIT;

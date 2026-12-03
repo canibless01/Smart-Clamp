@@ -135,9 +135,12 @@ def webhook():
     from .webhook_auth import verify_paystack
     raw=request.get_data()
     verify_paystack(raw,request.headers)
-    payload=request.get_json(silent=True) or {}
+    payload=request.get_json(silent=True)
+    if not isinstance(payload,dict):raise DomainError('invalid_webhook','A payment event object is required.')
     if payload.get('event')!='charge.success':return jsonify(status='ignored_non_success_event')
-    reference=payload.get('data',{}).get('reference')
+    event_data=payload.get('data')
+    if not isinstance(event_data,dict):raise DomainError('invalid_webhook','Payment event data must be an object.')
+    reference=event_data.get('reference')
     if not isinstance(reference,str):raise DomainError('invalid_webhook','A provider reference is required.')
     verified=paystack('transaction/verify/'+reference)
     data=verified.get('data') or {}
@@ -151,7 +154,7 @@ def webhook():
         if prior:
             if prior['body_hash']!=digest:raise DomainError('webhook_conflict','A conflicting event already exists for this reference.',409)
             return jsonify(status='already_processed')
-        query(c,"INSERT INTO provider_events(provider,reference,kind,body_hash,payload) VALUES('paystack',:ref,'charge.success',:hash,CAST(:payload AS jsonb))",ref=reference,hash=digest,payload=json_text(payload))
+        query(c,"INSERT INTO provider_events(provider,reference,kind,body_hash,payload) VALUES('paystack',:ref,'charge.success',:hash,CAST(:payload AS jsonb))",ref=reference,hash=digest,payload=json_text({'schema_version':2,'event':'charge.success','data':{'reference':reference,'amount':data['amount'],'currency':data['currency'],'status':data['status']},'payload_storage':'minimal_verified_payment'}))
         reserve_verified_payment(c,p,data,'authenticated_webhook')
     return jsonify(status='recorded_pending_fulfillment')
 
