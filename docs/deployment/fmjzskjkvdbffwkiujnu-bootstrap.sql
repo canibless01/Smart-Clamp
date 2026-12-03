@@ -10,7 +10,7 @@ AND NOT EXISTS(SELECT 1 FROM pg_depend d WHERE d.objid=c.oid AND d.classid='pg_c
 
 CREATE TABLE IF NOT EXISTS public.schema_migrations(name text PRIMARY KEY,sha256 text NOT NULL,applied_at timestamptz NOT NULL DEFAULT now());
 
-DO $sc_known$ BEGIN IF EXISTS(SELECT 1 FROM public.schema_migrations WHERE name NOT IN('001_extensions_enums_identity.sql','002_buildings_rooms_devices.sql','003_telemetry_inbox.sql','004_wallets_ledger.sql','005_commands_outbox.sql','006_disputes_evidence_reports.sql','007_policies_rls.sql','008_consent_subscriptions_ops.sql','009_live_runtime.sql','010_financial_guardrails.sql','011_accounting_watermarks.sql','012_claims_and_utility_scope.sql','013_signal_observation.sql','014_measured_usage_intervals.sql','015_field_workflow.sql','016_sms_dispatch.sql','017_firmware_delivery.sql','018_provider_unit_reconciliation.sql','019_meter_payment_destinations.sql','020_central_meter_destinations.sql','021_signed_report_exports.sql','022_immutable_quotes_tariffs.sql','023_prepaid_policy_sync.sql','024_account_onboarding.sql','025_web_push.sql','026_scoped_service_notices.sql','027_email_dispatch.sql','028_email_provider_routing.sql','029_frozen_provider_payload.sql','030_onesignal_web_push.sql','031_notice_audiences.sql','032_notice_batch_capacity.sql','033_support_workflow.sql','034_dispute_review.sql','035_email_delivery_receipts.sql','036_alert_interactions.sql','037_device_experience_state.sql','038_signed_channel_manifests.sql','039_signal_investigations.sql','040_transport_reports.sql','041_automation_policy_sync.sql','042_revoke_browser_sequence_access.sql','043_versioned_business_rules.sql','044_energy_comparison_history.sql','045_energy_comparison_schedules.sql','046_energy_review_cases.sql','047_auth_rate_limits.sql','048_scheduled_measurement_reports.sql','049_minimise_payment_event_data.sql','050_payment_event_payload_allowlist.sql','051_subscription_review_quotes.sql','052_subscription_quote_immutability.sql','053_platform_subscription_lifecycle.sql','054_platform_reconciliation_cursor.sql','055_joint_purchase_allocations.sql')) THEN RAISE EXCEPTION 'Unknown migration history; review the target or checkout'; END IF; END $sc_known$;
+DO $sc_known$ BEGIN IF EXISTS(SELECT 1 FROM public.schema_migrations WHERE name NOT IN('001_extensions_enums_identity.sql','002_buildings_rooms_devices.sql','003_telemetry_inbox.sql','004_wallets_ledger.sql','005_commands_outbox.sql','006_disputes_evidence_reports.sql','007_policies_rls.sql','008_consent_subscriptions_ops.sql','009_live_runtime.sql','010_financial_guardrails.sql','011_accounting_watermarks.sql','012_claims_and_utility_scope.sql','013_signal_observation.sql','014_measured_usage_intervals.sql','015_field_workflow.sql','016_sms_dispatch.sql','017_firmware_delivery.sql','018_provider_unit_reconciliation.sql','019_meter_payment_destinations.sql','020_central_meter_destinations.sql','021_signed_report_exports.sql','022_immutable_quotes_tariffs.sql','023_prepaid_policy_sync.sql','024_account_onboarding.sql','025_web_push.sql','026_scoped_service_notices.sql','027_email_dispatch.sql','028_email_provider_routing.sql','029_frozen_provider_payload.sql','030_onesignal_web_push.sql','031_notice_audiences.sql','032_notice_batch_capacity.sql','033_support_workflow.sql','034_dispute_review.sql','035_email_delivery_receipts.sql','036_alert_interactions.sql','037_device_experience_state.sql','038_signed_channel_manifests.sql','039_signal_investigations.sql','040_transport_reports.sql','041_automation_policy_sync.sql','042_revoke_browser_sequence_access.sql','043_versioned_business_rules.sql','044_energy_comparison_history.sql','045_energy_comparison_schedules.sql','046_energy_review_cases.sql','047_auth_rate_limits.sql','048_scheduled_measurement_reports.sql','049_minimise_payment_event_data.sql','050_payment_event_payload_allowlist.sql','051_subscription_review_quotes.sql','052_subscription_quote_immutability.sql','053_platform_subscription_lifecycle.sql','054_platform_reconciliation_cursor.sql','055_joint_purchase_allocations.sql','056_joint_allocation_reviews.sql')) THEN RAISE EXCEPTION 'Unknown migration history; review the target or checkout'; END IF; END $sc_known$;
 
 DO $sc_step_0$
 DECLARE seen text;
@@ -2736,5 +2736,75 @@ $sc_source_2a0394fc89e085e5d486ac38d7d9ca92727de55b94373a30444dbdb77bc50125$;
     INSERT INTO public.schema_migrations(name,sha256) VALUES('055_joint_purchase_allocations.sql','2a0394fc89e085e5d486ac38d7d9ca92727de55b94373a30444dbdb77bc50125');
   END IF;
 END $sc_step_54$;
+
+DO $sc_step_55$
+DECLARE seen text;
+BEGIN
+  SELECT sha256 INTO seen FROM public.schema_migrations WHERE name='056_joint_allocation_reviews.sql';
+  IF FOUND THEN
+    IF seen IS DISTINCT FROM 'e62312550d716e12bb82eb5a57a4fcab415d293f1d797251c40553aa1d7b9d42' THEN RAISE EXCEPTION 'Migration checksum mismatch: 056_joint_allocation_reviews.sql'; END IF;
+  ELSE
+    EXECUTE $sc_source_e62312550d716e12bb82eb5a57a4fcab415d293f1d797251c40553aa1d7b9d42$
+-- A changed allocation is never silently redirected. Every affected account must agree.
+create table joint_allocation_reviews (
+ id uuid primary key default gen_random_uuid(),
+ payment_id uuid unique not null references payments(id),
+ reason text not null,
+ status text not null default 'open' check(status in('open','proposed','ready','declined','released')),
+ assigned_to uuid references profiles(id),
+ version integer not null default 1,
+ meter_entry_attested_at timestamptz not null,
+ created_at timestamptz not null default now(),
+ updated_at timestamptz not null default now()
+);
+create table joint_resolution_proposals (
+ id uuid primary key default gen_random_uuid(),
+ review_id uuid not null references joint_allocation_reviews(id),
+ version integer not null,
+ recipients jsonb not null,
+ party_note text not null,
+ created_by uuid not null references profiles(id),
+ created_at timestamptz not null default now(),
+ unique(review_id,version)
+);
+create table joint_resolution_parties (
+ proposal_id uuid not null references joint_resolution_proposals(id),
+ user_id uuid not null references profiles(id),
+ primary key(proposal_id,user_id)
+);
+create table joint_resolution_consents (
+ proposal_id uuid not null,
+ user_id uuid not null,
+ accepted boolean not null,
+ created_at timestamptz not null default now(),
+ primary key(proposal_id,user_id),
+ foreign key(proposal_id,user_id) references joint_resolution_parties(proposal_id,user_id)
+);
+create table joint_resolution_events (
+ id uuid primary key default gen_random_uuid(),
+ review_id uuid not null references joint_allocation_reviews(id),
+ actor_id uuid references profiles(id),
+ action text not null,
+ note text not null,
+ created_at timestamptz not null default now()
+);
+alter table joint_allocation_reviews add column current_proposal_id uuid references joint_resolution_proposals(id);
+alter table joint_purchase_receipts add column resolution_id uuid references joint_resolution_proposals(id);
+alter table joint_allocation_reviews enable row level security;
+alter table joint_resolution_proposals enable row level security;
+alter table joint_resolution_parties enable row level security;
+alter table joint_resolution_consents enable row level security;
+alter table joint_resolution_events enable row level security;
+revoke all on joint_allocation_reviews,joint_resolution_proposals,joint_resolution_parties,joint_resolution_consents,joint_resolution_events from public,anon,authenticated;
+create trigger joint_proposal_immutable before update or delete on joint_resolution_proposals for each row execute function private.immutable_record();
+create trigger joint_party_immutable before update or delete on joint_resolution_parties for each row execute function private.immutable_record();
+create trigger joint_consent_immutable before update or delete on joint_resolution_consents for each row execute function private.immutable_record();
+create trigger joint_resolution_event_immutable before update or delete on joint_resolution_events for each row execute function private.immutable_record();
+create index joint_review_queue on joint_allocation_reviews(status,created_at);
+
+$sc_source_e62312550d716e12bb82eb5a57a4fcab415d293f1d797251c40553aa1d7b9d42$;
+    INSERT INTO public.schema_migrations(name,sha256) VALUES('056_joint_allocation_reviews.sql','e62312550d716e12bb82eb5a57a4fcab415d293f1d797251c40553aa1d7b9d42');
+  END IF;
+END $sc_step_55$;
 
 COMMIT;

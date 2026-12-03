@@ -111,6 +111,41 @@
   },
   {
     "method": "GET",
+    "path": "/api/v1/billing/allocation-reviews",
+    "handler": "joint_review.listing"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/billing/allocation-reviews/{review_id}",
+    "handler": "joint_review.detail"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/billing/allocation-reviews/{review_id}/assignment",
+    "handler": "joint_review.assignment"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/billing/allocation-reviews/{review_id}/claim",
+    "handler": "joint_review.claim"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/billing/allocation-reviews/{review_id}/consent",
+    "handler": "joint_review.consent"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/billing/allocation-reviews/{review_id}/proposal",
+    "handler": "joint_review.propose"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/billing/allocation-reviews/{review_id}/release",
+    "handler": "joint_review.release"
+  },
+  {
+    "method": "GET",
     "path": "/api/v1/bills",
     "handler": "live_resources.bills"
   },

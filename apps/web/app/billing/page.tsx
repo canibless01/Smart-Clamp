@@ -77,6 +77,7 @@ export default function Page() {
         Review your destination, approved tariff and fees before opening secure
         checkout.
       </p>
+      <div className="resource-actions"><a className="btn btn-secondary" href="/billing/reviews">Review held or revised allocations</a></div>
       {error && (
         <div className="error-panel" role="alert">
           {error}

@@ -76,6 +76,7 @@ def create_app(settings=None):
         return jsonify(status='api_ready' if ready else 'migration_required',database='connected',schema='current' if ready else 'incomplete_or_changed',worker='not_checked',merchant_and_hardware='not_checked'),200 if ready else 503
     @app.get('/api/v1/openapi.yaml')
     def spec():return app.response_class((root/'contracts/runtime-openapi.yaml').read_text(),mimetype='application/yaml')
+    from .joint_review import bp as joint_review
     from .joint_purchase import bp as joint_purchase
     from .platform_billing import bp as platform_billing
     from .subscription_quotes import bp as subscription_quotes
@@ -103,5 +104,5 @@ def create_app(settings=None):
     from .communications import bp as communications
     from .onesignal_push import bp as onesignal_push
     from .audiences import bp as audiences
-    for bp in(joint_purchase,platform_billing,subscription_quotes,report_schedule,account_sessions,energy_review,energy_schedule,energy_history,energy_reconciliation,business_rules,automation,trust,supply_history,live_stream,auth,resources,devices,payments,workflows,firmware,reports,prepaid,web_push,communications,onesignal_push,audiences,email_receipts):app.register_blueprint(bp)
+    for bp in(joint_review,joint_purchase,platform_billing,subscription_quotes,report_schedule,account_sessions,energy_review,energy_schedule,energy_history,energy_reconciliation,business_rules,automation,trust,supply_history,live_stream,auth,resources,devices,payments,workflows,firmware,reports,prepaid,web_push,communications,onesignal_push,audiences,email_receipts):app.register_blueprint(bp)
     return app

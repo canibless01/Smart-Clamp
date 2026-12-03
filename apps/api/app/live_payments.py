@@ -164,14 +164,23 @@ def webhook():
 
 @bp.post('/api/v1/payments/<payment_id>/confirm-meter-entry')
 @authenticated
-@idempotent
 def confirm_entry(payment_id):
     from .work import release_credit
-    with transaction() as c:
-        p=one(c,'SELECT * FROM payments WHERE id=:id AND payer_id=:uid FOR UPDATE',id=uuid_string(payment_id),uid=g.actor['id'])
-        if not p or p['vending_state']!='token_pending_entry':raise DomainError('not_found','A token awaiting entry was not found.',404)
-        if (request.get_json() or {}).get('confirmed') is not True:raise DomainError('confirmation_required','Confirm that the meter accepted the supplied token.')
-        release_credit(c,p['id'],source='payer_meter_entry_attestation');audit(c,g.actor['id'],'meter_entry_attested',p['id'])
+    pid=uuid_string(payment_id);data=request.get_json() or {}
+    if not isinstance(data,dict) or data.get('confirmed') is not True:raise DomainError('confirmation_required','Confirm that the meter accepted the supplied token.')
+    try:
+        with transaction() as c:
+            p=one(c,'SELECT * FROM payments WHERE id=:id AND payer_id=:uid FOR UPDATE',id=pid,uid=g.actor['id'])
+            if not p:raise DomainError('not_found','A token awaiting entry was not found.',404)
+            if p['payment_state']=='verified' and p['credit_state']=='available':return jsonify(status='credited',source='previously_recorded_confirmation')
+            if p['vending_state']!='token_pending_entry':raise DomainError('not_found','A token awaiting entry was not found.',404)
+            release_credit(c,p['id'],source='payer_meter_entry_attestation');audit(c,g.actor['id'],'meter_entry_attested',p['id'])
+    except DomainError as error:
+        # Native payment-state idempotency lets the failed credit transaction roll back
+        # before recording a genuine payer attestation and durable review separately.
+        from .joint_review import record_hold
+        record_hold(pid,g.actor['id'],error.code)
+        raise
     return jsonify(status='credited',source='payer_meter_entry_attestation')
 
 @bp.route('/api/v1/payments/<payment_id>/transfer-instructions')

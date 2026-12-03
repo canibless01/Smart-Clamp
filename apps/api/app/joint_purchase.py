@@ -44,13 +44,19 @@ def validate_snapshot(c,snapshot,meter):
     beneficiary=occupant['tenant_id'] if occupant else d['owner_id'] if d else None
     if not d or str(d['room_id'])!=str(snapshot['room_id']) or d['linked_meter_id']!=meter or str(beneficiary)!=str(snapshot['beneficiary_id']) or (str(occupant['id']) if occupant else None)!=snapshot['occupancy_id']:raise DomainError('allocation_scope_changed','A room, resident or meter changed. This purchase needs review; credit has not been reassigned.',409)
 
-def validate_plan(c,q,plan):
-    recipients=rows(c,'SELECT r.*,w.device_id FROM joint_purchase_recipients r JOIN wallets w ON w.id=r.wallet_id WHERE r.quote_id=:id ORDER BY r.wallet_id',id=q['id'])
-    snapshots=[plan['source_snapshot']]+[{key:str(item[key]) if item[key] is not None else None for key in ('room_id','device_id','beneficiary_id','occupancy_id')} for item in recipients]
+def validate_recipients(c,q,recipients):
+    snapshots=[{key:str(item[key]) if item[key] is not None else None for key in ('room_id','device_id','beneficiary_id','occupancy_id')} for item in recipients]
     room_ids=sorted(set(item['room_id'] for item in snapshots));device_ids=sorted(set(item['device_id'] for item in snapshots))
-    rows(c,'SELECT id FROM rooms WHERE id=ANY(CAST(:ids AS uuid[])) ORDER BY id FOR UPDATE',ids=room_ids)
+    locked=rows(c,'SELECT id,building_id FROM rooms WHERE id=ANY(CAST(:ids AS uuid[])) ORDER BY id FOR UPDATE',ids=room_ids)
+    plan=one(c,'SELECT building_id FROM joint_purchase_plans WHERE quote_id=:id',id=q['id'])
+    destination=one(c,'SELECT linked_meter_id FROM building_payment_destinations WHERE building_id=:id',id=plan['building_id']) if plan else None
+    if not plan or not destination or destination['linked_meter_id']!=q['destination_meter_id'] or len(locked)!=len(room_ids) or any(item['building_id']!=plan['building_id'] for item in locked):raise DomainError('allocation_scope_changed','The original building or meter destination changed. Credit remains held.',409)
     rows(c,'SELECT id FROM devices WHERE id=ANY(CAST(:ids AS uuid[])) ORDER BY id FOR UPDATE',ids=device_ids)
     for snapshot in snapshots:validate_snapshot(c,snapshot,q['destination_meter_id'])
+
+def validate_plan(c,q,plan):
+    recipients=rows(c,'SELECT r.*,w.device_id FROM joint_purchase_recipients r JOIN wallets w ON w.id=r.wallet_id WHERE r.quote_id=:id ORDER BY r.wallet_id',id=q['id'])
+    validate_recipients(c,q,[plan['source_snapshot']]+recipients)
     return recipients
 
 @bp.post('/api/v1/payments/quotes/<quote_id>/allocation')
@@ -99,15 +105,22 @@ def divide(total,recipients):
     for index in order[:total-sum(amounts)]:amounts[index]+=1
     return amounts
 
-def release(c,p,q,actual,source_name):
+def release(c,p,q,actual,source_name,resolution=None):
     plan=one(c,'SELECT * FROM joint_purchase_plans WHERE quote_id=:id',id=q['id'])
     if not plan:return False
-    recipients=validate_plan(c,q,plan)
+    review=one(c,'SELECT id,status,current_proposal_id FROM joint_allocation_reviews WHERE payment_id=:id',id=p['id'])
+    if resolution is None:
+        if review:raise DomainError('allocation_review_required','Open Billing allocation reviews to resolve this held purchase. Credit has not been reassigned.',409)
+        recipients=validate_plan(c,q,plan)
+    else:
+        if not review or review['status']!='ready' or review['current_proposal_id']!=resolution['id']:raise DomainError('consent_required','The current allocation review must be ready for release.',409)
+        recipients=resolution['recipients'];validate_recipients(c,q,recipients)
     ids=sorted(set([str(q['wallet_id'])]+[str(item['wallet_id']) for item in recipients]))
     wallets={str(w['id']):w for w in rows(c,'SELECT * FROM wallets WHERE id=ANY(CAST(:ids AS uuid[])) ORDER BY id FOR UPDATE',ids=ids)}
     source_wallet=wallets[str(q['wallet_id'])]
     if source_wallet['reserved_mwh']<p['units_mwh'] or source_wallet['reserved_kobo']<q['wallet_value_kobo']:raise DomainError('reservation_mismatch','The purchase reservation needs review.',409)
     units=divide(actual,recipients);values=divide(q['wallet_value_kobo'],recipients)
+    if resolution and any(item['units_mwh']!=energy or item['value_kobo']!=value for item,energy,value in zip(recipients,units,values)):raise DomainError('allocation_amount_changed','The verified amounts changed. A new proposal and fresh agreements are required.',409)
     if any(value<=0 for value in units):raise DomainError('allocation_too_small','Delivered units cannot cover every agreed share. The purchase needs review.',409)
     query(c,'UPDATE wallets SET reserved_mwh=reserved_mwh-:units,reserved_kobo=reserved_kobo-:cash,ledger_version=ledger_version+1,updated_at=now() WHERE id=:id',id=source_wallet['id'],units=p['units_mwh'],cash=q['wallet_value_kobo'])
     tx=one(c,"INSERT INTO ledger_transactions(wallet_id,kind,provider_reference,created_by) VALUES(:wallet,'recharge',:ref,:uid) RETURNING id",wallet=source_wallet['id'],ref='joint-reservation:'+str(p['id']),uid=p['payer_id'])
@@ -121,7 +134,7 @@ def release(c,p,q,actual,source_name):
             for account,direction in [('joint_purchase_clearing','debit'),('available_customer_liability','credit')]:query(c,'INSERT INTO ledger_entries(transaction_id,wallet_id,account,direction,amount_kobo) VALUES(:tx,:wallet,:account,:direction,:value)',tx=tx['id'],wallet=w['id'],account=account,direction=direction,value=value)
         query(c,'UPDATE wallets SET available_mwh=available_mwh+:energy,available_kobo=available_kobo+:value,ledger_version=ledger_version+1,updated_at=now() WHERE id=:id',id=w['id'],energy=energy,value=value)
         query(c,'INSERT INTO energy_credit_lots(wallet_id,payment_id,credited_mwh,cost_kobo,remaining_mwh,remaining_cost_kobo) VALUES(:wallet,:pid,:energy,:value,:energy,:value)',wallet=w['id'],pid=p['id'],energy=energy,value=value)
-        query(c,'INSERT INTO joint_purchase_receipts(payment_id,wallet_id,beneficiary_id,room_label,units_mwh,value_kobo,source) VALUES(:pid,:wallet,:uid,:label,:energy,:value,:source)',pid=p['id'],wallet=w['id'],uid=item['beneficiary_id'],label=item['room_label'],energy=energy,value=value,source=source_name)
+        query(c,'INSERT INTO joint_purchase_receipts(payment_id,wallet_id,beneficiary_id,room_label,units_mwh,value_kobo,source,resolution_id) VALUES(:pid,:wallet,:uid,:label,:energy,:value,:source,:resolution)',pid=p['id'],wallet=w['id'],uid=item['beneficiary_id'],label=item['room_label'],energy=energy,value=value,source=source_name,resolution=resolution['id'] if resolution else None)
         query(c,"UPDATE off_reasons SET active=false WHERE device_id=:id AND reason='wallet_zero'",id=w['device_id'])
         notify(c,item['beneficiary_id'],'payment.shared_credit','Your agreed share of a new electricity purchase is available. Other device restrictions may still apply.','joint-credit:'+str(p['id'])+':'+str(w['id']),channels=[],details={'device_id':str(w['device_id']),'wallet_id':str(w['id'])})
     query(c,"UPDATE payments SET credit_state='available',vending_state='confirmed',credited_at=now(),version=version+1,updated_at=now() WHERE id=:id",id=p['id'])
@@ -132,5 +145,5 @@ def release(c,p,q,actual,source_name):
 @authenticated
 def receipts():
     with transaction() as c:
-        items=rows(c,'SELECT payment_id,wallet_id,room_label,units_mwh,value_kobo,source,created_at FROM joint_purchase_receipts WHERE beneficiary_id=:uid ORDER BY created_at DESC,payment_id,wallet_id LIMIT 101',uid=g.actor['id'])
+        items=rows(c,'SELECT payment_id,wallet_id,room_label,units_mwh,value_kobo,source,resolution_id,created_at FROM joint_purchase_receipts WHERE beneficiary_id=:uid ORDER BY created_at DESC,payment_id,wallet_id LIMIT 101',uid=g.actor['id'])
     return jsonify(items=items[:100],more_available=len(items)>100,qualification='Your own credited shares only; other residents’ balances and payment tokens are private.')

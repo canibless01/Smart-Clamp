@@ -11,6 +11,8 @@ Generated from current App Router files. An existing route does not prove its fe
 | `/alerts` | `apps/web/app/alerts/page.tsx` | Existing page/shared components retained; see register for functionality and gaps. |
 | `/auth/callback` | `apps/web/app/auth/callback/page.tsx` | Existing page/shared components retained; see register for functionality and gaps. |
 | `/billing` | `apps/web/app/billing/page.tsx` | Existing page/shared components retained; see register for functionality and gaps. |
+| `/billing/reviews/[id]` | `apps/web/app/billing/reviews/[id]/page.tsx` | Existing page/shared components retained; see register for functionality and gaps. |
+| `/billing/reviews` | `apps/web/app/billing/reviews/page.tsx` | Existing page/shared components retained; see register for functionality and gaps. |
 | `/communications` | `apps/web/app/communications/page.tsx` | Existing page/shared components retained; see register for functionality and gaps. |
 | `/community` | `apps/web/app/community/page.tsx` | Existing explicit availability gate; not feature completion. |
 | `/connection-help` | `apps/web/app/connection-help/page.tsx` | Existing page/shared components retained; see register for functionality and gaps. |

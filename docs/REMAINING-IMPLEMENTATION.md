@@ -5,9 +5,9 @@ Current working checkpoint: 3 December 2026 (Africa/Lagos), branch `ui-revamp`. 
 ## Current facts
 
 - A07 now has own-account session inventory and provider-backed sign-out-other-refresh-sessions. The current browser remains signed in; existing access tokens may remain usable until expiry.
-- Full isolated API suite: **138 tests, 137 passed, one dedicated SMTP class skipped**. Previous full main browser suite: **77 passed**. Current session/browser-refresh/three-size settings checks: **5 passed**. Production web build and native/protocol checks passed.
+- Full isolated API suite: **142 tests, 141 passed, one dedicated SMTP class skipped**. Previous full main browser suite: **77 passed**. Current session/browser-refresh/three-size settings checks: **5 passed**. Production web build and native/protocol checks passed.
 - These are local software checks with labelled, signed QA fixtures. No physical relay operation, genuine merchant charge, live review-account creation or manual publication occurred.
-- Local migrations are through **055**. The owner-relayed live Supabase receipt is through **039**. The actual external receipts remain in the other chat’s workspace and have not been read here.
+- Local migrations are through **056**. The owner-relayed live Supabase receipt is through **039**. The actual external receipts remain in the other chat’s workspace and have not been read here.
 - Target only: Supabase project `fmjzskjkvdbffwkiujnu`. No callable Supabase connector or configured remote administrative/runtime credentials were available in this implementation chat.
 - It would be inaccurate to say only SQL and environment variables remain. The feature-code checklist below still contains unfinished work.
 
@@ -24,7 +24,8 @@ Counts describe requirements, not a completion percentage. Partial items mix imp
 
 - [x] A07: own session list and sign out other refresh sessions implemented and tested. Live metadata permissions/provider compatibility remain acceptance inputs.
 - [x] Optional new shared-meter purchase allocation: resident authority, gift consent, actual-vend conserved splits, per-beneficiary lots and private receipts; API and two-tenant browser proof.
-- [ ] Complete held-allocation operator resolution and shared-meter/no-meter settlement and bill allocation with explicit participant agreements, real source balances, reviewed adjustments and no inferred resident debt.
+- [x] Implement consented held-allocation review/reallocation: durable review, independent finance, every affected account’s agreement, exact reviewed release and scope rechecks.
+- [ ] Complete no-consent/refund adjudication and shared-meter/no-meter settlement and bill allocation with explicit participant agreements, real source balances, reviewed adjustments and no inferred resident debt.
 - [x] Implement hosted recurring checkout, verified charge callbacks, paid/grace expiry and provider-confirmed stop-renewal management; two local browser journeys and the API suite passed.
 - [x] Recover missed recurring-payment events through bounded durable provider-history scans; expose private paged verified-payment history and provider check time.
 - [ ] Finish refund/chargeback and operator resolution workflows, mid-period changes, live merchant acceptance and electricity auto-recharge mandates/consent/caps.
@@ -64,15 +65,15 @@ Every non-Built Launch requirement is listed below; Partial items include remain
 
 ### A. Accounts and account lifecycle
 
-- [x] **A06 — Role cards, invite-forced tenant setup and enabled role discovery (Built).** New invited users retain tenant setup through signup/profile completion and return to explicit room acceptance. Existing roles stay unchanged; deferred agent/referrer roles stay off. Deployed Google acceptance remains required.
-- [ ] **A08 — Rate limits, lockout and security messaging (Partial).** Shared database-backed attempt limits, retry windows and provider-throttle preservation implemented; deployed ingress/client attribution, approved capacities and provider limits remain acceptance work.
+- [x] **A06 — Role cards, invite-forced tenant role, enabled role discovery (Built).** Valid room invitations constrain new account/profile setup to tenant, retain explicit legal consent and return to explicit room acceptance. Existing trusted roles remain unchanged. Live Google provider and deployed role journeys still require acceptance.
+- [ ] **A08 — Rate limits, lockout and security messaging (Partial).** Shared configurable database-backed attempt caps, temporary retry windows and provider-429 preservation are implemented. Confirm deployed ingress client attribution, approved capacity and Supabase provider limits; no permanent account lockout is fabricated.
 - [ ] **A10 — Populated real review accounts for all roles (Missing).** Build guarded staging account/data provisioning, secure credential output and role journey matrix; no live fake metrology or real charges.
 
 ### B. Configuration, entitlements and rollout
 
 - [ ] **B01 — Server feature flags and capability checks (Partial).** Complete per-building/per-organisation overrides and uniform enforcement on every gated handler.
-- [ ] **B03 — Subscription prices and frequencies (Partial).** Approved monthly NGN prices are configurable and shown publicly; subscription cadence/product mapping and paid checkout remain unimplemented.
-- [ ] **B04 — Discounts, grace and retention rules (Partial).** Typed scoped quarterly/yearly discounts and grace settings exist; subscription application and retention workflow remain unimplemented.
+- [ ] **B03 — Subscription prices and frequencies (Partial).** Provider-verified quotes, hosted checkout, recurring consent, exactly-once verified charges, paid/grace expiry and hosted stop-renewal management implemented. Live merchant acceptance, refunds/chargebacks, mid-period plan changes and financial operator resolution remain.
+- [ ] **B04 — Discounts, grace and retention rules (Partial).** Approved cadence discounts and grace are applied to immutable contracts; paid/grace expiry is enforced during authentication and worker reconciliation. Live acceptance and retention/renewal-reminder workflow remain.
 - [ ] **B06 — Installation protection profiles and approved ranges (Partial).** Separate install-approved limits from display bands; eliminate fixed production protection values.
 - [ ] **B07 — Drift windows and privacy thresholds (Partial).** Scoped gap/skew/tolerance/consecutive-window rules and durable window counting are implemented. Calibration approval and aggregate privacy cohort policies remain open.
 - [ ] **B08 — Alert repeat, quiet hours and report lifetime rules (Partial).** Report link lifetime is scoped/versioned; alert repeat/escalation intervals still need configuration.
@@ -89,7 +90,7 @@ Every non-Built Launch requirement is listed below; Partial items include remain
 
 ### D. Daily dashboard and measured history
 
-- [ ] **D05 — Historical charts, counter labels and exact readings (Partial).** Stable pagination and Lagos date filtering are implemented and tested. Zoom/brush, equal-period usage comparison and event-window links remain.
+- [ ] **D05 — Historical charts, counter labels and exact readings (Partial).** Stable bounded pagination and Lagos date filtering implemented with current-scope rechecks, unknown timestamps and received-at traversal cutoff. Zoom/brush, equal-period usage comparison and event-window links remain open.
 - [ ] **D07 — Source-backed peaks, daily/monthly energy and typical-hour comparison (Partial).** Complete aggregation/coverage and comparison UI without inventing gaps.
 - [ ] **D08 — First-link onboarding/checklist and sensory sequence (Partial).** Real account first-run state, checklist persistence and reported-data-only welcome progression.
 - [ ] **D09 — Unified meter-only, clamp-only and combined account view (Partial).** Meter-only history/manual entries in one source-aware dashboard; no voltage/relay invented for meter-only accounts.
@@ -129,7 +130,7 @@ Every non-Built Launch requirement is listed below; Partial items include remain
 - [ ] **H05 — STS delivery, key-change tokens and entry acknowledgement (Partial).** Actual meter compatibility/entry evidence and external STS certification; no certification claim.
 - [ ] **H06 — Duplicate/failed/pending/reversed payment outcomes (Partial).** Complete provider reversal/refund lifecycle and visible reconciliation cases.
 - [ ] **H07 — Automatic recharge with consent and caps (Missing).** Verified reusable mandate, durable charge identity, limits, pause/cancel, uncertain reconciliation and user UI.
-- [ ] **H08 — Subscription collection separate from electricity (Stub).** Paid checkout, verified plan invoices, grace, downgrade/cancel and history; never cut power on lapse.
+- [ ] **H08 — Subscription collection separate from electricity (Partial).** Separate recurring platform checkout/charge ledger, signed-event processing, provider renewal status and hosted cancellation management implemented; never writes electricity credit or relay state. Bounded restart-safe lost-event recovery and private paged payment history are implemented. Refunds/chargebacks, operator resolution and live merchant acceptance remain.
 - [ ] **H09 — Payment receipts and billing export (Partial).** Complete PDF/Excel/payment receipt delivery and provider-specific refunds.
 - [ ] **H10 — Dual tariff and transparent monthly bill (Partial).** Time-qualified tariff splits and bill UI; supplied rates must be approved.
 - [ ] **H11 — Low credit percentage, zero and restored allowance loop (Partial).** Configurable percentage reference; qualified local cutoff/restore receipts and user warnings.
@@ -141,7 +142,7 @@ Every non-Built Launch requirement is listed below; Partial items include remain
 - [ ] **I05 — Central supply credit versus tenant liability ledger (Missing).** Source-backed physical meter balance, room credit totals and supply shortfall view.
 - [ ] **I06 — Aligned central-versus-room energy reconciliation (Partial).** Qualified comparisons and an immutable residual evidence register are built; a residual is not a financial charge. Physical topology qualification, approved unaccounted-energy settlement and source/utility adapters remain open.
 - [ ] **I07 — Neutral building shortfall alert (Missing).** Notify participants with measured source and coverage; no room accusation.
-- [ ] **I08 — Optional joint purchase allocation (Stub).** Production explicit payer allocation, actual vend units, per-beneficiary receipts and idempotent ledger; not the default independent-purchase model.
+- [ ] **I08 — Optional joint purchase allocation (Partial).** Optional actual-vend gift sharing and held-credit resolution are implemented: durable attestation/review, independent finance claim/handoff, immutable proposals, own-account decisions from every original/new/prior affected party, scope/amount rechecks and exact reviewed release. Existing allowances are never transferred. Older receipt/review pagination/export, refunds/no-consent adjudication and live merchant/hardware acceptance remain.
 
 ### J. No-meter pooled settlement
 
@@ -165,7 +166,7 @@ Every non-Built Launch requirement is listed below; Partial items include remain
 
 ### L. Reports and verified records
 
-- [x] **L05 — Scheduled report delivery (Built).** Explicit per-device monthly opt-in, first partial period, private signed summaries, issue-once worker, scope-change pause, CSV/history and consent-aware completion notices implemented. Deployed worker and provider delivery remain acceptance inputs.
+- [x] **L05 — Scheduled report delivery (Built).** Private monthly signed summaries, partial first period after opt-in, issue-once worker, scope-change pause, retry, CSV/history and consent-aware notices are implemented. Verify actual deployed worker, signer and external optional delivery; signature is not metrology certification.
 - [ ] **L06 — Verified payment-and-usage record page (Missing).** Own verified records only, purpose-named revocable consent and signed export.
 - [ ] **L07 — Upstream alignment and chain evidence in report (Partial).** Actual reconciled chain numbers/status and source qualification; never fabricate verification.
 
@@ -234,7 +235,7 @@ Every non-Built Launch requirement is listed below; Partial items include remain
 - [ ] **U04 — C Onboarding and basic adoption (Partial).** Time-series cohort adoption and tier movement from genuine data.
 - [ ] **U06 — D Reconciliation and outstanding wallet liability (Partial).** Exact liability/revenue summaries and discrepancy cases; no invented financial metrics.
 - [ ] **U08 — E Support/dispute metrics and review ownership (Partial).** Resolution-time and deployment-type summaries; existing case workflow retained.
-- [ ] **U09 — F Error, communication, webhook and OTA exceptions (Partial).** Paystack success payload minimisation and legacy redaction are implemented; unified exception records and operator resolution UI remain.
+- [ ] **U09 — F Error, communication, webhook and OTA exceptions (Partial).** Successful Paystack event payloads are minimised in application/database writes and historical rows, with original digests retained. Unified sanitised exception records and operator resolution UI remain open.
 - [ ] **U10 — G Compliance statuses, evidence and expiry warnings (Missing).** Track data protection, STS, pole access, utility agreements and next action; never claim certification.
 - [ ] **U11 — H Field dispatch, diagnostics, RMA and decommission (Partial).** Complete lifecycle/decommission and documented safety/commissioning prerequisites.
 - [ ] **U13 — J Real feature/rules editor (Missing).** Typed global/tier/building/organisation controls, effective versions and rollback; see B.

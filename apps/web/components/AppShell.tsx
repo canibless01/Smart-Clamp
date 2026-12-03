@@ -78,7 +78,7 @@ export default function AppShell({
   const items = internal
     ? [
         ...(['internal_support','internal_superadmin'].includes(role) ? [{label:'Support requests',href:'/support/requests',icon:'bell'}] : []),
-        ...(['internal_finance','internal_superadmin'].includes(role) ? [{label:'Billing disputes',href:'/disputes',icon:'wallet'}] : []),
+        ...(['internal_finance','internal_superadmin'].includes(role) ? [{label:'Billing disputes',href:'/disputes',icon:'wallet'},{label:'Held allocations',href:'/billing/reviews',icon:'wallet'}] : []),
         ...(!['internal_support','internal_finance'].includes(role) ? [{ label: "Operations", href: "/ops", icon: "chart" }] : []),
         ...(['internal_ops','internal_support','internal_superadmin'].includes(role) ? [{label:'Service messages',href:'/communications',icon:'bell'}] : []),
         ...(["internal_ops","internal_engineering","internal_superadmin"].includes(role) ? [{label:"Business settings",href:"/ops/settings",icon:"settings"}] : []),

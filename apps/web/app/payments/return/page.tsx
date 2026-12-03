@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState, useCallback } from "react";
+import ShortId from "@/components/ShortId";
 import PublicShell from "@/components/PublicShell";
 import { apiFetch, formatNaira, formatKwh } from "@/lib/api";
 export default function Page() {
@@ -85,7 +86,7 @@ export default function Page() {
                   ? "Payment received — delivery in progress"
                   : "Payment awaiting confirmation"}
             </h2>
-            <p>Reference: {receipt.id}</p>
+            <p>Reference: <ShortId value={receipt.id}/></p>
             <p>
               {formatNaira(receipt.amount_kobo)} ·{" "}
               {formatKwh(receipt.units_mwh)} quoted
@@ -158,6 +159,7 @@ export default function Page() {
           <a className="btn btn-primary" href="/billing">
             Open billing
           </a>
+          <a className="btn btn-secondary" href="/billing/reviews">Allocation reviews</a>
           <a className="btn btn-secondary" href="/support">
             Payment help
           </a>
