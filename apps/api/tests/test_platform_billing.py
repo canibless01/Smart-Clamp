@@ -5,7 +5,7 @@ from unittest.mock import patch
 from test_subscription_quotes import SubscriptionQuotes
 from test_api import ProviderFixture
 from app.db import transaction,one,scalar,query
-from app.platform_billing import process_due,effective_tier
+from app.platform_billing import process_due,effective_tier,recover_payments
 class PlatformBilling(SubscriptionQuotes):
  def setUp(self):
   super().setUp();self.previous_enabled=self.app.config.get('PLATFORM_SUBSCRIPTIONS_ENABLED');self.app.config['PLATFORM_SUBSCRIPTIONS_ENABLED']='true'
@@ -98,6 +98,55 @@ class PlatformBilling(SubscriptionQuotes):
   self.assertEqual(self.client.get('/api/v1/users/me/subscription',headers=self.headers(self.owner)).json['paid_until'],before)
   self.assertEqual(self.signed_webhook(electricity).status_code,200);self.drain();self.attest(payer,electricity)
   with self.app.app_context(),transaction() as c:self.assertEqual(scalar(c,'SELECT count(*) FROM platform_charges WHERE provider_reference=:ref',ref=electricity['provider_reference']),0)
+ def test_verified_payment_must_match_the_contract_plan_even_when_invoice_claims_otherwise(self):
+  _,item=self.start();record,code=self.settle(item);self.client.get('/api/v1/users/me/subscription/checkouts/'+str(item['id']),headers=self.headers(self.owner));self.client.post('/api/v1/users/me/subscription/refresh',headers=self.headers(self.owner),json={})
+  before=self.client.get('/api/v1/users/me/subscription',headers=self.headers(self.owner)).json['paid_until']
+  reference='other-'+uuid.uuid4().hex;ProviderFixture.records[reference]={**record,'reference':reference,'plan':{'id':99999,'plan_code':'PLN_different'}}
+  invoice={'subscription':ProviderFixture.platform_subscriptions[code],'customer':record['customer'],'plan':record['plan'],'transaction':{'reference':reference}}
+  self.assertEqual(self.event('invoice.update',invoice).status_code,202)
+  with self.app.app_context():process_due(20)
+  self.assertEqual(self.client.get('/api/v1/users/me/subscription',headers=self.headers(self.owner)).json['paid_until'],before)
+ def test_missed_renewal_webhooks_recover_across_durable_pages_and_duplicate_rescans(self):
+  _,item=self.start();record,code=self.settle(item);self.client.get('/api/v1/users/me/subscription/checkouts/'+str(item['id']),headers=self.headers(self.owner));self.client.post('/api/v1/users/me/subscription/refresh',headers=self.headers(self.owner),json={})
+  for index in range(7):
+   reference='missed-'+uuid.uuid4().hex;ProviderFixture.records[reference]={**record,'reference':reference,'id':5000+index,'created_at':datetime.now(timezone.utc).isoformat()}
+  # A successful unrelated plan for the same customer must not become paid time.
+  other='other-'+uuid.uuid4().hex;ProviderFixture.records[other]={**record,'reference':other,'created_at':datetime.now(timezone.utc).isoformat(),'plan':'PLN_different'}
+  with self.app.app_context():
+   recover_payments(self.owner['id'])
+   with transaction() as c:self.assertEqual(one(c,'SELECT scan_page FROM platform_accounts WHERE user_id=:uid',uid=self.owner['id'])['scan_page'],2)
+   recover_payments(self.owner['id']);recover_payments(self.owner['id']);recover_payments(self.owner['id'])
+   with transaction() as c:
+    self.assertEqual(scalar(c,'SELECT count(*) FROM platform_charges WHERE user_id=:uid',uid=self.owner['id']),8)
+    self.assertEqual(one(c,'SELECT scan_page FROM platform_accounts WHERE user_id=:uid',uid=self.owner['id'])['scan_page'],1)
+    self.assertEqual(one(c,'SELECT available_mwh FROM wallets WHERE id=:id',id=self.device['wallet']['id'])['available_mwh'],0)
+
+ def test_charge_history_is_private_stably_paged_and_unknown_paid_date_is_not_invented(self):
+  _,item=self.start();record,code=self.settle(item);record['paid_at']=None;self.client.get('/api/v1/users/me/subscription/checkouts/'+str(item['id']),headers=self.headers(self.owner))
+  path='/api/v1/users/me/subscription/charges';history=self.client.get(path,headers=self.headers(self.owner));self.assertEqual(history.status_code,200,history.json);self.assertEqual(len(history.json['items']),1);self.assertIsNone(history.json['items'][0]['paid_at'])
+  other=self.user();self.assertEqual(self.client.get(path,headers=self.headers(other)).json['items'],[]);self.assertEqual(self.client.get(path+'?before='+item['provider_reference'],headers=self.headers(other)).status_code,404)
+  for index in range(22):
+   reference='history-'+uuid.uuid4().hex;ProviderFixture.records[reference]={**record,'reference':reference}
+   with self.app.app_context():
+    from app.platform_billing import apply_charge
+    with transaction() as c:quote=one(c,'SELECT * FROM subscription_quotes WHERE id=:id',id=item['quote_id'])
+    apply_charge(self.owner['id'],quote,reference,ProviderFixture.records[reference])
+  first=self.client.get(path,headers=self.headers(self.owner)).json;second=self.client.get(path+'?before='+first['next_cursor'],headers=self.headers(self.owner)).json
+  self.assertEqual(len(first['items']),20);self.assertEqual(len(second['items']),3);self.assertIsNone(second['next_cursor']);self.assertFalse(set(x['provider_reference'] for x in first['items'])&set(x['provider_reference'] for x in second['items']))
+
+ def test_late_failed_checkout_cannot_replace_another_paid_subscription(self):
+  _,old=self.start();ProviderFixture.records[old['provider_reference']]['status']='failed'
+  failed=self.client.get('/api/v1/users/me/subscription/checkouts/'+str(old['id']),headers=self.headers(self.owner));self.assertEqual(failed.json['state'],'failed')
+  _,current=self.start();self.settle(current);self.client.get('/api/v1/users/me/subscription/checkouts/'+str(current['id']),headers=self.headers(self.owner))
+  before=self.client.get('/api/v1/users/me/subscription',headers=self.headers(self.owner)).json['paid_until'];self.settle(old)
+  late=self.client.get('/api/v1/users/me/subscription/checkouts/'+str(old['id']),headers=self.headers(self.owner));self.assertEqual(late.json['state'],'needs_review');self.assertEqual(self.client.get('/api/v1/users/me/subscription',headers=self.headers(self.owner)).json['paid_until'],before)
+  self.assertEqual(self.event('charge.success',ProviderFixture.records[old['provider_reference']]).status_code,202)
+  with self.app.app_context():process_due(20)
+  self.assertEqual(self.client.get('/api/v1/users/me/subscription',headers=self.headers(self.owner)).json['paid_until'],before)
+  with self.app.app_context(),transaction() as c:
+   self.assertEqual(str(one(c,'SELECT checkout_id FROM platform_accounts WHERE user_id=:uid',uid=self.owner['id'])['checkout_id']),str(current['id']))
+   self.assertEqual(scalar(c,'SELECT count(*) FROM platform_charges WHERE user_id=:uid',uid=self.owner['id']),1)
+
 for name in dir(SubscriptionQuotes):
  if name.startswith('test_') and name not in PlatformBilling.__dict__:setattr(PlatformBilling,name,None)
 del SubscriptionQuotes

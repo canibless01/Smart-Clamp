@@ -14,6 +14,7 @@ for rule in sorted(app.url_map.iter_rules(),key=lambda r:r.rule):
         if method in ('POST','PATCH','PUT'):op['requestBody']={'required':True,'content':{'application/json':{'schema':{'type':'object','additionalProperties':True}}}}
         paths.setdefault(path,{})[method.lower()]=op;routes.append({'method':method,'path':'/api/v1'+path,'handler':rule.endpoint})
 
+paths['/users/me/subscription/charges']['get']['parameters'] = [{'name':'before','in':'query','schema':{'type':'string','maxLength':128},'description':'Previous next_cursor from this account’s verified charge history; another account’s reference returns not found.'}]
 paths['/devices/{device_id}/events']['get']['parameters'] += [
     {'name':'limit','in':'query','schema':{'type':'integer','minimum':1,'maximum':100,'default':50}},
     {'name':'cursor','in':'query','schema':{'type':'string','maxLength':2048},'description':'Opaque page reference bound to device/date filters. Each page rechecks current scope.'},

@@ -10,7 +10,7 @@ AND NOT EXISTS(SELECT 1 FROM pg_depend d WHERE d.objid=c.oid AND d.classid='pg_c
 
 CREATE TABLE IF NOT EXISTS public.schema_migrations(name text PRIMARY KEY,sha256 text NOT NULL,applied_at timestamptz NOT NULL DEFAULT now());
 
-DO $sc_known$ BEGIN IF EXISTS(SELECT 1 FROM public.schema_migrations WHERE name NOT IN('001_extensions_enums_identity.sql','002_buildings_rooms_devices.sql','003_telemetry_inbox.sql','004_wallets_ledger.sql','005_commands_outbox.sql','006_disputes_evidence_reports.sql','007_policies_rls.sql','008_consent_subscriptions_ops.sql','009_live_runtime.sql','010_financial_guardrails.sql','011_accounting_watermarks.sql','012_claims_and_utility_scope.sql','013_signal_observation.sql','014_measured_usage_intervals.sql','015_field_workflow.sql','016_sms_dispatch.sql','017_firmware_delivery.sql','018_provider_unit_reconciliation.sql','019_meter_payment_destinations.sql','020_central_meter_destinations.sql','021_signed_report_exports.sql','022_immutable_quotes_tariffs.sql','023_prepaid_policy_sync.sql','024_account_onboarding.sql','025_web_push.sql','026_scoped_service_notices.sql','027_email_dispatch.sql','028_email_provider_routing.sql','029_frozen_provider_payload.sql','030_onesignal_web_push.sql','031_notice_audiences.sql','032_notice_batch_capacity.sql','033_support_workflow.sql','034_dispute_review.sql','035_email_delivery_receipts.sql','036_alert_interactions.sql','037_device_experience_state.sql','038_signed_channel_manifests.sql','039_signal_investigations.sql','040_transport_reports.sql','041_automation_policy_sync.sql','042_revoke_browser_sequence_access.sql','043_versioned_business_rules.sql','044_energy_comparison_history.sql','045_energy_comparison_schedules.sql','046_energy_review_cases.sql','047_auth_rate_limits.sql','048_scheduled_measurement_reports.sql','049_minimise_payment_event_data.sql','050_payment_event_payload_allowlist.sql','051_subscription_review_quotes.sql','052_subscription_quote_immutability.sql','053_platform_subscription_lifecycle.sql')) THEN RAISE EXCEPTION 'Unknown migration history; review the target or checkout'; END IF; END $sc_known$;
+DO $sc_known$ BEGIN IF EXISTS(SELECT 1 FROM public.schema_migrations WHERE name NOT IN('001_extensions_enums_identity.sql','002_buildings_rooms_devices.sql','003_telemetry_inbox.sql','004_wallets_ledger.sql','005_commands_outbox.sql','006_disputes_evidence_reports.sql','007_policies_rls.sql','008_consent_subscriptions_ops.sql','009_live_runtime.sql','010_financial_guardrails.sql','011_accounting_watermarks.sql','012_claims_and_utility_scope.sql','013_signal_observation.sql','014_measured_usage_intervals.sql','015_field_workflow.sql','016_sms_dispatch.sql','017_firmware_delivery.sql','018_provider_unit_reconciliation.sql','019_meter_payment_destinations.sql','020_central_meter_destinations.sql','021_signed_report_exports.sql','022_immutable_quotes_tariffs.sql','023_prepaid_policy_sync.sql','024_account_onboarding.sql','025_web_push.sql','026_scoped_service_notices.sql','027_email_dispatch.sql','028_email_provider_routing.sql','029_frozen_provider_payload.sql','030_onesignal_web_push.sql','031_notice_audiences.sql','032_notice_batch_capacity.sql','033_support_workflow.sql','034_dispute_review.sql','035_email_delivery_receipts.sql','036_alert_interactions.sql','037_device_experience_state.sql','038_signed_channel_manifests.sql','039_signal_investigations.sql','040_transport_reports.sql','041_automation_policy_sync.sql','042_revoke_browser_sequence_access.sql','043_versioned_business_rules.sql','044_energy_comparison_history.sql','045_energy_comparison_schedules.sql','046_energy_review_cases.sql','047_auth_rate_limits.sql','048_scheduled_measurement_reports.sql','049_minimise_payment_event_data.sql','050_payment_event_payload_allowlist.sql','051_subscription_review_quotes.sql','052_subscription_quote_immutability.sql','053_platform_subscription_lifecycle.sql','054_platform_reconciliation_cursor.sql')) THEN RAISE EXCEPTION 'Unknown migration history; review the target or checkout'; END IF; END $sc_known$;
 
 DO $sc_step_0$
 DECLARE seen text;
@@ -2665,5 +2665,22 @@ $sc_source_84d5752122ffa8b65a6aa6d4f97cbfdbd893128aa6f5b7947a8b3221343c42a3$;
     INSERT INTO public.schema_migrations(name,sha256) VALUES('053_platform_subscription_lifecycle.sql','84d5752122ffa8b65a6aa6d4f97cbfdbd893128aa6f5b7947a8b3221343c42a3');
   END IF;
 END $sc_step_52$;
+
+DO $sc_step_53$
+DECLARE seen text;
+BEGIN
+  SELECT sha256 INTO seen FROM public.schema_migrations WHERE name='054_platform_reconciliation_cursor.sql';
+  IF FOUND THEN
+    IF seen IS DISTINCT FROM '236e8a659dca63f526d951a92cc6e215963a9ddd9014b54c93589970c5865a0a' THEN RAISE EXCEPTION 'Migration checksum mismatch: 054_platform_reconciliation_cursor.sql'; END IF;
+  ELSE
+    EXECUTE $sc_source_236e8a659dca63f526d951a92cc6e215963a9ddd9014b54c93589970c5865a0a$
+-- Bounded restart-safe historical recovery for missed recurring-payment webhooks.
+alter table platform_accounts add column scan_until timestamptz;
+alter table platform_accounts add column scan_page integer not null default 1 check(scan_page>=1);
+
+$sc_source_236e8a659dca63f526d951a92cc6e215963a9ddd9014b54c93589970c5865a0a$;
+    INSERT INTO public.schema_migrations(name,sha256) VALUES('054_platform_reconciliation_cursor.sql','236e8a659dca63f526d951a92cc6e215963a9ddd9014b54c93589970c5865a0a');
+  END IF;
+END $sc_step_53$;
 
 COMMIT;

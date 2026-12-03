@@ -159,7 +159,7 @@ def rule(rule_key):
 def public_settings():
  with transaction() as c:
   prices=resolve(c,'billing.plan_prices');discounts=resolve(c,'billing.discount_bps')
- return jsonify(plan_prices=prices['value'],discount_bps=discounts['value'],source={'prices':prices['source'],'price_version':prices['version']},subscription_checkout_available=False)
+ return jsonify(plan_prices=prices['value'],discount_bps=discounts['value'],source={'prices':prices['source'],'price_version':prices['version']},subscription_checkout_available=current_app.config.get('PLATFORM_SUBSCRIPTIONS_ENABLED')=='true')
 
 
 def advisory_band(c,d,kind):

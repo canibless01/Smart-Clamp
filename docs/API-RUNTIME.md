@@ -128,3 +128,7 @@ The worker signs aggregate recorded measurements once per scheduled period, appe
 ## Successful payment webhook evidence
 
 Paystack HMAC and independent transaction verification still gate the original payment flow. Signed malformed root/data structures return a validation error. Stored event evidence uses a minimal allowlist; the exact incoming body hash remains the duplicate/conflict identity. Reusable authorisation/contact objects and arbitrary extra provider fields are discarded before application writes and through a database trigger for older writers. Historical cleanup preserves original hashes and financial rows; it is not a reconstruction of missing historical verification fields.
+
+## Platform recurring billing
+
+With the explicit operator flag, own-account endpoints under `/users/me/subscription` provide provider-backed plan options/quotes, consented hosted checkout, owned checkout verification, provider refresh and hosted card/stop-renewal management. `/charges?before=…` returns 20 verified own-account charges per stable page and an optional next cursor; another user’s cursor returns 404. Browser query parameters never confirm payment or cancellation. Signed payment webhooks enqueue minimal facts; a dedicated billing worker verifies payments and recovers missed events through durable historical scans. Platform balances, periods and expiry remain separate from electricity credit and relay state. This is not a tax-invoice/refund API. See launch inputs section 18 for enablement and remaining acceptance.

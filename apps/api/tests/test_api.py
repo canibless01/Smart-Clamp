@@ -65,7 +65,7 @@ class ProviderFixture(BaseHTTPRequestHandler):
             if d.get('plan'):
                 type(self).platform_initializations.append(d)
                 token=hashlib.sha256(d['email'].lower().encode()).hexdigest()[:12];plan=self.plan_records[d['plan']]
-                self.records[d['reference']].update(customer={'id':int(token[:8],16)+1,'customer_code':'CUS_qa'+token,'email':d['email']},plan=dict(plan),paid_at=None,authorization={'authorization_code':'AUTH_private_fixture_must_not_persist'})
+                self.records[d['reference']].update(customer={'id':int(token[:8],16)+1,'customer_code':'CUS_qa'+token,'email':d['email']},plan=dict(plan),created_at=datetime.now(timezone.utc).isoformat(),paid_at=None,authorization={'authorization_code':'AUTH_private_fixture_must_not_persist'})
             if self.init_mode=='disconnect':self.close_connection=True;return
             return self.send({'status':True,'data':{'reference':d['reference'],'authorization_url':'https://checkout.paystack.com/'+d['reference']}})
         if self.path=='/merchant-verify':return self.send({'code':'000','content':{'Customer_Name':'Private Example Person'}})
@@ -80,6 +80,12 @@ class ProviderFixture(BaseHTTPRequestHandler):
             return self.send(response)
         self.send({},404)
     def do_GET(self):
+        if self.path.startswith('/transaction?'):
+            from urllib.parse import urlparse,parse_qs
+            filters=parse_qs(urlparse(self.path).query);start=datetime.fromisoformat(filters['from'][0]);end=datetime.fromisoformat(filters['to'][0]);size=int(filters['perPage'][0]);page=int(filters['page'][0])
+            records=[record for record in self.records.values() if str((record.get('customer') or {}).get('id'))==filters['customer'][0] and record.get('status')=='success' and record.get('created_at') and start<=datetime.fromisoformat(record['created_at'])<=end]
+            records.sort(key=lambda record:(record['created_at'],record['reference']),reverse=True)
+            return self.send({'status':True,'data':records[(page-1)*size:page*size]})
         if self.path.startswith('/subscription?'):
             from urllib.parse import urlparse,parse_qs
             filters=parse_qs(urlparse(self.path).query)

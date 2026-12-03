@@ -775,6 +775,11 @@
     "handler": "live_auth.cancel"
   },
   {
+    "method": "GET",
+    "path": "/api/v1/users/me/subscription/charges",
+    "handler": "platform_billing.charges"
+  },
+  {
     "method": "POST",
     "path": "/api/v1/users/me/subscription/checkout",
     "handler": "platform_billing.checkout"

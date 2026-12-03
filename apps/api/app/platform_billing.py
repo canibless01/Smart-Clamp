@@ -30,6 +30,13 @@ def number(value):
     if isinstance(value,str) and re.fullmatch(r'[0-9]{1,19}',value):return int(value) if 0<int(value)<2**63 else None
     return None
 
+def matches_plan(data,quote):
+    plan=data.get('plan_object') or data.get('plan')
+    if isinstance(plan,dict):
+        code=plan.get('plan_code');pid=number(plan.get('id'))
+        return bool(code or pid) and (not code or code==quote['provider_plan_code']) and (not pid or pid==quote['provider_plan_id'])
+    return plan==quote['provider_plan_code'] or number(plan)==quote['provider_plan_id']
+
 def lock(c,uid):query(c,'SELECT pg_advisory_xact_lock(hashtextextended(:key,0))',key='platform-billing:'+str(uid))
 
 def effective_tier(c,profile,now=None):
@@ -60,7 +67,7 @@ def verify_plan(quote):
 @authenticated
 def checkout():
     data=request.get_json() or {}
-    if set(data)!={'quote_id','accept_recurring'} or data['accept_recurring'] is not True:raise DomainError('billing_consent_required','Review and explicitly agree to the price and recurring billing before continuing.')
+    if not isinstance(data,dict) or set(data)!={'quote_id','accept_recurring'} or data['accept_recurring'] is not True:raise DomainError('billing_consent_required','Review and explicitly agree to the price and recurring billing before continuing.')
     qid=uuid_string(data['quote_id']);uid=g.actor['id']
     with transaction() as c:
         quote=one(c,'SELECT * FROM subscription_quotes WHERE id=:id AND user_id=:uid',id=qid,uid=uid)
@@ -102,7 +109,7 @@ def checkout():
 def apply_charge(uid,quote,reference,data,checkout_id=None):
     customer=data.get('customer') or {};code=identity(customer.get('customer_code')) if isinstance(customer,dict) else None;customer_id=number(customer.get('id')) if isinstance(customer,dict) else None
     if not code or not code.startswith('CUS_'):raise DomainError('billing_customer_mismatch','The provider customer is not confirmed.',409)
-    if data.get('reference')!=reference or data.get('status')!='success' or type(data.get('amount')) is not int or data['amount']!=quote['amount_kobo'] or data.get('currency')!='NGN' or not code or not customer_id:raise DomainError('billing_payment_mismatch','This payment needs a billing review before access can be changed.',409)
+    if not matches_plan(data,quote) or data.get('reference')!=reference or data.get('status')!='success' or type(data.get('amount')) is not int or data['amount']!=quote['amount_kobo'] or data.get('currency')!='NGN' or not code or not customer_id:raise DomainError('billing_payment_mismatch','This payment needs a billing review before access can be changed.',409)
     with transaction() as c:
         lock(c,uid)
         if one(c,'SELECT id FROM payments WHERE provider_reference=:ref',ref=reference):raise DomainError('billing_payment_purpose_mismatch','This payment belongs to electricity, not a platform plan.',409)
@@ -112,6 +119,9 @@ def apply_charge(uid,quote,reference,data,checkout_id=None):
         if old and old['plan']!=quote['plan'] and old['paid_until']>datetime.now(timezone.utc):raise DomainError('billing_payment_review','This payment overlaps another plan and requires review.',409)
         if checkout_id:
             intent=one(c,'SELECT * FROM platform_checkouts WHERE id=:id AND user_id=:uid FOR UPDATE',id=checkout_id,uid=uid)
+            if old and str(old['checkout_id'])!=str(checkout_id):
+                current_intent=one(c,'SELECT created_at FROM platform_checkouts WHERE id=:id',id=old['checkout_id'])
+                if old['paid_until']>datetime.now(timezone.utc) or not intent or intent['created_at']<=current_intent['created_at']:raise DomainError('billing_payment_review','A late payment overlaps another subscription and requires review.',409)
             email=customer.get('email')
             if not intent or not isinstance(email,str) or hashlib.sha256(email.strip().lower().encode()).hexdigest()!=intent['email_hash']:raise DomainError('billing_customer_mismatch','The provider customer does not match the confirmed checkout.',409)
         elif not old or old['customer_code']!=code or old['customer_id']!=customer_id or str(old['quote_id'])!=str(quote['id']):raise DomainError('billing_customer_mismatch','The renewal does not match the current subscription.',409)
@@ -123,7 +133,7 @@ def apply_charge(uid,quote,reference,data,checkout_id=None):
             query(c,"UPDATE platform_checkouts SET state='paid',last_error=NULL,updated_at=now() WHERE id=:id",id=checkout_id)
             query(c,"""INSERT INTO platform_accounts(user_id,quote_id,checkout_id,plan,cadence,customer_code,customer_id,paid_until,grace_days)
               VALUES(:uid,:quote,:checkout,:plan,:cadence,:code,:customer,:end,:grace)
-              ON CONFLICT(user_id) DO UPDATE SET quote_id=excluded.quote_id,checkout_id=excluded.checkout_id,plan=excluded.plan,cadence=excluded.cadence,customer_code=excluded.customer_code,customer_id=excluded.customer_id,paid_until=excluded.paid_until,grace_days=excluded.grace_days,subscription_code=NULL,provider_status=NULL,next_payment_at=NULL,review_required=false,last_error=NULL,version=platform_accounts.version+1,next_check_at=now()""",uid=uid,quote=quote['id'],checkout=checkout_id,plan=quote['plan'],cadence=quote['cadence'],code=code,customer=customer_id,end=end,grace=grace)
+              ON CONFLICT(user_id) DO UPDATE SET quote_id=excluded.quote_id,checkout_id=excluded.checkout_id,plan=excluded.plan,cadence=excluded.cadence,customer_code=excluded.customer_code,customer_id=excluded.customer_id,paid_until=excluded.paid_until,grace_days=excluded.grace_days,subscription_code=NULL,provider_status=NULL,next_payment_at=NULL,review_required=false,last_error=NULL,version=platform_accounts.version+1,next_check_at=now(),scan_until=NULL,scan_page=1""",uid=uid,quote=quote['id'],checkout=checkout_id,plan=quote['plan'],cadence=quote['cadence'],code=code,customer=customer_id,end=end,grace=grace)
         else:query(c,'UPDATE platform_accounts SET paid_until=:end,last_error=NULL,version=version+1 WHERE user_id=:uid',uid=uid,end=end)
         query(c,'UPDATE profiles SET subscription_tier=:plan,updated_at=now() WHERE id=:uid',uid=uid,plan=quote['plan'])
         audit(c,None,'platform_payment_verified',None,{'user_id':str(uid),'reference':reference,'amount_kobo':quote['amount_kobo'],'service_end':end.isoformat()})
@@ -163,7 +173,7 @@ def sync_account(uid):
         response=paystack('subscription/'+account['subscription_code']);data=response.get('data') if isinstance(response,dict) else None
     else:
         response=paystack('subscription?'+urlencode({'customer':account['customer_id'],'plan':quote['provider_plan_id'],'perPage':100}));items=response.get('data') if isinstance(response,dict) else None
-        candidates=[item for item in items if isinstance(item,dict) and date(item.get('createdAt') or item.get('created_at')) and date(item.get('createdAt') or item.get('created_at'))>=intent['created_at']-timedelta(minutes=5)] if isinstance(items,list) else []
+        candidates=[item for item in items if isinstance(item,dict) and date(item.get('createdAt') or item.get('created_at')) and date(item.get('createdAt') or item.get('created_at'))>=intent['created_at']] if isinstance(items,list) else []
         if len(candidates)!=1:raise DomainError('billing_subscription_unconfirmed','Recurring billing setup still needs provider confirmation.',503)
         data=candidates[0]
     customer=data.get('customer') if isinstance(data,dict) else None;plan=data.get('plan') if isinstance(data,dict) else None
@@ -185,6 +195,20 @@ def refresh():
     except DomainError as error:
         with transaction() as c:query(c,"UPDATE platform_accounts SET last_error=:error,next_check_at=now()+interval '60 seconds' WHERE user_id=:uid",uid=g.actor['id'],error=error.code)
     with transaction() as c:return jsonify(account_view(c,g.actor['id']))
+
+@bp.get('/api/v1/users/me/subscription/charges')
+@authenticated
+def charges():
+    before=request.args.get('before')
+    if set(request.args)-{'before'} or before is not None and not identity(before):raise DomainError('validation_error','Use the payment history links to load older records.')
+    with transaction() as c:
+        pivot=one(c,'SELECT verified_at,provider_reference FROM platform_charges WHERE user_id=:uid AND provider_reference=:ref',uid=g.actor['id'],ref=before) if before else None
+        if before and not pivot:raise DomainError('not_found','Payment history position not found.',404)
+        bounds=' AND (h.verified_at,h.provider_reference)<(:at,:before)' if pivot else ''
+        history=rows(c,"""SELECT h.provider_reference,h.amount_kobo,h.currency,h.paid_at,h.verified_at,h.service_start,h.service_end,q.plan,q.cadence
+          FROM platform_charges h JOIN subscription_quotes q ON q.id=h.quote_id
+          WHERE h.user_id=:uid"""+bounds+" ORDER BY h.verified_at DESC,h.provider_reference DESC LIMIT 21",uid=g.actor['id'],before=before,at=pivot['verified_at'] if pivot else None)
+    return jsonify(items=history[:20],next_cursor=history[19]['provider_reference'] if len(history)>20 else None,qualification='Verified platform charges only. Electricity payments are separate; this is not a tax invoice or a refund status.')
 
 @bp.post('/api/v1/users/me/subscription/manage')
 @authenticated
@@ -227,7 +251,11 @@ def process_event(row):
         account=one(c,'SELECT a.*,q.provider_plan_id,q.provider_plan_code FROM platform_accounts a JOIN subscription_quotes q ON q.id=a.quote_id WHERE a.subscription_code=:sub OR(a.customer_code=:customer AND(q.provider_plan_id=:plan OR q.provider_plan_code=:code)) LIMIT 1',sub=row['subscription_code'],customer=row['customer_code'],plan=row['plan_id'],code=row['plan_code'])
     if checkout:
         reconcile_checkout(checkout['id'])
-        with transaction() as c:account=one(c,'SELECT a.* FROM platform_accounts a JOIN platform_checkouts p ON p.user_id=a.user_id WHERE p.id=:id',id=checkout['id'])
+        with transaction() as c:
+            checked=one(c,'SELECT state FROM platform_checkouts WHERE id=:id',id=checkout['id'])
+            account=one(c,'SELECT a.* FROM platform_accounts a JOIN platform_checkouts p ON p.user_id=a.user_id WHERE p.id=:id',id=checkout['id'])
+        if not checked or checked['state']!='paid':raise DomainError('billing_payment_unconfirmed','The checkout still requires confirmation or review.',409)
+    if account and row['subscription_code'] and account['subscription_code'] and row['subscription_code']!=account['subscription_code']:raise DomainError('billing_subscription_mismatch','This event belongs to another subscription and needs review.',409)
     if not account:raise DomainError('billing_binding_pending','The subscription customer is not yet confirmed.',409)
     if row['kind'] in ('invoice.update','charge.success') and(row['reference'] or row['transaction_id']):
         response=paystack('transaction/verify/'+row['reference'] if row['reference'] else 'transaction/'+str(row['transaction_id']));data=response.get('data') if isinstance(response,dict) else None
@@ -246,6 +274,38 @@ def process_event(row):
             query(c,"UPDATE platform_accounts SET last_error='renewal_payment_failed' WHERE user_id=:uid",uid=account['user_id'])
             from .work import notify
             notify(c,account['user_id'],'platform.renewal_failed','A platform-plan renewal payment failed. Review your card with Paystack; electricity credit is unchanged.','platform-failed:'+row['body_hash'],channels=['email','push'])
+
+def recover_payments(uid):
+    """One small fixed-window page per worker visit; repeat historical scans for late success.
+
+    A list entry is discovery only. The individual provider verification, customer,
+    contract plan, amount and electricity-purpose checks still guard every grant.
+    """
+    with transaction() as c:
+        lock(c,uid)
+        account=one(c,"UPDATE platform_accounts SET scan_until=coalesce(scan_until,now()) WHERE user_id=:uid RETURNING *",uid=uid)
+        if not account:return
+        quote=one(c,'SELECT * FROM subscription_quotes WHERE id=:id',id=account['quote_id'])
+        intent=one(c,'SELECT created_at FROM platform_checkouts WHERE id=:id',id=account['checkout_id'])
+    response=paystack('transaction?'+urlencode({'customer':account['customer_id'],'status':'success','from':intent['created_at'].isoformat(),'to':account['scan_until'].isoformat(),'perPage':5,'page':account['scan_page']}))
+    items=response.get('data') if isinstance(response,dict) else None
+    if not isinstance(response,dict) or response.get('status') is not True or not isinstance(items,list) or len(items)>5:raise DomainError('billing_recovery_unavailable','Payment history could not be confirmed.',503)
+    for item in items:
+        reference=identity(item.get('reference')) if isinstance(item,dict) else None
+        if not reference:raise DomainError('billing_recovery_unavailable','A provider history reference could not be confirmed.',503)
+        with transaction() as c:
+            if one(c,'SELECT provider_reference FROM platform_charges WHERE provider_reference=:ref',ref=reference) or one(c,'SELECT id FROM payments WHERE provider_reference=:ref',ref=reference):continue
+        verified=paystack('transaction/verify/'+reference);data=verified.get('data') if isinstance(verified,dict) else None
+        if not isinstance(verified,dict) or verified.get('status') is not True or not isinstance(data,dict):raise DomainError('billing_recovery_unavailable','A discovered payment could not be verified.',503)
+        if not matches_plan(data,quote):continue
+        created=date(data.get('created_at') or data.get('createdAt'))
+        customer=data.get('customer') or {}
+        if not created or created<intent['created_at'] or created>account['scan_until'] or not isinstance(customer,dict) or customer.get('customer_code')!=account['customer_code'] or number(customer.get('id'))!=account['customer_id']:raise DomainError('billing_recovery_mismatch','A provider payment needs review before access can change.',409)
+        apply_charge(uid,quote,reference,data)
+    with transaction() as c:
+        # A concurrent plan change invalidates the old scan instead of advancing its cursor.
+        query(c,'UPDATE platform_accounts SET scan_page=:page,scan_until=:until WHERE user_id=:uid AND quote_id=:quote AND scan_page=:previous AND scan_until=:previous_until',uid=uid,quote=quote['id'],previous=account['scan_page'],previous_until=account['scan_until'],page=account['scan_page']+1 if len(items)==5 else 1,until=account['scan_until'] if len(items)==5 else None)
+
 
 def process_due(limit=5):
     completed=0
@@ -266,7 +326,12 @@ def process_due(limit=5):
             with transaction() as c:query(c,"UPDATE platform_billing_inbox SET last_error=:error,next_attempt_at=now()+make_interval(secs=>:delay) WHERE body_hash=:hash AND attempts=:attempt",hash=row['body_hash'],attempt=row['attempts'],error=code[:100],delay=min(3600,30*(2**min(row['attempts'],7))))
     with transaction() as c:accounts=rows(c,'SELECT user_id FROM platform_accounts WHERE next_check_at<=now() ORDER BY next_check_at LIMIT :limit',limit=max(1,min(100,limit)))
     for row in accounts:
-        try:sync_account(row['user_id'])
+        with transaction() as c:
+            claimed=one(c,"UPDATE platform_accounts SET next_check_at=now()+interval '5 minutes' WHERE user_id=:uid AND next_check_at<=now() RETURNING user_id",uid=row['user_id'])
+        if not claimed:continue
+        try:
+            sync_account(row['user_id'])
+            recover_payments(row['user_id'])
         except Exception as error:
             with transaction() as c:query(c,"UPDATE platform_accounts SET last_error=:error,next_check_at=now()+interval '60 seconds' WHERE user_id=:uid",uid=row['user_id'],error=(error.code if isinstance(error,DomainError) else type(error).__name__)[:100])
         with transaction() as c:
