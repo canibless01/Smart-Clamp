@@ -28,6 +28,10 @@ def validate(values,profile='full'):
         try:auth_limit_settings(values)
         except ValueError as exc:invalid.append(str(exc))
     if profile=='full':
+        from app.subscription_quotes import configuration as billing_review_configuration
+        from app.db import DomainError
+        try:billing_review_configuration(values)
+        except DomainError:invalid.append('Subscription plan mapping or quote-review bounds are invalid')
         from app.report_schedule import worker_settings as report_worker_settings
         try:report_worker_settings(values)
         except ValueError as exc:invalid.append(str(exc))

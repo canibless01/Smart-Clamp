@@ -10,7 +10,7 @@ AND NOT EXISTS(SELECT 1 FROM pg_depend d WHERE d.objid=c.oid AND d.classid='pg_c
 
 CREATE TABLE IF NOT EXISTS public.schema_migrations(name text PRIMARY KEY,sha256 text NOT NULL,applied_at timestamptz NOT NULL DEFAULT now());
 
-DO $sc_known$ BEGIN IF EXISTS(SELECT 1 FROM public.schema_migrations WHERE name NOT IN('001_extensions_enums_identity.sql','002_buildings_rooms_devices.sql','003_telemetry_inbox.sql','004_wallets_ledger.sql','005_commands_outbox.sql','006_disputes_evidence_reports.sql','007_policies_rls.sql','008_consent_subscriptions_ops.sql','009_live_runtime.sql','010_financial_guardrails.sql','011_accounting_watermarks.sql','012_claims_and_utility_scope.sql','013_signal_observation.sql','014_measured_usage_intervals.sql','015_field_workflow.sql','016_sms_dispatch.sql','017_firmware_delivery.sql','018_provider_unit_reconciliation.sql','019_meter_payment_destinations.sql','020_central_meter_destinations.sql','021_signed_report_exports.sql','022_immutable_quotes_tariffs.sql','023_prepaid_policy_sync.sql','024_account_onboarding.sql','025_web_push.sql','026_scoped_service_notices.sql','027_email_dispatch.sql','028_email_provider_routing.sql','029_frozen_provider_payload.sql','030_onesignal_web_push.sql','031_notice_audiences.sql','032_notice_batch_capacity.sql','033_support_workflow.sql','034_dispute_review.sql','035_email_delivery_receipts.sql','036_alert_interactions.sql','037_device_experience_state.sql','038_signed_channel_manifests.sql','039_signal_investigations.sql','040_transport_reports.sql','041_automation_policy_sync.sql','042_revoke_browser_sequence_access.sql','043_versioned_business_rules.sql','044_energy_comparison_history.sql','045_energy_comparison_schedules.sql','046_energy_review_cases.sql','047_auth_rate_limits.sql','048_scheduled_measurement_reports.sql','049_minimise_payment_event_data.sql','050_payment_event_payload_allowlist.sql')) THEN RAISE EXCEPTION 'Unknown migration history; review the target or checkout'; END IF; END $sc_known$;
+DO $sc_known$ BEGIN IF EXISTS(SELECT 1 FROM public.schema_migrations WHERE name NOT IN('001_extensions_enums_identity.sql','002_buildings_rooms_devices.sql','003_telemetry_inbox.sql','004_wallets_ledger.sql','005_commands_outbox.sql','006_disputes_evidence_reports.sql','007_policies_rls.sql','008_consent_subscriptions_ops.sql','009_live_runtime.sql','010_financial_guardrails.sql','011_accounting_watermarks.sql','012_claims_and_utility_scope.sql','013_signal_observation.sql','014_measured_usage_intervals.sql','015_field_workflow.sql','016_sms_dispatch.sql','017_firmware_delivery.sql','018_provider_unit_reconciliation.sql','019_meter_payment_destinations.sql','020_central_meter_destinations.sql','021_signed_report_exports.sql','022_immutable_quotes_tariffs.sql','023_prepaid_policy_sync.sql','024_account_onboarding.sql','025_web_push.sql','026_scoped_service_notices.sql','027_email_dispatch.sql','028_email_provider_routing.sql','029_frozen_provider_payload.sql','030_onesignal_web_push.sql','031_notice_audiences.sql','032_notice_batch_capacity.sql','033_support_workflow.sql','034_dispute_review.sql','035_email_delivery_receipts.sql','036_alert_interactions.sql','037_device_experience_state.sql','038_signed_channel_manifests.sql','039_signal_investigations.sql','040_transport_reports.sql','041_automation_policy_sync.sql','042_revoke_browser_sequence_access.sql','043_versioned_business_rules.sql','044_energy_comparison_history.sql','045_energy_comparison_schedules.sql','046_energy_review_cases.sql','047_auth_rate_limits.sql','048_scheduled_measurement_reports.sql','049_minimise_payment_event_data.sql','050_payment_event_payload_allowlist.sql','051_subscription_review_quotes.sql','052_subscription_quote_immutability.sql')) THEN RAISE EXCEPTION 'Unknown migration history; review the target or checkout'; END IF; END $sc_known$;
 
 DO $sc_step_0$
 DECLARE seen text;
@@ -2509,5 +2509,56 @@ $sc_source_019438847b03cc217943538df7f310d84317473f666dba129330c81d8d6a07cf$;
     INSERT INTO public.schema_migrations(name,sha256) VALUES('050_payment_event_payload_allowlist.sql','019438847b03cc217943538df7f310d84317473f666dba129330c81d8d6a07cf');
   END IF;
 END $sc_step_49$;
+
+DO $sc_step_50$
+DECLARE seen text;
+BEGIN
+  SELECT sha256 INTO seen FROM public.schema_migrations WHERE name='051_subscription_review_quotes.sql';
+  IF FOUND THEN
+    IF seen IS DISTINCT FROM '240105b41b3a7ae642c565c5fa457b945eff1443a5af63cefed3e4e4bb471686' THEN RAISE EXCEPTION 'Migration checksum mismatch: 051_subscription_review_quotes.sql'; END IF;
+  ELSE
+    EXECUTE $sc_source_240105b41b3a7ae642c565c5fa457b945eff1443a5af63cefed3e4e4bb471686$
+-- Review-only foundation. No checkout, mandate, entitlement or electricity credit is created here.
+create table subscription_quotes (
+ id uuid primary key,
+ user_id uuid not null references profiles(id),
+ request_key text not null check(length(request_key) between 1 and 128),
+ request_hash text not null check(request_hash ~ '^[a-f0-9]{64}$'),
+ plan subscription_tier not null check(plan<>'free'),
+ cadence text not null check(cadence in('monthly','quarterly','yearly')),
+ amount_kobo bigint not null check(amount_kobo>0),
+ currency text not null check(currency='NGN'),
+ provider_plan_code text not null check(provider_plan_code ~ '^PLN_[A-Za-z0-9]+$'),
+ provider_plan_id bigint not null check(provider_plan_id>0),
+ snapshot jsonb not null,
+ expires_at timestamptz not null,
+ created_at timestamptz not null default now(),
+ unique(user_id,request_key)
+);
+alter table subscription_quotes enable row level security;
+revoke all on subscription_quotes from public,anon,authenticated;
+create index subscription_quote_attempts on audit_log(actor_id,created_at) where action='subscription_quote_review_requested';
+
+$sc_source_240105b41b3a7ae642c565c5fa457b945eff1443a5af63cefed3e4e4bb471686$;
+    INSERT INTO public.schema_migrations(name,sha256) VALUES('051_subscription_review_quotes.sql','240105b41b3a7ae642c565c5fa457b945eff1443a5af63cefed3e4e4bb471686');
+  END IF;
+END $sc_step_50$;
+
+DO $sc_step_51$
+DECLARE seen text;
+BEGIN
+  SELECT sha256 INTO seen FROM public.schema_migrations WHERE name='052_subscription_quote_immutability.sql';
+  IF FOUND THEN
+    IF seen IS DISTINCT FROM '3c63daee44b0423f85b187e177ef3b51e13a5f7fc419f8b3ca94e54545430406' THEN RAISE EXCEPTION 'Migration checksum mismatch: 052_subscription_quote_immutability.sql'; END IF;
+  ELSE
+    EXECUTE $sc_source_3c63daee44b0423f85b187e177ef3b51e13a5f7fc419f8b3ca94e54545430406$
+-- Reviewed price/provider identity/expiry cannot be silently rewritten before checkout.
+create trigger subscription_quote_immutable before update or delete on subscription_quotes
+for each row execute function private.immutable_record();
+
+$sc_source_3c63daee44b0423f85b187e177ef3b51e13a5f7fc419f8b3ca94e54545430406$;
+    INSERT INTO public.schema_migrations(name,sha256) VALUES('052_subscription_quote_immutability.sql','3c63daee44b0423f85b187e177ef3b51e13a5f7fc419f8b3ca94e54545430406');
+  END IF;
+END $sc_step_51$;
 
 COMMIT;

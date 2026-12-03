@@ -14,7 +14,7 @@ Choose one secure administration route:
 
 A project URL, anon/publishable key or service-role HTTP API key alone is **not** a Management API SQL credential. Service-role keys do not substitute for the database password or management access token. The project URL is already known; do not create another project.
 
-Prepared SQL: `docs/deployment/fmjzskjkvdbffwkiujnu-bootstrap.sql`, currently through migration 050. It checks migration hashes and refuses unknown/untracked schema state. The owner reports external 001–039 execution by the connected chat with matching checksums. Development migrations 040–050 have run only in isolated QA here. Wait for the single final consolidated handoff before further external SQL. See `docs/deployment/SUPABASE-fmjzskjkvdbffwkiujnu.md` for the exact commands.
+Prepared SQL: `docs/deployment/fmjzskjkvdbffwkiujnu-bootstrap.sql`, currently through migration 052. It checks migration hashes and refuses unknown/untracked schema state. The owner reports external 001–039 execution by the connected chat with matching checksums. Development migrations 040–052 have run only in isolated QA here. Wait for the single final consolidated handoff before further external SQL. See `docs/deployment/SUPABASE-fmjzskjkvdbffwkiujnu.md` for the exact commands.
 
 Runtime API also needs `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `DATABASE_URL`. Configure Supabase Auth's site URL and approved redirect URLs for the actual frontend domain.
 
@@ -115,3 +115,9 @@ Users explicitly opt in per authorised device at `/reports`. The first period st
 Migrations 049–050 remove unnecessary successful-Paystack-event payload fields from existing rows and enforce a database allowlist on future inserts/updates, including older application writers. Original `body_hash` values, payment/ledger records, deduplication and financial state remain intact. Only the event reference and constrained amount/currency/status facts are retained. Reusable card-authorisation codes, customer contact objects and arbitrary nested provider fields are not needed by the existing electricity checkout and are not stored. This row-level cleanup does not erase prior backups or external logs. No extra environment secret is required for this change.
 
 All 50 migrations have been applied/replayed with matching hashes on a fresh isolated local PostgreSQL/Auth stack. That is not a live Supabase receipt; compare the connected chat’s current receipt before any final external apply.
+
+## 17. Subscription review groundwork — not paid checkout
+
+`PAYSTACK_SUBSCRIPTION_PLANS_JSON` maps tier (`basic`, `basic_pro`, `pro`) and cadence (`monthly`, `quarterly`, `yearly`) to actual `PLN_…` codes. Codes must match approved global prices and provider currency/interval. Quarterly/yearly prices apply approved discounts, rounded half-up to kobo. Grace policy must be explicitly configured. Optional `BILLING_QUOTE_TTL_SECONDS` defaults to 900 (60–1800) and `BILLING_QUOTE_ATTEMPTS_PER_MINUTE` to 10 (1–60). No SQL connection is held while reading the provider plan. Failed provider attempts count toward the per-account limit.
+
+Migrations 051–052 add private immutable review quotes. These endpoints explicitly return `checkout_available:false`; adding these variables does not activate paid checkout or recurring charging. The actual subscription lifecycle remains implementation work.

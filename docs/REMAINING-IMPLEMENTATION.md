@@ -5,9 +5,9 @@ Current working checkpoint: 3 December 2026 (Africa/Lagos), branch `ui-revamp`. 
 ## Current facts
 
 - A07 now has own-account session inventory and provider-backed sign-out-other-refresh-sessions. The current browser remains signed in; existing access tokens may remain usable until expiry.
-- Full isolated API suite: **119 tests, 118 passed, one dedicated SMTP class skipped**. Previous full main browser suite: **77 passed**. Current session/browser-refresh/three-size settings checks: **5 passed**. Production web build and native/protocol checks passed.
+- Full isolated API suite: **124 tests, 123 passed, one dedicated SMTP class skipped**. Previous full main browser suite: **77 passed**. Current session/browser-refresh/three-size settings checks: **5 passed**. Production web build and native/protocol checks passed.
 - These are local software checks with labelled, signed QA fixtures. No physical relay operation, genuine merchant charge, live review-account creation or manual publication occurred.
-- Local migrations are through **050**. The owner-relayed live Supabase receipt is through **039**. The actual external receipts remain in the other chat’s workspace and have not been read here.
+- Local migrations are through **052**. The owner-relayed live Supabase receipt is through **039**. The actual external receipts remain in the other chat’s workspace and have not been read here.
 - Target only: Supabase project `fmjzskjkvdbffwkiujnu`. No callable Supabase connector or configured remote administrative/runtime credentials were available in this implementation chat.
 - It would be inaccurate to say only SQL and environment variables remain. The feature-code checklist below still contains unfinished work.
 
@@ -44,7 +44,7 @@ See [responsive audit](ui-overhaul/RESPONSIVE-AUDIT-2026-11-27.md), [screen cove
 
 ## Database, configuration and deployment still required
 
-- [ ] Compare the live project’s migration names and SHA-256 values against the current checkout before applying anything. Relative to reported 039, pending development migrations are **040–050**. Do not reset the database or overwrite this branch’s 040 transport migration with the other chat’s conflicting draft sequence fix; the sequence fix here is 042.
+- [ ] Compare the live project’s migration names and SHA-256 values against the current checkout before applying anything. Relative to reported 039, pending development migrations are **040–052**. Do not reset the database or overwrite this branch’s 040 transport migration with the other chat’s conflicting draft sequence fix; the sequence fix here is 042.
 - [ ] Use the checksum-tracked [project SQL bundle](deployment/fmjzskjkvdbffwkiujnu-bootstrap.sql) and [target instructions](deployment/SUPABASE-fmjzskjkvdbffwkiujnu.md) when execution is authorised. No external migration was performed by this chat.
 - [ ] Configure and run the API and durable worker, database TLS/runtime credentials, canonical frontend/API origins and Next.js API proxy. Rebuild the frontend when changing rewrites/public variables. SQL alone does not host or connect these services.
 - [ ] Configure Supabase Auth Site URL/allowlisted callbacks, email/password, Google OAuth, SMTP and phone SMS. Last owner-relayed live findings: localhost Site URL, no approved redirects, Google/phone disabled, SMTP unset. Recheck rather than assuming unchanged.
@@ -366,3 +366,5 @@ These are retained requirements, not silently removed or launch promises. The ow
 - Latest detailed proof: [energy investigations](verification/2026-11-27-energy-investigations.md), [responsive/Auth checks](verification/2026-11-27-responsive-auth.md), and [closed-window evidence](verification/2026-11-27-energy-history.md).
 - Preserve signed-receipt-only physical ON/OFF, unknown/stale values, isolated-QA provenance, opt-in sound, current ownership/viewer/utility scope, immutable evidence and independent protection reasons.
 - Push verified checkpoints normally to `ui-revamp`; no force push, reset, manual publication or provider messaging was authorised as part of this stop-and-record request.
+
+Latest billing slice: provider-verified immutable plan-review quotes exist (051–052), but actual checkout, recurring lifecycle, cancellation and the consumer billing journey remain unfinished. Do not count a review quote as a payment or a completed billing feature.

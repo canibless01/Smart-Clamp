@@ -775,6 +775,16 @@
     "handler": "live_auth.cancel"
   },
   {
+    "method": "GET",
+    "path": "/api/v1/users/me/subscription/options",
+    "handler": "subscription_quotes.options"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/users/me/subscription/quotes",
+    "handler": "subscription_quotes.quote"
+  },
+  {
     "method": "DELETE",
     "path": "/api/v1/users/me/viewer-grants/{grant_id}",
     "handler": "live_auth.leave_viewer_grant"

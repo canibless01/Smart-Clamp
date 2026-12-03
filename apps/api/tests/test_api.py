@@ -15,6 +15,7 @@ from app.work import run_once
 from cryptography.fernet import Fernet
 
 class ProviderFixture(BaseHTTPRequestHandler):
+    plan_records={};plan_requests=[];plan_callback=None
     """Only in tests; never import this from runtime code."""
     records={};vends=0;vend_requests=[];token=None;sms_requests=[];sms_mode="accepted";vend_records={};vend_units=None;omit_token=False;key_changes={};init_mode="success";initializations=0
     def log_message(self,*args):pass
@@ -64,6 +65,12 @@ class ProviderFixture(BaseHTTPRequestHandler):
             return self.send(response)
         self.send({},404)
     def do_GET(self):
+        if self.path.startswith('/plan/'):
+            type(self).plan_requests.append(self.path)
+            callback=type(self).plan_callback
+            if callback:callback()
+            record=self.plan_records.get(self.path.rsplit('/',1)[-1])
+            return self.send({'status':True,'data':record},200) if record else self.send({},404)
         ref=self.path.rsplit('/',1)[-1]
         if ref in self.records:return self.send({'status':True,'data':self.records[ref]})
         self.send({},404)
@@ -87,6 +94,7 @@ class LiveIntegration(unittest.TestCase):
     def tearDownClass(cls):cls.http.shutdown();cls.http.server_close();cls.app.db_engine.dispose()
     def setUp(self):
         self.client=self.app.test_client();self.users=[];ProviderFixture.token=None;ProviderFixture.vend_units=None;ProviderFixture.omit_token=False;ProviderFixture.key_changes={};ProviderFixture.init_mode="success"
+        ProviderFixture.plan_records={};ProviderFixture.plan_requests=[];ProviderFixture.plan_callback=None
         ProviderFixture.push_requests=[];ProviderFixture.push_mode='accepted'
         ProviderFixture.email_requests=[];ProviderFixture.email_records={};ProviderFixture.email_mode='accepted';ProviderFixture.email_callback=None
         ProviderFixture.onesignal_requests=[];ProviderFixture.onesignal_records={};ProviderFixture.onesignal_mode='accepted'
