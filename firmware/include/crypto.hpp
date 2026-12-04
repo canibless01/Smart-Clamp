@@ -3,7 +3,9 @@
 #include <array>
 #include <cstdint>
 #include <cstddef>
-#ifdef ARDUINO
+#if defined(ARDUINO_ARCH_ESP8266)
+#include <bearssl/bearssl.h>
+#elif defined(ARDUINO)
 #include <mbedtls/md.h>
 #else
 #include <openssl/hmac.h>
@@ -18,7 +20,9 @@ inline std::string base64url(const std::string& bytes){
 }
 inline std::string hmac256(const std::array<uint8_t,32>& key,const std::string& msg){
  unsigned char digest[32]={};
-#ifdef ARDUINO
+#if defined(ARDUINO_ARCH_ESP8266)
+ br_hmac_key_context kc;br_hmac_context ctx;br_hmac_key_init(&kc,&br_sha256_vtable,key.data(),key.size());br_hmac_init(&ctx,&kc,0);br_hmac_update(&ctx,msg.data(),msg.size());br_hmac_out(&ctx,digest);
+#elif defined(ARDUINO)
  const auto* info=mbedtls_md_info_from_type(MBEDTLS_MD_SHA256);
  if(!info || mbedtls_md_hmac(info,key.data(),key.size(),reinterpret_cast<const unsigned char*>(msg.data()),msg.size(),digest)!=0)return {};
 #else

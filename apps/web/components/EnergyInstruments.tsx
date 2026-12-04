@@ -28,7 +28,7 @@ export function SupplyFlow({ supply, relay, power, hasRelay=true }: {
     relay: boolean | null;
     power: number | null;
 }) {
-    const flowing = supply === 'present' && power !== null && power !== 0;
+    const flowing = supply === 'present' && power !== null && power !== 0 && (!hasRelay || relay === true);
     return <section className={'supply-flow card ' + (flowing ? 'is-flowing ' : '') + (power !== null && power < 0 ? 'is-exporting' : '')} aria-label="Electricity path"><div className="flow-node"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M24 3 9 23h11l-4 14 16-22H21Z" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round"/></svg><strong>Grid</strong><span>{supply === 'present' ? 'Available' : supply === 'absent' ? 'No supply' : 'Unknown'}</span></div><span className="flow-wire" aria-hidden="true"/><div className="flow-node"><span className={'flow-power ' + (relay === true ? 'is-on' : '')}><PowerGlyph /></span><strong>SmartClamp</strong><span>{!hasRelay?'Monitoring only':relay === true ? 'Relay on' : relay === false ? 'Relay off' : 'Relay unconfirmed'}</span></div><span className="flow-wire" aria-hidden="true"/><div className="flow-node"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="m4 19 16-14 16 14M9 16v19h22V16M16 35V24h8v11" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round"/></svg><strong>Your space</strong><span>{power === null ? 'Unknown' : power !== 0 ? number(Math.abs(power)) + ' W' + (power < 0 ? ' exporting' : '') : 'No measured load'}</span></div></section>;
 }
 export function ElectricalGauge({ label, value, unit, scale, status = 'recorded' }: {

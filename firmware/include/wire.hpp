@@ -7,7 +7,9 @@
 #include "crypto.hpp"
 #include <ArduinoJson.h>
 #include <cstring>
-#ifdef ARDUINO
+#if defined(ARDUINO_ARCH_ESP8266)
+#include <bearssl/bearssl.h>
+#elif defined(ARDUINO)
 #include <mbedtls/sha256.h>
 #include <mbedtls/pk.h>
 #else
@@ -18,7 +20,9 @@
 namespace sc {
 inline std::string sha256(const std::string& s){
  unsigned char digest[32];
-#ifdef ARDUINO
+#if defined(ARDUINO_ARCH_ESP8266)
+ br_sha256_context ctx;br_sha256_init(&ctx);br_sha256_update(&ctx,s.data(),s.size());br_sha256_out(&ctx,digest);
+#elif defined(ARDUINO)
  if(mbedtls_sha256_ret(reinterpret_cast<const unsigned char*>(s.data()),s.size(),digest,0)!=0)return {};
 #else
  if(!SHA256(reinterpret_cast<const unsigned char*>(s.data()),s.size(),digest))return {};
@@ -59,7 +63,9 @@ inline bool verifyJson(JsonVariantConst envelope,const std::array<uint8_t,32>& k
 }
 inline bool verifyManifest(JsonVariantConst manifest,const std::string& signature,const std::string& publicPem){
  std::string decoded;if(!decode64(signature,decoded,false))return false;
-#ifndef ARDUINO
+#if defined(ARDUINO_ARCH_ESP8266)
+ (void)manifest;(void)signature;(void)publicPem;return false; // Prototype OTA is unsupported, never insecurely accepted.
+#elif !defined(ARDUINO)
  BIO* bio=BIO_new_mem_buf(publicPem.data(),static_cast<int>(publicPem.size()));if(!bio)return false;
  EVP_PKEY* key=PEM_read_bio_PUBKEY(bio,nullptr,nullptr,nullptr);BIO_free(bio);if(!key)return false;
  EVP_MD_CTX* context=EVP_MD_CTX_new();const auto bytes=canonicalJson(manifest);

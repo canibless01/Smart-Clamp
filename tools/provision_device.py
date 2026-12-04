@@ -6,7 +6,8 @@ from cryptography.fernet import Fernet
 root=pathlib.Path(__file__).resolve().parents[1];sys.path.insert(0,str(root/'apps/api'))
 from app import create_app
 from app.db import transaction,query,one,audit
-parser=argparse.ArgumentParser();parser.add_argument('--profile',required=True,choices=['transformer','pole_gateway','pole_device','house_full','building_hub','ir_reader']);parser.add_argument('--operator-id',required=True);parser.add_argument('--api-origin',required=True);parser.add_argument('--output',type=pathlib.Path,required=True);parser.add_argument('--relay-fitted',action='store_true');a=parser.parse_args()
+parser=argparse.ArgumentParser();parser.add_argument('--board',choices=['esp32dev','nodemcuv2'],default='esp32dev');parser.add_argument('--profile',required=True,choices=['transformer','pole_gateway','pole_device','house_full','building_hub','ir_reader']);parser.add_argument('--operator-id',required=True);parser.add_argument('--api-origin',required=True);parser.add_argument('--output',type=pathlib.Path,required=True);parser.add_argument('--relay-fitted',action='store_true');a=parser.parse_args()
+if a.board=='nodemcuv2' and a.profile not in ('house_full','pole_device'):parser.error('Prototype NodeMCU supports only a single current-monitor profile')
 if not a.api_origin.startswith('https://'):parser.error('Use the qualified HTTPS API origin')
 if a.output.exists():parser.error('Output already exists; refusing to overwrite device credentials')
 if a.relay_fitted and a.profile not in('pole_gateway','pole_device','house_full'):parser.error('This profile cannot have a relay')
@@ -24,7 +25,7 @@ try:
         query(c,'INSERT INTO devices(id,profile,capabilities) VALUES(:id,:profile,:caps)',id=did,profile=a.profile,caps=caps)
         for direction,key in keys.items():query(c,'INSERT INTO private.device_credentials(device_id,key_epoch,direction,encrypted_secret) VALUES(:id,1,:direction,:key)',id=did,direction=direction,key=fernet.encrypt(key).decode())
         audit(c,operator,'factory_device_registered',did,{'profile':a.profile})
-    with os.fdopen(fd,'w') as file:json.dump({'device_id':did,'profile':a.profile,'board':'esp32dev','api_origin':a.api_origin.rstrip('/'),'protocol_version':1,'key_epoch':1,'config_epoch':1,'telemetry_key_hex':keys['telemetry'].hex(),'command_key_hex':keys['command'].hex(),'commissioned':False,'calibration_status':'uncalibrated'},file,indent=2)
+    with os.fdopen(fd,'w') as file:json.dump({'device_id':did,'profile':a.profile,'board':a.board,'api_origin':a.api_origin.rstrip('/'),'protocol_version':1,'key_epoch':1,'config_epoch':1,'telemetry_key_hex':keys['telemetry'].hex(),'command_key_hex':keys['command'].hex(),'commissioned':False,'calibration_status':'uncalibrated'},file,indent=2)
 except Exception:
     try:os.close(fd)
     except OSError:pass

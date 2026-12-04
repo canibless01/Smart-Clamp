@@ -8,7 +8,7 @@ RUN --mount=type=secret,id=proxy_ca,required=false \
 COPY apps/api/app ./app
 COPY apps/api/gunicorn.conf.py ./gunicorn.conf.py
 COPY services/worker /app/services/worker
-COPY tools/migrate.py /app/tools/migrate.py
+COPY tools/migrate.py tools/bootstrap_first_admin.py /app/tools/
 COPY database/migrations /app/database/migrations
 COPY contracts/runtime-openapi.yaml contracts/alert-types.json contracts/datastreams.json /app/contracts/
 EXPOSE 5000

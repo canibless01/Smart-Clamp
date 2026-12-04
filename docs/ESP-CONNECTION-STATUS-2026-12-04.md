@@ -38,3 +38,7 @@ The pin allocation and 75 ms/2 s coil timings are reference constants, not quali
 ## Site versus device credentials
 
 The ESP needs its own device ID, separate telemetry/command keys, profile/config epochs, trusted CA/API origin and selected network credentials. It must not receive the Supabase database password, service-role key, merchant secret or OTA private signing key. The website does not connect a browser directly to a mains GPIO. SQL applies schema; the running API/workers and completed firmware are separate requirements.
+
+## Added NodeMCU bench target
+
+`prototype_nodemcu` now builds separately for the owner-confirmed A0/D1 prototype. It samples actual ADC windows, requires explicit input-voltage verification and measured calibration before amperage, and uses the common signed protocol. It never fabricates voltage/power/energy/contact feedback. Optional bounded low-voltage GPIO bench pulses remain unconfirmed physical state. This does not finish the ESP32 production HAL. See deployment/REAL-ACCOUNT-PILOT-2026-12-04.md.

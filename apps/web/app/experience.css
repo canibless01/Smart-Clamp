@@ -60,3 +60,18 @@ legend{max-inline-size:100%;white-space:normal;overflow-wrap:anywhere}
 .demo-room-control .instrument-switch{min-width:170px;height:58px;padding:10px 14px;gap:12px}.demo-room-control .switch-thumb{width:36px;height:36px}.demo-room-control .switch-glyph svg{width:24px;height:24px}
 .demo-priority .demo-balance-strip{flex-direction:row;align-items:center;justify-content:space-between}.demo-priority .demo-credit-overview{flex:initial}
 @media(max-width:700px){.demo-priority .demo-room-control{padding:18px;gap:10px 14px}.demo-room-control .instrument-heading .eyebrow{font-size:9px}}
+
+/* Readouts scale with each face, preserving clear space from the dial stroke. */
+.demo-gauge-row .gauge-face{container-type:inline-size}
+.demo-gauge-row .gauge-value{gap:3px;bottom:15%;max-width:72%}
+.demo-gauge-row .gauge-value strong,.demo-gauge-row .electrical-gauge:last-child .gauge-value strong{font-size:clamp(17px,14cqi,27px);line-height:1.1}
+.demo-gauge-row .gauge-value>span{font-size:clamp(9px,6cqi,12px)}
+.demo-flow-help{margin:-6px 0 18px;font-size:12px}.demo-flow-help p{max-width:76ch;line-height:1.6}
+.demo-bottom-nav{display:none}
+@media(max-width:700px){
+ .demo-sidebar nav{display:none}.demo-sidebar{display:flex;flex-direction:row;justify-content:space-between;align-items:center}.demo-sidebar>.eyebrow{display:none}
+ .demo-bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:80;display:grid;gap:4px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #dce5d6;box-shadow:0 -3px 14px #234b3d09}
+ .demo-bottom-nav button{display:grid;justify-items:center;align-content:center;gap:4px;min-height:48px;border:0;border-radius:9px;background:transparent;color:#53634e;font:inherit;font-size:11px}
+ .demo-bottom-nav button[aria-current=page]{background:#eef4e4;color:#234b3d;font-weight:700}.demo-bottom-nav button:focus-visible{outline:3px solid #9ab984;outline-offset:1px}
+ .demo-main{padding-bottom:calc(102px + env(safe-area-inset-bottom))}
+}

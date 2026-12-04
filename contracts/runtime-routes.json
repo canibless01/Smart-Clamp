@@ -541,6 +541,16 @@
   },
   {
     "method": "GET",
+    "path": "/api/v1/ops/staff",
+    "handler": "staff_access.directory"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/ops/staff/{user_id}/role",
+    "handler": "staff_access.set_role"
+  },
+  {
+    "method": "GET",
     "path": "/api/v1/ops/summary",
     "handler": "live_workflows.ops_summary"
   },
