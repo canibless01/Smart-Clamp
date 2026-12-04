@@ -7,7 +7,7 @@ The update backend is implemented. The ESP32 build now includes an actual TLS co
 1. Create a private local directory: `mkdir -p .runtime`.
 2. Run `python tools/bootstrap_secrets.py --output-dir .runtime/secrets`. It creates distinct RSA-3072 firmware/report key pairs and a Fernet device-secret encryption key, with private permissions. It refuses overwrite. Back up these keys securely; changing the device encryption key loses access to stored device credentials.
 3. Load the generated server settings securely. With Docker Compose set `SMARTCLAMP_SECRETS_DIR=./.runtime/secrets`, `OTA_SIGNING_KEY_FILE=/run/smartclamp-secrets/firmware-private.pem` and `REPORT_SIGNING_KEY_FILE=/run/smartclamp-secrets/reports-private.pem`. Compose mounts that directory read-only; private keys are never copied into images or browser code. Other hosts use private secret-file mounts and their actual paths.
-4. Keep `OTA_ENABLED=false` until partition/signature/rollback qualification. `REPORT_SIGNING_KEY_FILE` enables actual report issuance independently. Configure the real database/Auth/providers from the server template and run migrations through 022. `python tools/check_config.py --database` checks formats and applied SQL checksums; it cannot approve merchants/hardware.
+4. Keep `OTA_ENABLED=false` until partition/signature/rollback qualification. `REPORT_SIGNING_KEY_FILE` enables actual report issuance independently. Configure the real database/Auth/providers from the server template and run/check migrations through 056 at the current checkpoint. `python tools/check_config.py --database` checks formats and applied SQL checksums; it cannot approve merchants/hardware.
 
 ## First ESP32 cloud connection
 

@@ -1,38 +1,92 @@
 [
   {
     "file": "01-monitoring.jpg",
-    "title": "Supply present, voltage, current, real power and independent room credit"
+    "title": "Voltage, current and power arc gauges; room power and credit fuel bar",
+    "captured_at": "2026-12-04T10:34:10.050Z",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "source": "Actual isolated-QA /demo browser capture; no real charges or hardware operation"
   },
   {
     "file": "02-no-supply.jpg",
-    "title": "Electricity absent: grid supply and relay position are different"
+    "title": "Supply lost: grid availability stays separate from relay position",
+    "captured_at": "2026-12-04T10:34:10.325Z",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "source": "Actual isolated-QA /demo browser capture; no real charges or hardware operation"
   },
   {
     "file": "03-low-voltage.jpg",
-    "title": "Low-voltage warning with simulated protection"
+    "title": "Low-voltage warning and isolated simulated protection",
+    "captured_at": "2026-12-04T10:34:10.534Z",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "source": "Actual isolated-QA /demo browser capture; no real charges or hardware operation"
   },
   {
     "file": "04-high-voltage.jpg",
-    "title": "High-voltage warning with simulated protection"
+    "title": "High-voltage warning and isolated simulated protection",
+    "captured_at": "2026-12-04T10:34:10.784Z",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "source": "Actual isolated-QA /demo browser capture; no real charges or hardware operation"
   },
   {
     "file": "05-room-monitoring.jpg",
-    "title": "Landlord monitoring of three rooms; no tenant wallet spending or switching authority"
+    "title": "Landlord room-load monitoring without tenant spending or switching rights",
+    "captured_at": "2026-12-04T10:34:11.206Z",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "source": "Actual isolated-QA /demo browser capture; no real charges or hardware operation"
   },
   {
     "file": "06-tenant-purchase.jpg",
-    "title": "An individual tenant purchase credits only that tenant’s SmartClamp"
+    "title": "Individual purchase simulation and its room-specific receipt",
+    "captured_at": "2026-12-04T10:34:11.576Z",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "source": "Actual isolated-QA /demo browser capture; no real charges or hardware operation"
   },
   {
     "file": "07-joint-purchase-concept.jpg",
-    "title": "Optional joint-purchase allocation concept; production flow not implemented"
+    "title": "Optional new-purchase allocation walkthrough; isolated sample credit only",
+    "captured_at": "2026-12-04T10:34:11.766Z",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "source": "Actual isolated-QA /demo browser capture; no real charges or hardware operation"
   },
   {
     "file": "08-power-control.jpg",
-    "title": "Pending relay request, requiring explicit isolated QA feedback; no hardware action"
+    "title": "Pending switching request waits for explicit isolated QA feedback",
+    "captured_at": "2026-12-04T10:34:12.068Z",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "source": "Actual isolated-QA /demo browser capture; no real charges or hardware operation"
   },
   {
     "file": "09-monitoring-mobile.jpg",
-    "title": "Phone-sized investor walkthrough"
+    "title": "Mobile instruments with readable numerals and a sample-credit fuel bar",
+    "captured_at": "2026-12-04T10:34:12.266Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "source": "Actual isolated-QA /demo browser capture; no real charges or hardware operation"
   }
 ]

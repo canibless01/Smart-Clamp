@@ -1,4 +1,4 @@
-# SmartClamp investor demo — 26 November 2026
+# SmartClamp instrument investor demo — refreshed 4 December 2026
 
 This is a separate investor-demo folder. None of its screenshots were added to the earlier 86-image QA gallery. The images are actual browser captures of the new interactive `/demo` route, with the simulated-data banner visible.
 
@@ -6,13 +6,15 @@ This is a separate investor-demo folder. None of its screenshots were added to t
 
 The Next.js frontend serves `/demo`. It needs no Supabase database, API, account, SMS provider or payment keys. Select a workspace, choose a demo tenant identity and supply scenario, then use the navigation. State stays in this browser tab's memory and resets on reload or Reset walkthrough. No production authentication tokens are created and no production API calls are made.
 
-The local server runs on port 3000. This environment currently has SSH only, with no HTTP preview. Add 3000 in Edit Environment → HTTP Previews → Apply to this chat to obtain a private owner preview. The investor-facing address must be the deployed frontend's `/demo` URL; this work does not claim an external public deployment or invent a site address. Normal Next.js frontend hosting is sufficient for the demo; production SQL is not required for this route.
+The current source route is `/demo`. The owner-provided Vercel deployment `https://smartclamp-b0gtke2aa-canibless01-5367s-projects.vercel.app/demo` redirects this environment to Vercel sign-in, so its exact deployed content/version was not verified. A Git push or new local screenshot does not replace an immutable older deployment URL. Open the latest authorized preview built from the current `ui-revamp` commit; no manual publication occurred here. Do not claim an unverified public preview address.
+
+The refreshed UI retains the approved forest/sage design, arc gauges and trends, fixes a CSS rule that shrank rolling digits to 10px, compacts the top action/credit tiles and adds a sample credit fuel bar. The capture script is `tools/capture_investor_demo.mjs`; screenshots are actual browser captures and reduced motion is used for reproducibility. The isolated-QA banner and physical/financial disclaimers remain visible.
 
 ## Correct shared-meter model
 
 Each tenant buys units credited to their own room's SmartClamp, even when the building has one shared central meter. One room's usage does not consume another room's allocation. It is not primarily a landlord-controlled splitting system.
 
-The demo also illustrates an optional **new joint purchase** with explicit allocations across rooms. Allocations must sum exactly to the funded demo purchase, using integer Wh. This is not a transfer of another tenant's existing credit. Production joint-purchase allocation and its consent/accounting rules are not implemented by this demonstration.
+The demo also illustrates an optional **new joint purchase** with explicit allocations across rooms. Allocations must sum exactly to the funded demo purchase, using integer Wh. This is not a transfer of another tenant's existing credit. The real application now has guarded new-vend gift allocation and consented held-credit review, off by default pending acceptance. This demonstration does not call or validate those production paths.
 
 Landlord mode shows room power and usage, not tenant credit balances or supply controls. The tenant-identity selector switches between fictional demo personas; it is not a permission model for access to real tenants.
 
@@ -20,7 +22,7 @@ Landlord mode shows room power and usage, not tenant credit balances or supply c
 
 Production remote control currently requires an operation-bound, short-lived SMS step-up confirmation. A saved browser login may remain open on an unattended/shared device, and a physical switching action has more consequence than viewing measurements. The code proves a second confirmation and prevents reuse for a different device/action. It is not a meter number or unit-sharing code.
 
-This investor demo uses direct Turn on/Turn off buttons with no SMS because it controls only simulated state. Production SMS requirements have **not** been silently removed. A future recent-authentication/trusted-session alternative should preserve device/action scope, expiry, ownership, replay resistance, independent restrictions and physical feedback before replacing that policy.
+This investor demo creates a pending simulated request without SMS; only the explicit Inject feedback action changes its sample state. That action is labelled isolated QA and is not a signed hardware receipt. Production SMS requirements have **not** been silently removed. A future recent-authentication/trusted-session alternative should preserve device/action scope, expiry, ownership, replay resistance, independent restrictions and physical feedback before replacing that policy.
 
 ## Scenarios to demonstrate
 

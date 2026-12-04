@@ -2,6 +2,8 @@
 
 Current working checkpoint: 4 December 2026 (Africa/Lagos), branch `ui-revamp`. Work resumed at the owner’s request after the 28 November handoff. This is a remaining-work register, not a production-ready declaration.
 
+Complete owner-requested inventory: [all 224 requirements and their remaining work](FULL-REMAINING-2026-12-04.md). [First-device walkthrough](FIRST-SMARTCLAMP-WALKTHROUGH.md), [hardware costing](hardware/COSTING-BOM-2026-12-04.md), [ESP boundary](ESP-CONNECTION-STATUS-2026-12-04.md), and [SQL-chat catch-up](deployment/SQL-CHAT-CATCHUP-2026-12-04.md).
+
 ## Current facts
 
 - A07 now has own-account session inventory and provider-backed sign-out-other-refresh-sessions. The current browser remains signed in; existing access tokens may remain usable until expiry.
@@ -50,7 +52,7 @@ See [responsive audit](ui-overhaul/RESPONSIVE-AUDIT-2026-11-27.md), [screen cove
 
 ## Database, configuration and deployment still required
 
-- [ ] Compare the live project’s migration names and SHA-256 values against the current checkout before applying anything. Relative to reported 039, pending development migrations are **040–052**. Do not reset the database or overwrite this branch’s 040 transport migration with the other chat’s conflicting draft sequence fix; the sequence fix here is 042.
+- [ ] Compare the live project’s migration names and SHA-256 values against the current checkout before applying anything. Relative to reported 039, pending development migrations are **040–056**. Do not reset the database or overwrite this branch’s 040 transport migration with the other chat’s conflicting draft sequence fix; the sequence fix here is 042.
 - [ ] Use the checksum-tracked [project SQL bundle](deployment/fmjzskjkvdbffwkiujnu-bootstrap.sql) and [target instructions](deployment/SUPABASE-fmjzskjkvdbffwkiujnu.md) when execution is authorised. No external migration was performed by this chat.
 - [ ] Configure and run the API and durable worker, database TLS/runtime credentials, canonical frontend/API origins and Next.js API proxy. Rebuild the frontend when changing rewrites/public variables. SQL alone does not host or connect these services.
 - [ ] Configure Supabase Auth Site URL/allowlisted callbacks, email/password, Google OAuth, SMTP and phone SMS. Last owner-relayed live findings: localhost Site URL, no approved redirects, Google/phone disabled, SMTP unset. Recheck rather than assuming unchanged.

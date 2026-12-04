@@ -1,0 +1,231 @@
+{
+  "purpose": "Expected checkout hashes, NOT a live deployment receipt",
+  "sql_source_commit": "52d0bfefe4cadc94c33f7b4b99369d5838b5600f",
+  "project_ref": "fmjzskjkvdbffwkiujnu",
+  "migrations": [
+    {
+      "name": "001_extensions_enums_identity.sql",
+      "sha256": "d824c3bb39efc7bcdb7f16a5b77846dab67fa3685ae6eb504e69e82afe31177f"
+    },
+    {
+      "name": "002_buildings_rooms_devices.sql",
+      "sha256": "0aa5d5c42bd594ef7b10b85106e607ad1e1f8496f9a2c8808c7a41c0594c68b1"
+    },
+    {
+      "name": "003_telemetry_inbox.sql",
+      "sha256": "8212209cd651a5c96833b2918f7dc2f62e47f2fec97ce575cfe4e7d5352f1961"
+    },
+    {
+      "name": "004_wallets_ledger.sql",
+      "sha256": "956221f4fdffdf94af27785ef4412a5151595fad8bed5f85a07190e9aaa3911e"
+    },
+    {
+      "name": "005_commands_outbox.sql",
+      "sha256": "cf3d96a0db869d9ca7ed16eb798c0e77516609652de800d7d0262d925b344f9a"
+    },
+    {
+      "name": "006_disputes_evidence_reports.sql",
+      "sha256": "716283fa149b7916d09e6fca9dcf278b2c713e3a2632d455621f68351e4672b1"
+    },
+    {
+      "name": "007_policies_rls.sql",
+      "sha256": "7865e6d51643187d9e559cd3acfa6a55827c929fdafce9966de4c60fad1a3a38"
+    },
+    {
+      "name": "008_consent_subscriptions_ops.sql",
+      "sha256": "30f2380871018d745ce23e16420eea5ca7c61b1419b38b8c246b27f3baa39291"
+    },
+    {
+      "name": "009_live_runtime.sql",
+      "sha256": "52b2e6587e3fcbc72eebe181e88901df9bd91049a226b5f6af5d966e1d46aca2"
+    },
+    {
+      "name": "010_financial_guardrails.sql",
+      "sha256": "0d49a962cf6cdb13aa7fcd97354452ce074b4cc85d86c42530308ff38126901a"
+    },
+    {
+      "name": "011_accounting_watermarks.sql",
+      "sha256": "d295a82a342ee10c80dd9a6c0694dd5228f4b177e6b415da1d13b000dc41c058"
+    },
+    {
+      "name": "012_claims_and_utility_scope.sql",
+      "sha256": "ff25270048eb5f20493b0c203430462fdfb41616bc059fda70fd0758acfb694e"
+    },
+    {
+      "name": "013_signal_observation.sql",
+      "sha256": "7a3775ac2232f065165601e6ad35d1d95c613e6fba15fd23cd6b365cd5c3e1bb"
+    },
+    {
+      "name": "014_measured_usage_intervals.sql",
+      "sha256": "397b5c67ef31cb8d4476feabdeb8f00e8ea11fb482498a2c4ee5362f4d848bf8"
+    },
+    {
+      "name": "015_field_workflow.sql",
+      "sha256": "967aab028398bae12131daa0ec45e2a321ad764cd33d63fd7091b07700c20395"
+    },
+    {
+      "name": "016_sms_dispatch.sql",
+      "sha256": "800d9f531c1ae26e4f5331c50d1f22086941de2733b4220893763262d4d97176"
+    },
+    {
+      "name": "017_firmware_delivery.sql",
+      "sha256": "6c699898bdf702536de5e307951937a9124864e9896116335cf90dc8197a2f7a"
+    },
+    {
+      "name": "018_provider_unit_reconciliation.sql",
+      "sha256": "920114af1cfa591d2ae19a8dbcd5966a8006a316ee6175bd17b0bae2ba46781e"
+    },
+    {
+      "name": "019_meter_payment_destinations.sql",
+      "sha256": "d1a8618721698c5cbf1b3eda8f103a981f38d4483c5e429f778aadbef903c7c2"
+    },
+    {
+      "name": "020_central_meter_destinations.sql",
+      "sha256": "fee4497e7c422cb30b3b458fc4d24c8c3b16b233cb7788afe5eaa450d2ad05f4"
+    },
+    {
+      "name": "021_signed_report_exports.sql",
+      "sha256": "299749060cc7c61a3ffea99a66c37886c70a077022d0632ca86562166ee5072f"
+    },
+    {
+      "name": "022_immutable_quotes_tariffs.sql",
+      "sha256": "b76a28e85c502d19cf25243030309ff95a2817e7b398a3bc1be1e819f4f09e6d"
+    },
+    {
+      "name": "023_prepaid_policy_sync.sql",
+      "sha256": "c2e20db152168a9a9606b8fad9a3765e2b222c5c793adb6d30786610ed6f527d"
+    },
+    {
+      "name": "024_account_onboarding.sql",
+      "sha256": "2339601e91221bd3baec2c3fd69c0c28a293bd9249bf69a60bd3c6bf894d410e"
+    },
+    {
+      "name": "025_web_push.sql",
+      "sha256": "5320cf861e0ce9d0261c2743e13e88f060010f981bbe399cd78c543db837126a"
+    },
+    {
+      "name": "026_scoped_service_notices.sql",
+      "sha256": "9f9577e0845da609eb5542939f05304d5fa0bf3b44309eb3a9401d516ee7e64e"
+    },
+    {
+      "name": "027_email_dispatch.sql",
+      "sha256": "5f28b6b1c99d5f492ea6d787835b7bf4cfd2bfefcd5070644f1190f98ce5c63e"
+    },
+    {
+      "name": "028_email_provider_routing.sql",
+      "sha256": "16e02d4bfc7c0b5cd3a20f351090dc571ea3339f13cbb4819de898273516d818"
+    },
+    {
+      "name": "029_frozen_provider_payload.sql",
+      "sha256": "a71187b90bb40e0be1fb34cf132d0cf4405dcce7a9e5fa3e67caa2e2822ff1be"
+    },
+    {
+      "name": "030_onesignal_web_push.sql",
+      "sha256": "14cf8d68e9ddc749c72912e23d4448be8014bb302b97a6bbe355988b609cff7c"
+    },
+    {
+      "name": "031_notice_audiences.sql",
+      "sha256": "5196841dbf36a6e06b14fcb5883e033316632feced3fe433dcec66a1d45f1df8"
+    },
+    {
+      "name": "032_notice_batch_capacity.sql",
+      "sha256": "d61913f976ff467b549a397ee7041e1adde31685b6fdd5a378cb4baa4971227f"
+    },
+    {
+      "name": "033_support_workflow.sql",
+      "sha256": "913d12db35e3b5a3f072ca1196f1ce2a8a6168213b8b53b6ac64890e7cdce916"
+    },
+    {
+      "name": "034_dispute_review.sql",
+      "sha256": "e74a5b384e9cf7af972de9f3ff60922dffe30f4fb86e7a08a39efa9a253ac263"
+    },
+    {
+      "name": "035_email_delivery_receipts.sql",
+      "sha256": "7fcb33c4bb4328d4f3ebb4e95a37be683c4363fda0e3369397dc820abd8a1f73"
+    },
+    {
+      "name": "036_alert_interactions.sql",
+      "sha256": "b2755b55a30a71857a894ced2632f81737bc9b492eba7df8fcaafd9db8b7adc4"
+    },
+    {
+      "name": "037_device_experience_state.sql",
+      "sha256": "e626234c78f0b7d614b9ee44889a013c6b7759d21ff7ac4306fbc10576de079b"
+    },
+    {
+      "name": "038_signed_channel_manifests.sql",
+      "sha256": "9cf0976cc69ee2547b9b7ced4031767e8716215d0aae7ab468c0e034a421660e"
+    },
+    {
+      "name": "039_signal_investigations.sql",
+      "sha256": "80d823892481e1b2a3390c65d146e2f52d19c76ed7e22ad1a8de50170778b7e8"
+    },
+    {
+      "name": "040_transport_reports.sql",
+      "sha256": "1fcbaa7b0e124ac1e5445dad0442f2798a4f598494bdec9e3d43bfb91173d5f5"
+    },
+    {
+      "name": "041_automation_policy_sync.sql",
+      "sha256": "0c3f923de6caa7d48a9c9c5b0b8969d78301d59ed474003ce01b5c48d6dfc5f8"
+    },
+    {
+      "name": "042_revoke_browser_sequence_access.sql",
+      "sha256": "46b218e6ef7857185ff6d8d95745de9663fc7ccc84c25c2060e24b6009738f87"
+    },
+    {
+      "name": "043_versioned_business_rules.sql",
+      "sha256": "9389855135743dd4d9f81e20bb824d96b11d4a132a21a0d507d608e00199bb5b"
+    },
+    {
+      "name": "044_energy_comparison_history.sql",
+      "sha256": "bd6565cc857b5a5bcf654aa62cc0d5ac60827def0e89cb09e140cc97dd3d2bee"
+    },
+    {
+      "name": "045_energy_comparison_schedules.sql",
+      "sha256": "efdac6d4856449fc785157264fd74e983fb23cfffd710f67ad0c6fc80bd65a69"
+    },
+    {
+      "name": "046_energy_review_cases.sql",
+      "sha256": "81abbed950b6e2f983349d29967f398f636dcd4568dcae81088219ca16ad3d2c"
+    },
+    {
+      "name": "047_auth_rate_limits.sql",
+      "sha256": "04bb7a74d40cbd48de91f0b9a964090a043337b538b98c46b6635a2781662014"
+    },
+    {
+      "name": "048_scheduled_measurement_reports.sql",
+      "sha256": "e9030bb707f0d94b297e30a88ca575040e142e1551e83ceb857951e446f0c529"
+    },
+    {
+      "name": "049_minimise_payment_event_data.sql",
+      "sha256": "d6d6d8bd077f2f906c41ddf03dc2fb80f180c10a63d07535fa580c473e110099"
+    },
+    {
+      "name": "050_payment_event_payload_allowlist.sql",
+      "sha256": "019438847b03cc217943538df7f310d84317473f666dba129330c81d8d6a07cf"
+    },
+    {
+      "name": "051_subscription_review_quotes.sql",
+      "sha256": "240105b41b3a7ae642c565c5fa457b945eff1443a5af63cefed3e4e4bb471686"
+    },
+    {
+      "name": "052_subscription_quote_immutability.sql",
+      "sha256": "3c63daee44b0423f85b187e177ef3b51e13a5f7fc419f8b3ca94e54545430406"
+    },
+    {
+      "name": "053_platform_subscription_lifecycle.sql",
+      "sha256": "84d5752122ffa8b65a6aa6d4f97cbfdbd893128aa6f5b7947a8b3221343c42a3"
+    },
+    {
+      "name": "054_platform_reconciliation_cursor.sql",
+      "sha256": "236e8a659dca63f526d951a92cc6e215963a9ddd9014b54c93589970c5865a0a"
+    },
+    {
+      "name": "055_joint_purchase_allocations.sql",
+      "sha256": "2a0394fc89e085e5d486ac38d7d9ca92727de55b94373a30444dbdb77bc50125"
+    },
+    {
+      "name": "056_joint_allocation_reviews.sql",
+      "sha256": "e62312550d716e12bb82eb5a57a4fcab415d293f1d797251c40553aa1d7b9d42"
+    }
+  ]
+}

@@ -8,7 +8,7 @@ projects are outside this action's scope.
 
 ## Current status
 
-**Build remains in progress; wait for one final consolidated handoff.** The owner reports external migrations 001–039 with matching checksums. The receipts remain in the other chat's checkout and have not been read here. Local development includes 040–056, tested only in isolated QA. The sequence-privilege fix is 042; do not overwrite this branch's existing 040 with the external draft.
+**SQL catch-up through 056 is requested by the owner on 4 December 2026. Build remains in progress; this is the current migration checkpoint, not whole-product launch acceptance.** The owner reports external migrations 001–039 with matching checksums. The receipts remain in the other chat's checkout and have not been read here. Local development includes 040–056, tested only in isolated QA. The sequence-privilege fix is 042; do not overwrite this branch's existing 040 with the external draft.
 
 The latest project health check returned HTTP 401. No callable Supabase tool or configured administrative/runtime credentials are exposed here; this does not establish database/Auth/application readiness. No review accounts or external SQL were created/executed by this chat. The historical entries below preserve earlier checks, not current instructions.
 
