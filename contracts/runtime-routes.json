@@ -341,6 +341,11 @@
   },
   {
     "method": "GET",
+    "path": "/api/v1/devices/{device_id}/viewer-access",
+    "handler": "live_resources.viewer_access"
+  },
+  {
+    "method": "GET",
     "path": "/api/v1/devices/{device_id}/viewers",
     "handler": "live_resources.viewers"
   },

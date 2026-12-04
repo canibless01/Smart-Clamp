@@ -4,7 +4,7 @@ from datetime import date,datetime
 from decimal import Decimal
 from uuid import UUID
 import json
-from flask import current_app,g
+from flask import current_app,g,request,has_request_context
 from sqlalchemy import create_engine,text
 
 class DomainError(Exception):
@@ -55,6 +55,15 @@ def device(conn,actor,device_id,write=False):
       OR (:readonly AND (EXISTS(SELECT 1 FROM buildings b LEFT JOIN rooms r ON r.building_id=b.id WHERE b.landlord_id=:uid AND (b.id=d.building_id OR r.id=d.room_id))
       OR EXISTS(SELECT 1 FROM device_viewers v WHERE v.device_id=d.id AND v.viewer_user_id=:uid AND v.revoked_at IS NULL AND(v.expires_at IS NULL OR v.expires_at>now())))))""",id=did,uid=actor['id'],readonly=not write)
     if not row:raise DomainError('not_found','Device not found.',404)
+    if not write and has_request_context() and str(row['owner_id'])!=str(actor['id']):
+        grant=one(conn,'''SELECT v.id,v.added_by FROM device_viewers v WHERE v.device_id=:id AND v.viewer_user_id=:uid
+            AND v.revoked_at IS NULL AND(v.expires_at IS NULL OR v.expires_at>now())
+            AND NOT EXISTS(SELECT 1 FROM occupancies o WHERE o.room_id=:room AND o.tenant_id=:uid AND o.end_at IS NULL)''',id=did,uid=actor['id'],room=row['room_id'])
+        seen=getattr(g,'viewer_access_audited',set())
+        if grant and (did,str(grant['id'])) not in seen:
+            audit(conn,actor['id'],'viewer_device_read',did,{'grant_id':str(grant['id']),'grant_owner_id':str(grant['added_by']),
+                'route':request.url_rule.rule if request.url_rule else 'unknown','method':request.method})
+            seen.add((did,str(grant['id'])));g.viewer_access_audited=seen
     return dict(row)
 
 def building(conn,actor,bid):

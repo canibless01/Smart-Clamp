@@ -1,0 +1,13 @@
+"use client";
+import {useEffect,useState} from 'react';
+import {apiFetch} from '@/lib/api';
+import {RecordTable} from './RecordWorkspace';
+export default function ViewerAccessHistory({deviceId}:{deviceId:string}){
+ const [items,setItems]=useState<any[]>([]),[error,setError]=useState(''),[loading,setLoading]=useState(true),[qualification,setQualification]=useState('');
+ const [cursors,setCursors]=useState<(string|null)[]>([null]),[index,setIndex]=useState(0),[next,setNext]=useState<string|null>(null),[refresh,setRefresh]=useState(0);
+ const cursor=cursors[index];
+ useEffect(()=>{const controller=new AbortController();setLoading(true);setError('');void apiFetch(`/devices/${deviceId}/viewer-access${cursor?'?before_id='+encodeURIComponent(cursor):''}`,{signal:controller.signal}).then(data=>{if(!controller.signal.aborted){setItems(data.items);setNext(data.next_cursor);setQualification(data.qualification);}}).catch(e=>{if(!controller.signal.aborted)setError(e.message);}).finally(()=>{if(!controller.signal.aborted)setLoading(false);});return()=>controller.abort();},[deviceId,cursor,refresh]);
+ return <section className="card" aria-labelledby="viewer-access-heading"><h2 id="viewer-access-heading">Shared-access activity</h2><p>See requests made through family or guest access that you granted.</p>{error?<p role="alert">{error}</p>:loading?<p role="status">Loading shared-access activity…</p>:<><RecordTable items={items} columns={[{key:'full_name',label:'Shared account',render:r=>r.full_name||'Account no longer available'},{key:'created_at',label:'Recorded (Lagos)',render:r=>new Date(r.created_at).toLocaleString('en-NG',{timeZone:'Africa/Lagos'})},{key:'route',label:'Accessed resource',render:r=>r.route?.includes('/events')?'Measurement history':r.route?.includes('usage-comparison')?'Usage comparison':r.route?.includes('supply-history')?'Supply history':r.route?.includes('/live')?'Live workspace':r.route?.includes('reports')?'Report access':'Device readings'}]}/>{!items.length&&<p>No recorded shared-access requests on this page.</p>}<p>{qualification}</p></>}
+ <div className="resource-actions"><button type="button" className="btn btn-secondary" disabled={loading||index===0} onClick={()=>setIndex(i=>i-1)}>Newer access records</button><button type="button" className="btn btn-secondary" disabled={loading||!!error||!next} onClick={()=>{if(next){setCursors(v=>[...v.slice(0,index+1),next]);setIndex(v=>v+1);}}}>Older access records</button><button type="button" className="btn btn-secondary" disabled={loading} onClick={()=>{setCursors([null]);setIndex(0);setRefresh(v=>v+1);}}>Refresh access history</button></div>
+ </section>;
+}

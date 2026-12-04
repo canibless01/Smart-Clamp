@@ -260,6 +260,22 @@ def manage_viewers(c,device_id):
         raise DomainError('resident_authority_required','The current resident manages shared access to this room.',403)
     return d
 
+@bp.get('/api/v1/devices/<device_id>/viewer-access')
+@authenticated
+def viewer_access(device_id):
+    if set(request.args)-{'before_id'} or any(len(request.args.getlist(k))!=1 for k in request.args):raise DomainError('validation_error','Use one access-history page reference.')
+    cursor=request.args.get('before_id')
+    if cursor is not None and(not cursor.isdecimal() or len(cursor)>19 or not 0<int(cursor)<=9223372036854775807):raise DomainError('validation_error','Invalid access-history page reference.')
+    with transaction() as c:
+        d=manage_viewers(c,device_id)
+        items=rows(c,'''SELECT a.id,a.created_at,p.full_name,a.metadata->>'route' AS route,a.metadata->>'method' AS method
+            FROM audit_log a LEFT JOIN profiles p ON p.id=a.actor_id
+            WHERE a.target_id=:device AND a.action='viewer_device_read' AND a.metadata->>'grant_owner_id'=:uid
+            AND(CAST(:before AS bigint) IS NULL OR a.id<:before) ORDER BY a.id DESC LIMIT 51''',device=str(d['id']),uid=g.actor['id'],before=int(cursor) if cursor else None)
+        audit(c,g.actor['id'],'viewer_access_history_viewed',d['id'],{'count':min(50,len(items))})
+    return jsonify(items=items[:50],next_cursor=str(items[49]['id']) if len(items)>50 else None,
+        qualification='Committed shared-access requests are recorded once per device/grant/request. A live connection can deliver several snapshots; this is not a count of human views. Only grants you issued are shown. Request URLs, tokens and filter values are not recorded.')
+
 @bp.route('/api/v1/devices/<device_id>/viewers',methods=['GET','POST'])
 @authenticated
 def viewers(device_id):

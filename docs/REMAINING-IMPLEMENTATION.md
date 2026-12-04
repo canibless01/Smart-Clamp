@@ -11,9 +11,9 @@ Complete owner-requested inventory: [all 224 requirements and their remaining wo
 ## Current facts
 
 - A07 now has own-account session inventory and provider-backed sign-out-other-refresh-sessions. The current browser remains signed in; existing access tokens may remain usable until expiry.
-- Full isolated API suite: **158 tests, 157 passed, one dedicated SMTP class skipped**. Previous full main browser suite: **77 passed**. Current session/browser-refresh/three-size settings checks: **5 passed**. Production web build and native/protocol checks passed.
+- Full isolated API suite: **160 tests, 159 passed, one dedicated SMTP class skipped**. Previous full main browser suite: **77 passed**. Current session/browser-refresh/three-size settings checks: **5 passed**. Production web build and native/protocol checks passed.
 - These are local software checks with labelled, signed QA fixtures. No physical relay operation, genuine merchant charge, live review-account creation or manual publication occurred.
-- Local migrations are through **056**. The latest owner-relayed catalog checks report 122 RLS-enabled application tables and 42 expected triggers; that report is not a migration checksum receipt through 056. Reconcile live hashes before applying anything. External receipts remain in the other chat’s workspace.
+- Local migrations are through **057**. The latest owner-relayed catalog checks report 122 RLS-enabled application tables and 42 expected triggers; that report is not a migration checksum receipt through 057. Reconcile live hashes before applying anything. External receipts remain in the other chat’s workspace.
 - Target only: Supabase project `fmjzskjkvdbffwkiujnu`. No callable Supabase connector or configured remote administrative/runtime credentials were available in this implementation chat.
 - It would be inaccurate to say only SQL and environment variables remain. The feature-code checklist below still contains unfinished work.
 
@@ -23,7 +23,7 @@ Counts describe requirements, not a completion percentage. Partial items mix imp
 
 | Scope | Built | Partial | Stub | Missing | Total |
 |---|---:|---:|---:|---:|---:|
-| Launch | 64 | 85 | 1 | 38 | 188 |
+| Launch | 65 | 84 | 1 | 38 | 188 |
 | Deferred | 0 | 5 | 5 | 26 | 36 |
 
 ## Immediate next implementation priorities
@@ -199,7 +199,7 @@ Every non-Built Launch requirement is listed below; Partial items include remain
 
 ### P. Access, consent and personal settings
 
-- [ ] **P03 — Viewer read/access audit (Partial).** Record scoped viewer reads/exports, not only grant/revoke events.
+- [x] **P03 — Viewer read/access audit (Built).** Device-authorized shared reads now record route patterns and granting-resident scope once per request; current residents can page through requests for grants they issued. Query values/credentials are excluded. Live privacy/retention acceptance remains; this is request evidence, not human-view counting.
 - [ ] **P04 — Unified consent centre (Partial).** Own legal acceptances, audited channel changes, optional-channel withdrawal, shared-viewing inventory and recipient self-revocation are built. Purpose-specific analytics/verified-record sharing remains unimplemented; issued viewing grants are managed on each device.
 - [ ] **P08 — Account export/retention/deletion requests (Missing).** Verified request, retention/legal holds and auditable fulfilment.
 
