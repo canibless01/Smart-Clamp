@@ -78,3 +78,5 @@ legend{max-inline-size:100%;white-space:normal;overflow-wrap:anywhere}
 
 .electrical-trends[data-metric-count="1"] .instrument-grid{grid-template-columns:1fr}
 @media(min-width:701px){.electrical-trends[data-metric-count="2"] .instrument-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.chart-zoom{margin-bottom:18px}.chart-zoom input[type="range"]{display:block;width:100%;accent-color:var(--brand-forest,#234b3d);min-height:44px}.chart-zoom label{min-width:0}.chart-zoom p{overflow-wrap:anywhere}

@@ -42,17 +42,30 @@ export function ElectricalGauge({ label, value, unit, scale, status = 'recorded'
     const safe = value !== null && Number.isFinite(value) ? value : null, max = Math.max(scale||1, safe === null ? 0 : Math.ceil(Math.abs(safe) * 1.2)), ratio = safe === null ? 0 : Math.max(0, Math.min(1, Math.abs(safe) / max)), angle = -135 + ratio * 270;
     return <section className={'card electrical-gauge metric-'+(unit==='V'?'voltage':unit==='A'?'current':'power')+' '+(status==='high'?'has-danger':status==='low'?'has-warning':'')} aria-label={label + ' instrument'}><div className="instrument-heading"><h2><Icon name={unit==='V'?'wave':unit==='A'?'current':'bolt'} size={16}/>{label}</h2><span className="instrument-unit">{unit}</span></div><div className="gauge-face" role="img" aria-label={label + ': ' + (safe === null ? 'unavailable' : number(safe) + ' ' + unit)}><svg viewBox="0 0 240 190" aria-hidden="true"><path className="gauge-track" d="M59.9 165.1 A85 85 0 1 1 180.1 165.1" pathLength="100"/><path className="gauge-fill" d="M59.9 165.1 A85 85 0 1 1 180.1 165.1" pathLength="100" strokeDasharray={`${ratio * 100} 100`}/>{safe !== null && <g className="gauge-needle" style={{ transform: `rotate(${angle}deg)` }}><path d="M120 105V38"/><circle cx="120" cy="105" r="5"/></g>}<text x="33" y="181">0</text><text x="190" y="181">{number(max)}</text></svg><div className="gauge-value"><strong><RollingReadout value={safe === null ? '—' : number(safe)}/></strong><span>{unit}</span></div></div><div className="instrument-status"><span className={'instrument-dot ' + (safe === null || status === 'stale' || status === 'Unverified reading' ? 'is-muted' : '')}/>{safe === null ? status==='Disconnected'?'Disconnected':'No reading' : safe < 0 && unit === 'W' ? 'Exporting' : status === 'fresh' ? 'Current reading' : status === 'low' ? 'Low voltage' : status === 'high' ? 'High voltage' : status === 'stale' ? 'Last recorded' : status}</div></section>;
 }
-export function ElectricalTrends({ samples, demo = false, metrics }: {
+export function ElectricalTrends({ samples, demo = false, metrics, zoomable = false }: {
     samples: ElectricalSample[];
     demo?: boolean;
     metrics?: readonly ('voltage' | 'current' | 'power')[];
+    zoomable?: boolean;
 }) {
     const [window, setWindow] = useState(0);
+    const [selection,setSelection]=useState<[number,number]>([0,100]);
+    const zoomId=useId();
     const ranges = demo ? [[60, '1m'], [300, '5m'], [0, 'All']] : [[3600, '1h'], [21600, '6h'], [0, 'All']];
     const sorted = samples.filter(s => Number.isFinite(s.at)).slice().sort((a, b) => a.at - b.at);
     const last = sorted.at(-1)?.at ?? 0;
-    const points = sorted.filter(p => !window || p.at >= last - window * 1000);
-    return <section className="electrical-trends" data-metric-count={metrics?.length??3} aria-label="Electrical trends"><div className="trend-toolbar"><h2>Electrical trends</h2><div className="trend-ranges" aria-label="Chart period">{ranges.map(([value, label]) => <button key={value} className={window === value ? 'selected' : ''} aria-pressed={window === value} onClick={() => setWindow(value as number)}>{label}</button>)}</div></div><div className="instrument-grid">{([{ key: 'voltage', label: 'Voltage', unit: 'V' }, { key: 'current', label: 'Current', unit: 'A' }, { key: 'power', label: 'Power', unit: 'W' }] as const).filter(metric => !metrics || metrics.includes(metric.key)).map(metric => <Trace key={metric.key} points={points} metric={metric.key} label={metric.label} unit={metric.unit}/>)}</div></section>;
+    const available = sorted.filter(p => !window || p.at >= last - window * 1000);
+    const finalIndex=Math.max(0,available.length-1),startIndex=Math.floor(selection[0]/100*finalIndex),endIndex=Math.ceil(selection[1]/100*finalIndex);
+    const points = zoomable?available.slice(startIndex,endIndex+1):available;
+    const zoomTime=(at:number)=>new Date(at).toLocaleString('en-NG',{timeZone:'Africa/Lagos'});
+    return <section className="electrical-trends" data-metric-count={metrics?.length??3} aria-label="Electrical trends"><div className="trend-toolbar"><h2>Electrical trends</h2><div className="trend-ranges" aria-label="Chart period">{ranges.map(([value, label]) => <button key={value} className={window === value ? 'selected' : ''} aria-pressed={window === value} onClick={() => {setWindow(value as number);setSelection([0,100]);}}>{label}</button>)}</div></div>{zoomable&&<details className="instrument-data chart-zoom"><summary>Zoom into these readings</summary>
+      <div className="form-grid">
+        <label htmlFor={zoomId+'-start'}>Zoom start<input id={zoomId+'-start'} type="range" min="0" max="100" step="1" value={selection[0]} disabled={available.length<2} aria-valuetext={points.length?zoomTime(points[0].at):'No timestamped readings'} onChange={e=>setSelection(([start,end])=>[Math.min(Number(e.target.value),end),end])}/></label>
+        <label htmlFor={zoomId+'-end'}>Zoom end<input id={zoomId+'-end'} type="range" min="0" max="100" step="1" value={selection[1]} disabled={available.length<2} aria-valuetext={points.length?zoomTime(points[points.length-1].at):'No timestamped readings'} onChange={e=>setSelection(([start,end])=>[start,Math.max(start,Number(e.target.value))])}/></label>
+      </div>
+      <p role="status">Showing {points.length} of {available.length} timestamped observations in this chart{points.length?' · '+zoomTime(points[0].at)+' – '+zoomTime(points[points.length-1].at)+' (Lagos)':''}. Missing values remain gaps.</p>
+      <button type="button" className="btn btn-secondary" disabled={selection[0]===0&&selection[1]===100} onClick={()=>setSelection([0,100])}>Reset chart zoom</button>
+    </details>}<div className="instrument-grid">{([{ key: 'voltage', label: 'Voltage', unit: 'V' }, { key: 'current', label: 'Current', unit: 'A' }, { key: 'power', label: 'Power', unit: 'W' }] as const).filter(metric => !metrics || metrics.includes(metric.key)).map(metric => <Trace key={metric.key} points={points} metric={metric.key} label={metric.label} unit={metric.unit}/>)}</div></section>;
 }
 function Trace({ points, metric, label, unit }: {
     points: ElectricalSample[];

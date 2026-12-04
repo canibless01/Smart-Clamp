@@ -98,7 +98,7 @@ Every non-Built Launch requirement is listed below; Partial items include remain
 
 ### D. Daily dashboard and measured history
 
-- [ ] **D05 — Historical charts, counter labels and exact readings (Partial).** Stable bounded pagination and Lagos date filtering implemented with current-scope rechecks, unknown timestamps and received-at traversal cutoff. Zoom/brush, equal-period usage comparison and event-window links remain open.
+- [ ] **D05 — Historical charts, counter labels and exact readings (Partial).** Stable bounded pagination and Lagos date filtering implemented with current-scope rechecks, unknown timestamps and received-at traversal cutoff. Keyboard-accessible page-level chart zoom and exact-window readings are implemented. Equal-period usage comparison and event-window links remain open.
 - [ ] **D07 — Source-backed peaks, daily/monthly energy and typical-hour comparison (Partial).** Complete aggregation/coverage and comparison UI without inventing gaps.
 - [ ] **D08 — First-link onboarding/checklist and sensory sequence (Partial).** Real account first-run state, checklist persistence and reported-data-only welcome progression.
 - [ ] **D09 — Unified meter-only, clamp-only and combined account view (Partial).** Meter-only history/manual entries in one source-aware dashboard; no voltage/relay invented for meter-only accounts.

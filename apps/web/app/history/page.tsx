@@ -34,7 +34,7 @@ function Readings({ id }: { id: string }) {
     </form>
     {error&&<p role="alert">{error}</p>}
     {loading?<p role="status">Loading measurements…</p>:!error&&<>
-      <ElectricalTrends samples={items.filter(r=>r.occurred_at_ms!=null).slice().reverse().map(r=>({at:r.occurred_at_ms,voltage:r.quality==='valid'&&r.clock_quality==='trusted'&&r.voltage_mv!=null?r.voltage_mv/1000:null,current:r.quality==='valid'&&r.clock_quality==='trusted'&&r.current_ma!=null?r.current_ma/1000:null,power:r.quality==='valid'&&r.clock_quality==='trusted'&&r.real_power_mw!=null?r.real_power_mw/1000:null}))}/>
+      <ElectricalTrends key={id+':'+(cursor??'first')+':'+String(range.from_ms)} zoomable samples={items.filter(r=>r.occurred_at_ms!=null).slice().reverse().map(r=>({at:r.occurred_at_ms,voltage:r.quality==='valid'&&r.clock_quality==='trusted'&&r.voltage_mv!=null?r.voltage_mv/1000:null,current:r.quality==='valid'&&r.clock_quality==='trusted'&&r.current_ma!=null?r.current_ma/1000:null,power:r.quality==='valid'&&r.clock_quality==='trusted'&&r.real_power_mw!=null?r.real_power_mw/1000:null}))}/>
       <details className="instrument-data"><summary>Measurement records</summary><RecordTable items={items} columns={[
         {key:'occurred_at_ms',label:'Time (Lagos)',render:r=>r.occurred_at_ms==null?'Unknown':new Date(r.occurred_at_ms).toLocaleString('en-NG',{timeZone:'Africa/Lagos'})},
         {key:'real_power_mw',label:'Measured power',render:r=>r.real_power_mw==null?'Unavailable':`${r.real_power_mw/1000} W`},
