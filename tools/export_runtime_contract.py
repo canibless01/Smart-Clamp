@@ -14,6 +14,10 @@ for rule in sorted(app.url_map.iter_rules(),key=lambda r:r.rule):
         if method in ('POST','PATCH','PUT'):op['requestBody']={'required':True,'content':{'application/json':{'schema':{'type':'object','additionalProperties':True}}}}
         paths.setdefault(path,{})[method.lower()]=op;routes.append({'method':method,'path':'/api/v1'+path,'handler':rule.endpoint})
 
+paths['/users/me/shared-purchase-receipts']['get']['parameters']=[{'name':'before','in':'query','schema':{'type':'string','maxLength':73},'description':'Previous next_cursor from this user’s own receipt history. Other-account cursors return not found.'}]
+paths['/billing/allocation-reviews']['get']['parameters']=[{'name':'before','in':'query','schema':{'type':'string','format':'uuid'},'description':'Previous next_cursor; every page rechecks participant or finance access.'}]
+paths['/users/me/billing-export.csv']['get']['parameters']=[{'name':'kind','in':'query','schema':{'type':'string','enum':['electricity','platform','shared'],'default':'electricity'}}]
+paths['/users/me/billing-export.csv']['get']['responses']['200']={'description':'Complete private own-account CSV with exact integer mWh/kobo, empty unknown fields and spreadsheet-safe text. Not a tax invoice or meter-balance report.','content':{'text/csv':{'schema':{'type':'string'}}}}
 paths['/users/me/subscription/charges']['get']['parameters'] = [{'name':'before','in':'query','schema':{'type':'string','maxLength':128},'description':'Previous next_cursor from this account’s verified charge history; another account’s reference returns not found.'}]
 paths['/devices/{device_id}/events']['get']['parameters'] += [
     {'name':'limit','in':'query','schema':{'type':'integer','minimum':1,'maximum':100,'default':50}},

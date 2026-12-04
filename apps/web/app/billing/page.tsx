@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import {CreditTank} from "@/components/MeasurementInstruments";
 import ShortId,{shortReference} from "@/components/ShortId";
 import JointPurchaseAllocation,{SharedPurchaseReceipts,type PurchaseAllocation} from '@/components/JointPurchaseAllocation';
+import BillingExportButton from "@/components/BillingExportButton";
 import AppShell from "@/components/AppShell";
 import { apiFetch, formatNaira, formatKwh } from "@/lib/api";
 import { RecordTable } from "@/components/RecordWorkspace";
@@ -219,7 +220,7 @@ export default function Page() {
       )}
       <SharedPurchaseReceipts/>
       <section className="card" style={{ marginTop: 24 }}>
-        <h2>Your payment history</h2>
+        <h2>Your payment history</h2><p>Export all your electricity payments with exact units, itemized values and recorded states. This is not a tax invoice or a meter-balance report.</p><BillingExportButton kind="electricity"/>
         <RecordTable
           items={payments}
           columns={[

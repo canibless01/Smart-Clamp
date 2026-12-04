@@ -731,6 +731,11 @@
   },
   {
     "method": "GET",
+    "path": "/api/v1/users/me/billing-export.csv",
+    "handler": "billing_history.export"
+  },
+  {
+    "method": "GET",
     "path": "/api/v1/users/me/consents",
     "handler": "live_auth.consents"
   },
@@ -802,7 +807,7 @@
   {
     "method": "GET",
     "path": "/api/v1/users/me/shared-purchase-receipts",
-    "handler": "joint_purchase.receipts"
+    "handler": "billing_history.receipts"
   },
   {
     "method": "GET",

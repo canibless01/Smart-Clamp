@@ -1,11 +1,11 @@
 # SmartClamp remaining implementation and launch handoff
 
-Current working checkpoint: 3 December 2026 (Africa/Lagos), branch `ui-revamp`. Work resumed at the owner’s request after the 28 November handoff. This is a remaining-work register, not a production-ready declaration.
+Current working checkpoint: 4 December 2026 (Africa/Lagos), branch `ui-revamp`. Work resumed at the owner’s request after the 28 November handoff. This is a remaining-work register, not a production-ready declaration.
 
 ## Current facts
 
 - A07 now has own-account session inventory and provider-backed sign-out-other-refresh-sessions. The current browser remains signed in; existing access tokens may remain usable until expiry.
-- Full isolated API suite: **142 tests, 141 passed, one dedicated SMTP class skipped**. Previous full main browser suite: **77 passed**. Current session/browser-refresh/three-size settings checks: **5 passed**. Production web build and native/protocol checks passed.
+- Full isolated API suite: **147 tests, 146 passed, one dedicated SMTP class skipped**. Previous full main browser suite: **77 passed**. Current session/browser-refresh/three-size settings checks: **5 passed**. Production web build and native/protocol checks passed.
 - These are local software checks with labelled, signed QA fixtures. No physical relay operation, genuine merchant charge, live review-account creation or manual publication occurred.
 - Local migrations are through **056**. The owner-relayed live Supabase receipt is through **039**. The actual external receipts remain in the other chat’s workspace and have not been read here.
 - Target only: Supabase project `fmjzskjkvdbffwkiujnu`. No callable Supabase connector or configured remote administrative/runtime credentials were available in this implementation chat.
@@ -32,6 +32,8 @@ Counts describe requirements, not a completion percentage. Partial items mix imp
 - [ ] Finish qualified runtime/protection settings and production hardware adapters after receiving the actual BOM/pins/feedback/network details. Do not invent hardware or certified limits.
 - [ ] Complete wider transformer/pole/building topology, source-qualified correlations, remaining account/privacy/compliance and minimum operations flows.
 - [ ] Build guarded populated review-account provisioning and final role-by-role deployed acceptance. No fake Gmail mailboxes or unlabelled production measurements/credits.
+
+- [x] Complete own-account receipt/review history pagination and exact electricity/platform/shared CSV exports. No new SQL or environment variable.
 
 ## UI: implemented fixes and remaining acceptance
 
@@ -131,7 +133,7 @@ Every non-Built Launch requirement is listed below; Partial items include remain
 - [ ] **H06 — Duplicate/failed/pending/reversed payment outcomes (Partial).** Complete provider reversal/refund lifecycle and visible reconciliation cases.
 - [ ] **H07 — Automatic recharge with consent and caps (Missing).** Verified reusable mandate, durable charge identity, limits, pause/cancel, uncertain reconciliation and user UI.
 - [ ] **H08 — Subscription collection separate from electricity (Partial).** Separate recurring platform checkout/charge ledger, signed-event processing, provider renewal status and hosted cancellation management implemented; never writes electricity credit or relay state. Bounded restart-safe lost-event recovery and private paged payment history are implemented. Refunds/chargebacks, operator resolution and live merchant acceptance remain.
-- [ ] **H09 — Payment receipts and billing export (Partial).** Complete PDF/Excel/payment receipt delivery and provider-specific refunds.
+- [ ] **H09 — Payment receipts and billing export (Partial).** Complete own-account electricity/platform/shared CSV exports and private stable receipt/review pagination are implemented. CSV preserves exact integer units/value, blanks unknown facts and neutralizes spreadsheet formula text. Native PDF/XLSX artifacts, optional receipt delivery and provider-specific refunds remain; CSV is not a tax invoice.
 - [ ] **H10 — Dual tariff and transparent monthly bill (Partial).** Time-qualified tariff splits and bill UI; supplied rates must be approved.
 - [ ] **H11 — Low credit percentage, zero and restored allowance loop (Partial).** Configurable percentage reference; qualified local cutoff/restore receipts and user warnings.
 - [ ] **H12 — Days-left estimate and reminders (Partial).** Measured-coverage pace estimate and dedicated administrative reminder actions.
@@ -142,7 +144,7 @@ Every non-Built Launch requirement is listed below; Partial items include remain
 - [ ] **I05 — Central supply credit versus tenant liability ledger (Missing).** Source-backed physical meter balance, room credit totals and supply shortfall view.
 - [ ] **I06 — Aligned central-versus-room energy reconciliation (Partial).** Qualified comparisons and an immutable residual evidence register are built; a residual is not a financial charge. Physical topology qualification, approved unaccounted-energy settlement and source/utility adapters remain open.
 - [ ] **I07 — Neutral building shortfall alert (Missing).** Notify participants with measured source and coverage; no room accusation.
-- [ ] **I08 — Optional joint purchase allocation (Partial).** Optional actual-vend gift sharing and held-credit resolution are implemented: durable attestation/review, independent finance claim/handoff, immutable proposals, own-account decisions from every original/new/prior affected party, scope/amount rechecks and exact reviewed release. Existing allowances are never transferred. Older receipt/review pagination/export, refunds/no-consent adjudication and live merchant/hardware acceptance remain.
+- [ ] **I08 — Optional joint purchase allocation (Partial).** Optional actual-vend gift sharing and held-credit resolution are implemented: durable attestation/review, independent finance claim/handoff, immutable proposals, own-account decisions from every original/new/prior affected party, scope/amount rechecks and exact reviewed release. Existing allowances are never transferred. Complete stable receipt/review pagination and own-account CSV export are implemented. Refunds/no-consent adjudication and live merchant/hardware acceptance remain.
 
 ### J. No-meter pooled settlement
 

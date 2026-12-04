@@ -1,0 +1,11 @@
+import {test,expect} from '@playwright/test';
+import fs from 'node:fs';
+const file=process.env.SMARTCLAMP_BROWSER_FIXTURE;
+test('complete private receipt history: older pages, safe CSV download and review paging',async({page})=>{
+ test.skip(!file,'Requires isolated --billing-history fixture');const f=JSON.parse(fs.readFileSync(file!,'utf8'));test.skip(!f.billing_history,'Requires --billing-history fixture');const h=f.billing_history;
+ await page.goto('/login');await page.getByLabel('Phone number').fill(h.user.phone);await page.getByLabel('Password',{exact:true}).fill(h.user.password);await page.getByRole('button',{name:'Log in',exact:true}).click();await expect(page).toHaveURL(/dashboard/);await page.goto('/billing');
+ const receipts=page.locator('#shared-purchase-receipts article');await expect(receipts).toHaveCount(100);await page.getByRole('button',{name:'Load older shared receipts',exact:true}).click();await expect(receipts).toHaveCount(h.receipts);await expect(page.getByRole('button',{name:'Load older shared receipts',exact:true})).toHaveCount(0);
+ const ready=page.waitForEvent('download');await page.getByRole('button',{name:'Download shared history CSV',exact:true}).click();const download=await ready;expect(download.suggestedFilename()).toBe('smartclamp-shared-history.csv');const saved=await download.path();expect(saved).toBeTruthy();const csv=fs.readFileSync(saved!,'utf8');expect(csv.charCodeAt(0)).toBe(0xfeff);expect(csv).toContain('units_mwh,value_kobo,source');expect(csv).toContain("'=QA historical label");expect((csv.match(/\r\n/g)||[]).length).toBe(h.receipts+1);
+ await page.getByRole('link',{name:'Review held or revised allocations',exact:true}).click();await expect(page.locator('a[href^="/billing/reviews/"]')).toHaveCount(100);await page.getByRole('button',{name:'Older reviews',exact:true}).click();await expect(page.locator('a[href^="/billing/reviews/"]')).toHaveCount(h.reviews-100);await page.getByRole('button',{name:'Newer reviews',exact:true}).click();await expect(page.locator('a[href^="/billing/reviews/"]')).toHaveCount(100);
+ for(const width of [390,768,1440]){await page.setViewportSize({width,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();}
+});

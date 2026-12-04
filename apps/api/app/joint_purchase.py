@@ -140,10 +140,3 @@ def release(c,p,q,actual,source_name,resolution=None):
     query(c,"UPDATE payments SET credit_state='available',vending_state='confirmed',credited_at=now(),version=version+1,updated_at=now() WHERE id=:id",id=p['id'])
     audit(c,p['payer_id'],'joint_purchase_released',p['id'],{'delivered_units_mwh':actual,'value_kobo':q['wallet_value_kobo'],'beneficiaries':len(recipients),'source':source_name})
     return True
-
-@bp.get('/api/v1/users/me/shared-purchase-receipts')
-@authenticated
-def receipts():
-    with transaction() as c:
-        items=rows(c,'SELECT payment_id,wallet_id,room_label,units_mwh,value_kobo,source,resolution_id,created_at FROM joint_purchase_receipts WHERE beneficiary_id=:uid ORDER BY created_at DESC,payment_id,wallet_id LIMIT 101',uid=g.actor['id'])
-    return jsonify(items=items[:100],more_available=len(items)>100,qualification='Your own credited shares only; other residents’ balances and payment tokens are private.')

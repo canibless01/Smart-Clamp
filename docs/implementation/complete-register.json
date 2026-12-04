@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-03",
+  "updated": "2026-12-04",
   "scope_decision": "Focused electricity launch; retain deferred requirements without advertising them as launch-ready.",
   "areas": [
     {
@@ -1043,8 +1043,8 @@
       "area": "H",
       "feature": "Payment receipts and billing export",
       "status": "Partial",
-      "evidence": "apps/web/app/billing/page.tsx",
-      "remaining": "Complete PDF/Excel/payment receipt delivery and provider-specific refunds.",
+      "evidence": "apps/web/app/billing/page.tsx; apps/api/app/billing_history.py; apps/api/tests/test_billing_history.py; apps/web/components/BillingExportButton.tsx; apps/web/tests/billing-history.spec.ts",
+      "remaining": "Complete own-account electricity/platform/shared CSV exports and private stable receipt/review pagination are implemented. CSV preserves exact integer units/value, blanks unknown facts and neutralizes spreadsheet formula text. Native PDF/XLSX artifacts, optional receipt delivery and provider-specific refunds remain; CSV is not a tax invoice.",
       "settings": "No business value introduced by this item.",
       "source": "AtoZ H,J3; supplement 1.2,2.11",
       "scope": "Launch",
@@ -1175,8 +1175,8 @@
       "area": "I",
       "feature": "Optional joint purchase allocation",
       "status": "Partial",
-      "evidence": "apps/api/app/joint_purchase.py; database/migrations/055_joint_purchase_allocations.sql; apps/api/tests/test_joint_purchase.py; apps/web/components/JointPurchaseAllocation.tsx; apps/web/tests/joint-purchase.spec.ts; apps/api/app/joint_review.py; apps/api/tests/test_joint_review.py; database/migrations/056_joint_allocation_reviews.sql; apps/web/tests/allocation-review.spec.ts",
-      "remaining": "Optional actual-vend gift sharing and held-credit resolution are implemented: durable attestation/review, independent finance claim/handoff, immutable proposals, own-account decisions from every original/new/prior affected party, scope/amount rechecks and exact reviewed release. Existing allowances are never transferred. Older receipt/review pagination/export, refunds/no-consent adjudication and live merchant/hardware acceptance remain.",
+      "evidence": "apps/api/app/joint_purchase.py; database/migrations/055_joint_purchase_allocations.sql; apps/api/tests/test_joint_purchase.py; apps/web/components/JointPurchaseAllocation.tsx; apps/web/tests/joint-purchase.spec.ts; apps/api/app/joint_review.py; apps/api/tests/test_joint_review.py; database/migrations/056_joint_allocation_reviews.sql; apps/web/tests/allocation-review.spec.ts; apps/api/app/billing_history.py; apps/web/tests/billing-history.spec.ts",
+      "remaining": "Optional actual-vend gift sharing and held-credit resolution are implemented: durable attestation/review, independent finance claim/handoff, immutable proposals, own-account decisions from every original/new/prior affected party, scope/amount rechecks and exact reviewed release. Existing allowances are never transferred. Complete stable receipt/review pagination and own-account CSV export are implemented. Refunds/no-consent adjudication and live merchant/hardware acceptance remain.",
       "settings": "No business value introduced by this item.",
       "source": "AtoZ Q,J8-J11; supplement 2.4",
       "scope": "Launch",

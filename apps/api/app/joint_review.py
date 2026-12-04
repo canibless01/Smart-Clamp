@@ -49,13 +49,16 @@ def event(c,case,action,note):
 @bp.get('/api/v1/billing/allocation-reviews')
 @authenticated
 def listing():
+    before=request.args.get('before')
+    if set(request.args)-{'before'} or len(request.args.getlist('before'))>1:raise DomainError('invalid_cursor','Use the review history links to load older records.')
     with transaction() as c:
+        pivot=access(c,before) if before else None
+        bounds=' AND (r.created_at,r.id)<(:at,:before)' if pivot else ''
         items=rows(c,"""SELECT r.id,r.payment_id,r.status,r.reason,r.version,r.created_at,r.assigned_to
           FROM joint_allocation_reviews r JOIN payments p ON p.id=r.payment_id
-          WHERE :reviewer OR p.payer_id=:uid OR EXISTS(SELECT 1 FROM joint_purchase_recipients a WHERE a.quote_id=p.quote_id AND a.beneficiary_id=:uid)
-          OR EXISTS(SELECT 1 FROM joint_resolution_parties u JOIN joint_resolution_proposals v ON v.id=u.proposal_id WHERE v.review_id=r.id AND u.user_id=:uid)
-          ORDER BY r.created_at DESC,r.id LIMIT 101""",reviewer=is_reviewer(),uid=g.actor['id'])
-    return jsonify(items=items[:100],more_available=len(items)>100,can_review=is_reviewer())
+          WHERE (:reviewer OR p.payer_id=:uid OR EXISTS(SELECT 1 FROM joint_purchase_recipients a WHERE a.quote_id=p.quote_id AND a.beneficiary_id=:uid)
+          OR EXISTS(SELECT 1 FROM joint_resolution_parties u JOIN joint_resolution_proposals v ON v.id=u.proposal_id WHERE v.review_id=r.id AND u.user_id=:uid))"""+bounds+" ORDER BY r.created_at DESC,r.id DESC LIMIT 101",reviewer=is_reviewer(),uid=g.actor['id'],at=pivot['created_at'] if pivot else None,before=pivot['id'] if pivot else None)
+    return jsonify(items=items[:100],next_cursor=str(items[99]['id']) if len(items)>100 else None,more_available=len(items)>100,can_review=is_reviewer())
 
 @bp.get('/api/v1/billing/allocation-reviews/<review_id>')
 @authenticated
