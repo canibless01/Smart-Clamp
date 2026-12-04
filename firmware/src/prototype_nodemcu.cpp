@@ -13,7 +13,7 @@ namespace {
 DynamicJsonDocument cfg(6144);std::array<uint8_t,32> telemetry{},commandKey{};
 std::string id,origin,ca,boot,profile;unsigned epoch=1,configEpoch=1;uint64_t sequence=0,commandSequence=0,clockFloor=0;
 uint32_t lastSample=0,lastPublish=0,lastNetwork=0,onStarted=0,measuredUptime=0;uint64_t measuredUtc=0;bool measuredTrusted=false;uint64_t anchor=0;uint32_t anchorMs=0;
-bool measurementsAuthorized=false;uint32_t authorizationAt=0;
+bool manifestQueued=false;bool measurementsAuthorized=false;uint32_t authorizationAt=0;
 bool ready=false,trusted=false,outputOn=false,activeLow=true,adcVerified=false;double gain=0,currentLimit=0;
 sc::CurrentSampler sampler;sc::CurrentWindow latest;
 uint64_t utcMs(){return trusted?anchor+static_cast<uint32_t>(millis()-anchorMs):0;}
@@ -67,8 +67,19 @@ void poll(){
   if(permitted&&on){digitalWrite(D1,activeLow?LOW:HIGH);outputOn=true;onStarted=millis();}else relayOff();
  }
 }
+bool declareChannels(){
+ DynamicJsonDocument p(2048);identity(p,"config");auto manifest=p.createNestedObject("manifest");
+ manifest["version"]=cfg["channel_manifest_version"]|1U;manifest["schema_version"]=1;
+ const auto settings=cfg["prototype"];const std::string reference=settings["calibration_version"].as<std::string>();
+ const bool calibrated=adcVerified&&settings["calibration_confirmed"].as<bool>()&&std::isfinite(gain)&&gain>0&&!reference.empty();
+ manifest["calibration_version"]=calibrated?reference:"uncalibrated";
+ auto channels=manifest.createNestedObject("channels");auto current=channels.createNestedObject("current_a");current["unit"]="A";current["has_calibration"]=calibrated;
+ auto heartbeat=channels.createNestedObject("heartbeat");heartbeat["unit"]="timestamp";
+ // GPIO output is not physical contact feedback. No voltage, watts or energy sensor is fitted.
+ return enqueue(p);
+}
 void publish(){
- const bool reportMeasurement=latest.calibrated&&measurementsAuthorized&&static_cast<uint32_t>(millis()-authorizationAt)<60000&&static_cast<uint32_t>(millis()-measuredUptime)<1500;
+ const bool reportMeasurement=manifestQueued&&latest.calibrated&&measurementsAuthorized&&static_cast<uint32_t>(millis()-authorizationAt)<60000&&static_cast<uint32_t>(millis()-measuredUptime)<1500;
  DynamicJsonDocument p(2048);identity(p,reportMeasurement?"telemetry":"heartbeat");p["role"]=profile;p["quality"]=latest.calibrated?"valid":"uncalibrated";
  auto metrics=p.createNestedObject("metrics");if(reportMeasurement)metrics["current_ma"]=static_cast<int64_t>(std::llround(latest.amps*1000));
  if(reportMeasurement){p["uptime_ms"]=measuredUptime;p["clock_quality"]=measuredTrusted?"trusted":"unknown";if(measuredTrusted)p["occurred_at_ms"]=measuredUtc;else p["occurred_at_ms"]=nullptr;}
@@ -92,6 +103,7 @@ void loop(){
  if(!ready){delay(10);return;}
  const uint32_t now=millis();unsigned pulse=cfg["prototype"]["bench_pulse_ms"]|250U;pulse=std::min(1000U,std::max(1U,pulse));if(outputOn&&static_cast<uint32_t>(now-onStarted)>=pulse)relayOff();
  const uint32_t at=micros();if(adcVerified&&static_cast<uint32_t>(at-lastSample)>=200){lastSample=at;auto window=sampler.sample(analogRead(A0),at,gain,cfg["prototype"]["calibration_confirmed"].as<bool>()&&!cfg["prototype"]["calibration_version"].as<std::string>().empty());if(window.complete){latest=window;measuredUptime=millis();measuredTrusted=trusted;measuredUtc=utcMs();if(!window.calibrated||currentLimit>0&&window.amps>=currentLimit)relayOff();}}
+ if(!manifestQueued&&!outputOn)manifestQueued=declareChannels();
  if(!outputOn&&WiFi.status()==WL_CONNECTED&&static_cast<uint32_t>(now-lastNetwork)>=15000){lastNetwork=now;poll();if(!outputOn)flushOne();}
  if(!outputOn&&static_cast<uint32_t>(now-lastPublish)>=5000){lastPublish=now;publish();}
  delay(0);

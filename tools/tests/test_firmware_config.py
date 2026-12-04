@@ -19,3 +19,9 @@ class FirmwareConfig(unittest.TestCase):
   b,n=self.inputs()
   with self.assertRaises(ValueError):prepare({**b,'profile':'transformer'},n)
   with self.assertRaises(ValueError):prepare(b,{**n,'api_origin':'https://api.example.com/api/v1'})
+
+ def test_channel_manifest_version_is_explicit_and_bounded(self):
+  b,n=self.inputs();self.assertEqual(prepare(b,n)['channel_manifest_version'],1)
+  self.assertEqual(prepare(b,{**n,'channel_manifest_version':2})['channel_manifest_version'],2)
+  for version in (0,-1,True,1.5,2147483648):
+   with self.assertRaises(ValueError):prepare(b,{**n,'channel_manifest_version':version})

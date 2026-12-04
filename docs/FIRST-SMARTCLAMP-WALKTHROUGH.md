@@ -32,3 +32,9 @@ The prototype cost baseline is one NodeMCU/ESP8266 board, one ZMCT103C current-s
 ## First NodeMCU build
 
 Use `--board nodemcuv2 --profile house_full` with the provisioning tool. Prepare the private device.json using tools/prepare_firmware_config.py. From firmware/, build `pio run -e prototype_nodemcu` and the initial filesystem image with `pio run -e prototype_nodemcu -t buildfs`. Flash only the confirmed board/port and matching filesystem; never overwrite an operational device filesystem containing queued evidence. Network config needs actual API origin/CA/Wi-Fi, and prototype settings default to sensing/output disabled until verified. There is no Blynk token in this build. Start by verifying signed heartbeats; this is not a household relay-control acceptance test.
+
+## Declared channels
+
+The NodeMCU queues a signed config manifest for current_a (A, with explicit local calibration status) and heartbeat before generating new telemetry. It declares no measured voltage, real power, cumulative energy or observed relay state. The existing dashboard uses this declaration to choose voltage/current instruments. A declaration describes channels; it never grants commissioning, electrical qualification or control permissions.
+
+`channel_manifest_version` defaults to 1 in the private configuration. Increase it whenever changing the declaration or its calibration reference; the server rejects conflicting content at the same version. Repeating the same declaration after a restart is accepted. Queued declarations retain their original signed contents. Do not overwrite operational LittleFS merely to change this value: field configuration delivery remains a separate unfinished workflow.

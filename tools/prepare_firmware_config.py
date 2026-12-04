@@ -10,6 +10,9 @@ def prepare(bundle,network):
     for key in ('device_id','profile','board','key_epoch','config_epoch','telemetry_key_hex','command_key_hex'):
         if key in network:raise ValueError('Transport file must not override factory identity')
     if config.get('board') not in ('esp32dev','nodemcuv2') or config.get('profile') not in ('transformer','pole_gateway','pole_device','house_full','building_hub','ir_reader'):raise ValueError('Unsupported factory board/profile')
+    version=config.get('channel_manifest_version',1)
+    if type(version) is not int or not 1<=version<=2147483647:raise ValueError('Channel manifest version must be a positive 32-bit integer')
+    config['channel_manifest_version']=version
     if config.get('board')=='nodemcuv2':
         if config.get('profile') not in ('house_full','pole_device'):raise ValueError('NodeMCU prototype profile is unsupported')
         proto=config.get('prototype',{})

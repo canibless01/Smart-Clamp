@@ -24,6 +24,18 @@ class StaffAccess(LiveIntegration):
     with self.assertRaises(DomainError) as error:change_role(c,owner['id'],owner['id'],'internal_superadmin','homeowner','Cannot remove only administrator.')
     self.assertEqual(error.exception.code,'last_admin')
    finally:save.rollback()
+ def test_current_only_manifest_is_not_commissioning_or_other_measurements(self):
+  owner=self.user('homeowner');d=self.provision(owner)
+  with self.app.app_context(),transaction() as c:query(c,"UPDATE devices SET install_state='provisioned',calibration_status='uncalibrated' WHERE id=:id",id=d['id'])
+  channels={'current_a':{'unit':'A','has_calibration':False},'heartbeat':{'unit':'timestamp'}}
+  manifest={'version':1,'schema_version':1,'calibration_version':'uncalibrated','channels':channels}
+  for _ in range(2):
+   r=self.client.post('/api/v1/device/events',json=self.envelope(d,'config',manifest=manifest));self.assertEqual(r.status_code,200,r.json)
+  with self.app.app_context(),transaction() as c:
+   state=one(c,'SELECT install_state,calibration_status FROM devices WHERE id=:id',id=d['id']);self.assertEqual(state['install_state'],'provisioned');self.assertEqual(state['calibration_status'],'uncalibrated');self.assertEqual(scalar(c,'SELECT count(*) FROM readings WHERE device_id=:id',id=d['id']),0)
+  context=self.client.get('/api/v1/users/me/context',headers=self.headers(owner));device=next(x for x in context.json['devices'] if x['id']==d['id']);self.assertEqual(device['channel_manifest']['channels'],channels)
+  altered={**manifest,'channels':{**channels,'voltage_v':{'unit':'V'}}}
+  r=self.client.post('/api/v1/device/events',json=self.envelope(d,'config',manifest=altered));self.assertEqual(r.status_code,409)
  def test_signed_measurement_authorization_tracks_commissioning(self):
   from app.protocol import verify
   owner=self.user('homeowner');d=self.provision(owner)
