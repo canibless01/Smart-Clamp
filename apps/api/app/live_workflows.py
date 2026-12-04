@@ -158,9 +158,11 @@ def job_detail(job_id):
         events=rows(c,'SELECT id,action,from_status,to_status,assignee_id,note,version,created_at FROM job_events WHERE job_id=:id ORDER BY version',id=job['id'])
         # Installers need diagnostic status, not customer identity, finance or signing keys.
         dev=one(c,'SELECT id,profile,install_state,calibration_status,last_seen_at,firmware_version FROM devices WHERE id=:id',id=job['device_id'])
+        from .installation_status import snapshot
+        diagnostics=snapshot(c,job['device_id']) if dev else None
         audit(c,g.actor['id'],'job_viewed',job['id'])
     return jsonify(job=job,events=events,device=dict(dev) if dev else None,
-                   allowed_actions=job_actions(job),commissioning_available=False)
+                   allowed_actions=job_actions(job),commissioning_available=False,diagnostics=diagnostics)
 
 @bp.post('/api/v1/jobs/<job_id>/actions')
 @authenticated

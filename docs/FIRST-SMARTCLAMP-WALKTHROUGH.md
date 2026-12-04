@@ -38,3 +38,9 @@ Use `--board nodemcuv2 --profile house_full` with the provisioning tool. Prepare
 The NodeMCU queues a signed config manifest for current_a (A, with explicit local calibration status) and heartbeat before generating new telemetry. It declares no measured voltage, real power, cumulative energy or observed relay state. The existing dashboard uses this declaration to choose voltage/current instruments. A declaration describes channels; it never grants commissioning, electrical qualification or control permissions.
 
 `channel_manifest_version` defaults to 1 in the private configuration. Increase it whenever changing the declaration or its calibration reference; the server rejects conflicting content at the same version. Repeating the same declaration after a restart is accepted. Queued declarations retain their original signed contents. Do not overwrite operational LittleFS merely to change this value: field configuration delivery remains a separate unfinished workflow.
+
+## Installer setup evidence
+
+Open an assigned work order under `/portal/jobs/<id>` and use Device setup evidence. It shows the latest accepted signed heartbeat receipt time, allowlisted reported ADC/calibration/waveform/contact-feedback/measurement-permission flags, raw RMS and the stored channel declaration. Unknown is not false or zero; older reports are labelled last recorded and lose the active light. The API checks work-order scope before reading diagnostics and never returns the full packet, network password or customer finance data. Refresh loads new committed evidence. This view does not commission a device, approve a calibration or authorise relay actuation.
+
+Raw ADC RMS travels as integer `diagnostics.adc_rms_millicounts` (1,000 = one ADC count), because SC1 signed messages forbid floats. The operator API converts valid integer values to display counts. Signed transport proves the sender identity; it does not independently prove sensor accuracy.

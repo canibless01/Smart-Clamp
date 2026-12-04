@@ -83,7 +83,7 @@ void publish(){
  DynamicJsonDocument p(2048);identity(p,reportMeasurement?"telemetry":"heartbeat");p["role"]=profile;p["quality"]=latest.calibrated?"valid":"uncalibrated";
  auto metrics=p.createNestedObject("metrics");if(reportMeasurement)metrics["current_ma"]=static_cast<int64_t>(std::llround(latest.amps*1000));
  if(reportMeasurement){p["uptime_ms"]=measuredUptime;p["clock_quality"]=measuredTrusted?"trusted":"unknown";if(measuredTrusted)p["occurred_at_ms"]=measuredUtc;else p["occurred_at_ms"]=nullptr;}
- auto diagnostics=p.createNestedObject("diagnostics");diagnostics["adc_input_verified"]=adcVerified;diagnostics["calibrated"]=latest.calibrated;diagnostics["waveform_valid"]=latest.waveformValid;if(latest.complete)diagnostics["adc_rms_counts"]=latest.adcRms;else diagnostics["adc_rms_counts"]=nullptr;diagnostics["contact_feedback"]=false;diagnostics["measurements_authorized"]=reportMeasurement;
+ auto diagnostics=p.createNestedObject("diagnostics");diagnostics["adc_input_verified"]=adcVerified;diagnostics["calibrated"]=latest.calibrated;diagnostics["waveform_valid"]=latest.waveformValid;if(latest.complete)diagnostics["adc_rms_millicounts"]=static_cast<int64_t>(std::llround(latest.adcRms*1000));else diagnostics["adc_rms_millicounts"]=nullptr;diagnostics["contact_feedback"]=false;diagnostics["measurements_authorized"]=reportMeasurement;
  enqueue(p);
  Serial.printf("ADC RMS %.3f counts; calibrated=%s; ",latest.adcRms,latest.calibrated?"yes":"no");if(latest.calibrated)Serial.printf("current %.3f A\n",latest.amps);else Serial.println("current unavailable");
 }

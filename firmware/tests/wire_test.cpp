@@ -10,6 +10,7 @@ int main(int argc,char** argv){
  assert(sc::canonicalJson(p.as<JsonVariantConst>())=="{\"a\":true,\"nested\":{\"a\":1,\"b\":2},\"z\":2}");
  DynamicJsonDocument decoded(4096);assert(sc::verifyJson(data["envelope"],key,data["device_id"],1,decoded));
  assert(sc::sha256(sc::canonicalJson(decoded.as<JsonVariantConst>()))==data["payload_sha256"].as<std::string>());
+ std::cout<<sc::signJson(decoded.as<JsonVariantConst>(),key,data["device_id"].as<std::string>(),1)<<"\n";
  assert(sc::verifyManifest(data["manifest"],data["signature"],data["public_key"]));
  data["manifest"]["secure_version"]=99;assert(!sc::verifyManifest(data["manifest"],data["signature"],data["public_key"]));
  data["envelope"]["signature"]=std::string(64,'0');assert(!sc::verifyJson(data["envelope"],key,data["device_id"],1,decoded));
