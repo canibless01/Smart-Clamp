@@ -2,6 +2,8 @@
 
 Current working checkpoint: 4 December 2026 (Africa/Lagos), branch `ui-revamp`. Work resumed at the owner’s request after the 28 November handoff. This is a remaining-work register, not a production-ready declaration.
 
+Device-channel checkpoint: the NodeMCU now emits a signed current/heartbeat declaration, and homeowner/tenant instruments and trends follow declared channels. This is progress on truthful hardware integration, not completion of production HAL, installer commissioning or field configuration delivery.
+
 Complete owner-requested inventory: [all 224 requirements and their remaining work](FULL-REMAINING-2026-12-04.md). [First-device walkthrough](FIRST-SMARTCLAMP-WALKTHROUGH.md), [hardware costing](hardware/COSTING-BOM-2026-12-04.md), [ESP boundary](ESP-CONNECTION-STATUS-2026-12-04.md), and [SQL-chat catch-up](deployment/SQL-CHAT-CATCHUP-2026-12-04.md).
 
 ## Current facts

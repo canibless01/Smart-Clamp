@@ -60,6 +60,7 @@ export default function OverviewDashboard({
   const watts = measured?.value ?? data?.live_watts ?? null;
   const relay = device?.relay;
   const relayAge=relay?.observed_at?Date.now()-Date.parse(relay.observed_at):NaN,relayFresh=Number.isFinite(relayAge)&&relayAge>=0&&relayAge<180000,channels=device?.channel_manifest?.channels;
+  const trendMetrics = ([['voltage_v','voltage'],['current_a','current'],['power_w','power']] as const).filter(([key])=>!channels||channels[key]).map(([,metric])=>metric);
   const hasControl =
     fresh &&
     device?.capabilities?.includes("relay") &&
@@ -160,18 +161,18 @@ export default function OverviewDashboard({
                       updatedAt={wallet?.updated_at}
                     />
                   </div>
-                  <div style={{ gridColumn: "span 4" }}>
-                    <ElectricalGauge label="Real power" value={watts} unit="W" scale={1000} status={readingStatus}/>
-                  </div>
+                  {(!channels||channels.power_w)&&<div style={{ gridColumn: "span 4" }}>
+                    <ElectricalGauge label="Real power" value={watts} unit="W" scale={channels?.power_w?.range?.[1]??1000} status={readingStatus}/>
+                  </div>}
 
                   {['voltage_v','current_a'].filter(key=>!channels||channels[key]).map((key) => <div style={{gridColumn:"span 6"}} key={key}>
                     <ElectricalGauge label={key==='voltage_v'?'Voltage':'Current'} value={device?.electrical?.[key] ?? null} unit={key==='voltage_v'?'V':'A'} scale={channels?.[key]?.range?.[1]??(key==='voltage_v'?300:10)} status={readingStatus!=='fresh'?readingStatus:key==='voltage_v'&&['low','high'].includes(device?.electrical?.voltage_status)?device.electrical.voltage_status:'fresh'}/>
                   </div>)}
                   {['low','high'].includes(device?.electrical?.voltage_status) && <div className="overview-note" role="status" style={{gridColumn:"span 12"}}>Voltage is {device.electrical.voltage_status==='low'?'below':'above'} your configured advisory band ({device.electrical.warning_band.low_v}–{device.electrical.warning_band.high_v} V). This display warning does not confirm a protective switch action.</div>}
-                  <div style={{gridColumn:"span 12"}}><ElectricalTrends samples={data?.electrical_history || []}/></div>
-                  <div style={{ gridColumn: "span 8" }}>
+                  {trendMetrics.length>0&&<div style={{gridColumn:"span 12"}}><ElectricalTrends samples={data?.electrical_history || []} metrics={trendMetrics}/></div>}
+                  {(!channels||channels.energy_kwh_cum)&&<div style={{ gridColumn: "span 8" }}>
                     <UsageChart data={data?.usage_history} />
-                  </div>
+                  </div>}
                   <div style={{ gridColumn: "span 4" }}>
                     <div className="card overview-shortcuts">
                       <span className="eyebrow">YOUR NEXT STEP</span>

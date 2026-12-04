@@ -75,3 +75,6 @@ legend{max-inline-size:100%;white-space:normal;overflow-wrap:anywhere}
  .demo-bottom-nav button[aria-current=page]{background:#eef4e4;color:#234b3d;font-weight:700}.demo-bottom-nav button:focus-visible{outline:3px solid #9ab984;outline-offset:1px}
  .demo-main{padding-bottom:calc(102px + env(safe-area-inset-bottom))}
 }
+
+.electrical-trends[data-metric-count="1"] .instrument-grid{grid-template-columns:1fr}
+@media(min-width:701px){.electrical-trends[data-metric-count="2"] .instrument-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
