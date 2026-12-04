@@ -13,7 +13,7 @@ test('room purchases remain independent and joint allocations must balance',asyn
 });
 test('supply scenarios are clear, accessible and fit a phone',async({page})=>{
  await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/demo');await page.getByRole('combobox',{name:'Supply scenario',exact:true}).selectOption('outage');await expect(page.getByTestId('supply-indicator')).toContainText('No electricity supply');await page.getByRole('combobox',{name:'Supply scenario',exact:true}).selectOption('high');await expect(page.getByText('Voltage is too high. Protection is active.',{exact:true})).toBeVisible();
- const result=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa']).analyze();expect(result.violations).toEqual([]);await page.setViewportSize({width:390,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();await page.getByRole('button',{name:'Reset walkthrough',exact:true}).click();await expect(page.getByTestId('supply-indicator')).toContainText('Electricity available');
+ await expect(page.locator('.experience-toast')).toHaveCSS('opacity','1');const result=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa']).analyze();expect(result.violations).toEqual([]);await page.setViewportSize({width:390,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();await page.getByRole('button',{name:'Reset walkthrough',exact:true}).click();await expect(page.getByTestId('supply-indicator')).toContainText('Electricity available');
 });
 
 test('instrument panel shows three measured traces and updates the demo stream',async({page})=>{

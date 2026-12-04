@@ -1,3 +1,4 @@
+import {eventHistoryHref} from './history-window';
 import type {ExperienceEvent} from './experience-events';
 export type ExperienceAction={label:string;href:string};
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -8,6 +9,10 @@ export function experienceActions(event:ExperienceEvent,devices:any[]):Experienc
  if(['payment.allocation_review','payment.allocation_proposal','payment.allocation_resolved'].includes(String(details.template_key)))return [{label:'Review allocation',href:'/billing/reviews'}];
  if(details.template_key==='payment.shared_credit')return [{label:'View your credited share',href:'/billing#shared-purchase-receipts'}];
  if(details.template_key==='report.monthly_ready'&&typeof details.report_id==='string'&&uuid.test(details.report_id))return [{label:'Open summary',href:'/reports?report='+encodeURIComponent(details.report_id)}];
+ if(['under_voltage','over_voltage','over_current','under_current','supply_lost','supply_restored','relay_changed','tamper'].includes(event.alertType)){
+  const href=devices.some(item=>item.id===details.device_id)?eventHistoryHref(details.device_id,details.observed_at):null;
+  return href?[{label:'View readings around this event',href}]:[];
+ }
  if(event.alertType!=='low_credit'&&event.alertType!=='credit_empty')return [];
  const device=devices.find(item=>item.id===details.device_id),wallet=device?.wallet;
  if(device?.access?.can_view_finances!==true||typeof wallet?.id!=='string'||!uuid.test(wallet.id))return [];

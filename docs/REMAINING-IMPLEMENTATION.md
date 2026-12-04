@@ -11,9 +11,9 @@ Complete owner-requested inventory: [all 224 requirements and their remaining wo
 ## Current facts
 
 - A07 now has own-account session inventory and provider-backed sign-out-other-refresh-sessions. The current browser remains signed in; existing access tokens may remain usable until expiry.
-- Full isolated API suite: **147 tests, 146 passed, one dedicated SMTP class skipped**. Previous full main browser suite: **77 passed**. Current session/browser-refresh/three-size settings checks: **5 passed**. Production web build and native/protocol checks passed.
+- Full isolated API suite: **158 tests, 157 passed, one dedicated SMTP class skipped**. Previous full main browser suite: **77 passed**. Current session/browser-refresh/three-size settings checks: **5 passed**. Production web build and native/protocol checks passed.
 - These are local software checks with labelled, signed QA fixtures. No physical relay operation, genuine merchant charge, live review-account creation or manual publication occurred.
-- Local migrations are through **056**. The owner-relayed live Supabase receipt is through **039**. The actual external receipts remain in the other chat’s workspace and have not been read here.
+- Local migrations are through **056**. The latest owner-relayed catalog checks report 122 RLS-enabled application tables and 42 expected triggers; that report is not a migration checksum receipt through 056. Reconcile live hashes before applying anything. External receipts remain in the other chat’s workspace.
 - Target only: Supabase project `fmjzskjkvdbffwkiujnu`. No callable Supabase connector or configured remote administrative/runtime credentials were available in this implementation chat.
 - It would be inaccurate to say only SQL and environment variables remain. The feature-code checklist below still contains unfinished work.
 
@@ -23,7 +23,7 @@ Counts describe requirements, not a completion percentage. Partial items mix imp
 
 | Scope | Built | Partial | Stub | Missing | Total |
 |---|---:|---:|---:|---:|---:|
-| Launch | 63 | 86 | 1 | 38 | 188 |
+| Launch | 64 | 85 | 1 | 38 | 188 |
 | Deferred | 0 | 5 | 5 | 26 | 36 |
 
 ## Immediate next implementation priorities
@@ -98,7 +98,7 @@ Every non-Built Launch requirement is listed below; Partial items include remain
 
 ### D. Daily dashboard and measured history
 
-- [ ] **D05 — Historical charts, counter labels and exact readings (Partial).** Stable bounded pagination and Lagos date filtering implemented with current-scope rechecks, unknown timestamps and received-at traversal cutoff. Keyboard-accessible page-level chart zoom and exact-window readings are implemented. Equal-period usage comparison and event-window links remain open.
+- [x] **D05 — Historical charts, counter labels and exact readings (Built).** Stable scoped pagination, Lagos date filtering, keyboard-accessible page zoom, exact readings, measured equal-period comparisons with explicit unknown coverage, and observed-time alert drill-down links are implemented. Deployed real-account/hardware acceptance remains; no missing interval is estimated.
 - [ ] **D07 — Source-backed peaks, daily/monthly energy and typical-hour comparison (Partial).** Complete aggregation/coverage and comparison UI without inventing gaps.
 - [ ] **D08 — First-link onboarding/checklist and sensory sequence (Partial).** Real account first-run state, checklist persistence and reported-data-only welcome progression.
 - [ ] **D09 — Unified meter-only, clamp-only and combined account view (Partial).** Meter-only history/manual entries in one source-aware dashboard; no voltage/relay invented for meter-only accounts.

@@ -29,6 +29,7 @@ paths['/devices/{device_id}/events']['get']['parameters'] += [
 def body(path,method,properties,required):
     paths[path][method]['requestBody']={'required':True,'content':{'application/json':{'schema':{'type':'object','properties':properties,**({'required':required} if required else {}),'additionalProperties':False}}}}
 string={'type':'string'};uid={'type':'string','format':'uuid'}
+paths['/devices/{device_id}/usage-comparison']['get']['parameters'].append({'name':'days','in':'query','schema':{'type':'integer','enum':[1,7,30],'default':7},'description':'Equal rolling periods; only wholly contained measured intervals count. Missing coverage is unknown.'})
 body('/ops/staff/{user_id}/role','post',{'expected_role':string,'role':{'type':'string','enum':['homeowner','landlord','tenant','installer','nepa_staff','internal_ops','internal_finance','internal_support','internal_engineering','internal_superadmin']},'reason':{'type':'string','minLength':10,'maxLength':1000},'confirmed':{'type':'boolean','enum':[True]}},['expected_role','role','reason','confirmed'])
 body('/billing/allocation-reviews/{review_id}/claim','post',{'version':{'type':'integer','minimum':1}},['version'])
 body('/billing/allocation-reviews/{review_id}/assignment','post',{'version':{'type':'integer','minimum':1},'action':{'type':'string','enum':['release','assign']},'assignee_id':uid},['version','action'])

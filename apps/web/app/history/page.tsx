@@ -1,14 +1,16 @@
 "use client";
+import {historyWindow,type HistoryWindow} from "@/lib/history-window";
+import UsageComparison from "@/components/UsageComparison";
 import SupplyHistory from "@/components/SupplyHistory";
 import {useWorkspaceLive} from "@/components/WorkspaceLiveProvider";
 import {ElectricalTrends} from '@/components/EnergyInstruments';
 import { useState, useEffect } from "react";
 import RecordWorkspace, { RecordTable } from "@/components/RecordWorkspace";
 import { apiFetch, formatKwh } from "@/lib/api";
-function Readings({ id }: { id: string }) {
+function Readings({ id,initialRange={} }: { id: string;initialRange?:{from_ms?:number;to_ms?:number} }) {
   const live=useWorkspaceLive(),observation=live.snapshot?.context.devices?.find((device:any)=>device.id===id)?.measurement;
   const [items,setItems]=useState<any[]>([]),[error,setError]=useState(''),[loading,setLoading]=useState(true);
-  const [start,setStart]=useState(''),[end,setEnd]=useState(''),[range,setRange]=useState<{from_ms?:number;to_ms?:number}>({});
+  const [start,setStart]=useState(''),[end,setEnd]=useState(''),[range,setRange]=useState<{from_ms?:number;to_ms?:number}>(initialRange);
   const [cursors,setCursors]=useState<(string|null)[]>([null]),[pageIndex,setPageIndex]=useState(0),[next,setNext]=useState<string|null>(null),[refresh,setRefresh]=useState(0);
   const changeKey=pageIndex===0&&range.from_ms===undefined&&observation?String(observation.observed_at)+'|'+String(observation.value)+'|'+String(observation.quality):'';
   const cursor=cursors[pageIndex];
@@ -27,6 +29,7 @@ function Readings({ id }: { id: string }) {
   }
   return <section className="card" aria-labelledby="measurement-history-heading">
     <h2 id="measurement-history-heading">Electrical readings</h2>
+    {range.from_ms!==undefined&&<p role="status">Selected window: {new Date(range.from_ms).toLocaleString('en-NG',{timeZone:'Africa/Lagos'})} – {new Date(range.to_ms!).toLocaleString('en-NG',{timeZone:'Africa/Lagos'})} (Lagos, end exclusive). Access is checked again when loading readings.</p>}
     <form className="form-grid" onSubmit={apply}>
       <label>From date (Lagos)<input className="input" type="date" required value={start} onChange={e=>setStart(e.target.value)}/></label>
       <label>Until date (exclusive, Lagos)<input className="input" type="date" required value={end} onChange={e=>setEnd(e.target.value)}/></label>
@@ -52,20 +55,23 @@ function Readings({ id }: { id: string }) {
 }
 export default function Page() {
   const [selected, setSelected] = useState("");
+  const [linkedWindow,setLinkedWindow]=useState<HistoryWindow|null>(null),[windowReady,setWindowReady]=useState(false);
+  useEffect(()=>{const parsed=historyWindow(new URLSearchParams(window.location.search));setLinkedWindow(parsed);if(parsed)setSelected(parsed.deviceId);setWindowReady(true);},[]);
   return (
     <RecordWorkspace
       title="Usage history"
       description="Measurements received from your linked devices, within your authorized occupancy."
       endpoint="/users/me/context"
     >
-      {(data) =>
-        data.devices.length ? (
+      {(data) => {
+        const chosenId=data.devices.find((d:any)=>d.id===selected)?.id??data.devices[0]?.id;
+        return data.devices.length ? (
           <>
             <label>
               SmartClamp
               <select
                 className="input"
-                value={selected || data.devices[0].id}
+                value={chosenId}
                 onChange={(e) => setSelected(e.target.value)}
               >
                 {data.devices.map((d: any) => (
@@ -75,8 +81,9 @@ export default function Page() {
                 ))}
               </select>
             </label>
-            <SupplyHistory deviceId={selected || data.devices[0].id}/>
-            <Readings key={selected || data.devices[0].id} id={selected || data.devices[0].id} />
+            <SupplyHistory deviceId={chosenId}/>
+            <UsageComparison deviceId={chosenId}/>
+            {windowReady&&<Readings key={chosenId} id={chosenId} initialRange={linkedWindow&&linkedWindow.deviceId===chosenId?{from_ms:linkedWindow.from_ms,to_ms:linkedWindow.to_ms}:{}} />}
             <div className="resource-actions"><a className="btn btn-secondary" href="/reports">Create a signed report or CSV export</a></div>
           </>
         ) : (
@@ -87,7 +94,7 @@ export default function Page() {
             </a>
           </div>
         )
-      }
+      }}
     </RecordWorkspace>
   );
 }
