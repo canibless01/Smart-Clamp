@@ -39,7 +39,8 @@ class CloudAgent {
   // Reserve a bounded journal. Full means no silent eviction or invented cloud ACK.
   File dir=LittleFS.open("/queue");unsigned count=0;for(File f=dir.openNextFile();f;f=dir.openNextFile())if(!f.isDirectory())++count;
   if(count>=128 || LittleFS.totalBytes()-LittleFS.usedBytes()<32768)return false;
-  return writeAtomic("/queue/"+name+".json",signJson(p.as<JsonVariantConst>(),telemetry_,id_,epoch_));
+  const auto bytes=signJson(p.as<JsonVariantConst>(),telemetry_,id_,epoch_);if(bytes.empty())return false;
+  return writeAtomic("/queue/"+name+".json",bytes);
  }
  int request(const char* path,const std::string& body,std::string& response){
   WiFiClientSecure tls;tls.setCACert(ca_.c_str());HTTPClient http;

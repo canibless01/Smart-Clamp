@@ -40,25 +40,52 @@ inline bool decode64(const std::string& encoded,std::string& out,bool url=true){
  for(char c:encoded){if(c=='='&&!url){pad=true;continue;}if(pad)return false;auto index=alphabet.find(c);if(index==std::string::npos)return false;bits=(bits<<6)|static_cast<uint32_t>(index);held+=6;if(held>=8){held-=8;out+=static_cast<char>((bits>>held)&255);}}
  return held<6 && (held==0 || (bits&((1u<<held)-1))==0);
 }
-// Canonical protocol bytes: sorted object keys, compact ASCII-safe provisioned fields,
-// integer values only. Dynamic incoming strings are never reserialized before HMAC.
+// Canonical SC1 bytes match Python ensure_ascii=True; invalid strings/floats fail closed.
+inline std::string canonicalString(const std::string& value){
+ std::string out="\"";const char* digits="0123456789abcdef";
+ auto unicode=[&](uint32_t cp){out+="\\u";for(int shift=12;shift>=0;shift-=4)out+=digits[(cp>>shift)&15];};
+ for(size_t i=0;i<value.size();){
+  const auto first=static_cast<unsigned char>(value[i++]);uint32_t cp=first;
+  if(first>=128){unsigned remaining=0;uint32_t minimum=0;
+   if(first>=0xc2&&first<=0xdf){remaining=1;cp=first&31;minimum=0x80;}
+   else if(first>=0xe0&&first<=0xef){remaining=2;cp=first&15;minimum=0x800;}
+   else if(first>=0xf0&&first<=0xf4){remaining=3;cp=first&7;minimum=0x10000;}
+   else return {};
+   if(i+remaining>value.size())return {};
+   while(remaining--){const auto next=static_cast<unsigned char>(value[i++]);if((next&0xc0)!=0x80)return {};cp=(cp<<6)|(next&63);}
+   if(cp<minimum||cp>0x10ffff||(cp>=0xd800&&cp<=0xdfff))return {};
+  }
+  if(cp=='"')out+="\\\"";else if(cp=='\\')out+="\\\\";
+  else if(cp=='\b')out+="\\b";else if(cp=='\f')out+="\\f";else if(cp=='\n')out+="\\n";else if(cp=='\r')out+="\\r";else if(cp=='\t')out+="\\t";
+  else if(cp<32||cp>=127){if(cp<=0xffff)unicode(cp);else{cp-=0x10000;unicode(0xd800+(cp>>10));unicode(0xdc00+(cp&1023));}}
+  else out+=static_cast<char>(cp);
+ }
+ return out+'"';
+}
 inline std::string canonicalJson(JsonVariantConst v){
  if(v.is<JsonObjectConst>()){
-  std::vector<std::string> keys;for(JsonPairConst p:v.as<JsonObjectConst>())keys.emplace_back(p.key().c_str());std::sort(keys.begin(),keys.end());
-  std::string out="{";for(auto& key:keys){if(out.size()>1)out+=',';std::string encoded;DynamicJsonDocument stringDoc(key.size()*2+64);stringDoc.set(key);serializeJson(stringDoc,encoded);out+=encoded;out+=':';out+=canonicalJson(v[key]);}return out+"}";
+  std::vector<std::string> keys;for(JsonPairConst pair:v.as<JsonObjectConst>()){const auto key=pair.key();if(std::strlen(key.c_str())!=key.size())return {};keys.emplace_back(key.c_str(),key.size());}std::sort(keys.begin(),keys.end());
+  std::string out="{";for(const auto& key:keys){const auto name=canonicalString(key),value=canonicalJson(v[key]);if(name.empty()||value.empty())return {};if(out.size()>1)out+=',';out+=name+':'+value;}return out+"}";
  }
- if(v.is<JsonArrayConst>()){std::string out="[";for(JsonVariantConst item:v.as<JsonArrayConst>()){if(out.size()>1)out+=',';out+=canonicalJson(item);}return out+"]";}
- std::string out;serializeJson(v,out);return out;
+ if(v.is<JsonArrayConst>()){std::string out="[";for(JsonVariantConst item:v.as<JsonArrayConst>()){const auto value=canonicalJson(item);if(value.empty())return {};if(out.size()>1)out+=',';out+=value;}return out+"]";}
+ if(v.isNull())return "null";
+ if(v.is<bool>())return v.as<bool>()?"true":"false";
+ if(v.is<int64_t>())return std::to_string(v.as<int64_t>());
+ if(v.is<uint64_t>())return std::to_string(v.as<uint64_t>());
+ if(v.is<const char*>()){const auto value=v.as<JsonString>();return canonicalString(std::string(value.c_str(),value.size()));}
+ return {}; // Signed floating-point values are forbidden by SC1.
 }
 inline std::string signJson(JsonVariantConst payload,const std::array<uint8_t,32>& key,const std::string& device,unsigned epoch){
- const auto encoded=base64url(canonicalJson(payload));const auto signature=envelopeSignature(key,device,epoch,encoded);
+ if(!epoch||!payload.is<JsonObjectConst>()||payload["device_id"].as<std::string>()!=device||!payload["key_epoch"].is<unsigned>()||payload["key_epoch"].as<unsigned>()!=epoch)return {};
+ const auto bytes=canonicalJson(payload);if(bytes.empty()||bytes.size()>8192)return {};
+ const auto encoded=base64url(bytes);const auto signature=envelopeSignature(key,device,epoch,encoded);
  DynamicJsonDocument doc(16000);doc["device_id"]=device;doc["key_epoch"]=epoch;doc["payload_b64"]=encoded;doc["signature"]=signature;std::string out;serializeJson(doc,out);return out;
 }
 inline bool verifyJson(JsonVariantConst envelope,const std::array<uint8_t,32>& key,const std::string& device,unsigned epoch,JsonDocument& payload){
- if(!envelope.is<JsonObjectConst>()||envelope.size()!=4||envelope["device_id"].as<std::string>()!=device||envelope["key_epoch"].as<unsigned>()!=epoch)return false;
+ if(!envelope.is<JsonObjectConst>()||envelope.size()!=4||!epoch||!envelope["key_epoch"].is<unsigned>()||envelope["device_id"].as<std::string>()!=device||envelope["key_epoch"].as<unsigned>()!=epoch)return false;
  const auto encoded=envelope["payload_b64"].as<std::string>();if(encoded.size()>10924)return false;
  if(!equalSignature(envelopeSignature(key,device,epoch,encoded),envelope["signature"].as<std::string>()))return false;
- std::string bytes;if(!decode64(encoded,bytes)||bytes.size()>8192||deserializeJson(payload,bytes))return false;
+ std::string bytes;if(!decode64(encoded,bytes)||bytes.size()>8192||deserializeJson(payload,bytes)||canonicalJson(payload.as<JsonVariantConst>())!=bytes)return false;
  return payload["device_id"].as<std::string>()==device&&payload["key_epoch"].as<unsigned>()==epoch;
 }
 inline bool verifyManifest(JsonVariantConst manifest,const std::string& signature,const std::string& publicPem){

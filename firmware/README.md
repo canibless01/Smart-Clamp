@@ -67,3 +67,7 @@ This is a tested portable engine, not an executable production feature yet. The 
 ## NodeMCU signed channel declaration
 
 The separate prototype_nodemcu target queues a versioned signed current/heartbeat manifest before new telemetry. It does not declare V/W/kWh or physical relay feedback. Local calibration is not cloud qualification. Measurements still require recent signed commissioning permission and a fresh calibrated sample. `channel_manifest_version` is a positive integer in the private config; bump it when declaration/calibration content changes. Production ESP32 hardware adapter integration remains unfinished.
+
+## Canonical message compatibility
+
+SC1 uses sorted compact JSON with ASCII escapes and integer numeric units. The shared firmware encoder now supports valid UTF-8 text using the same Unicode escapes as Python; floating-point values, invalid UTF-8, oversized payloads and identity mismatches cannot be signed. Receivers reject noncanonical or duplicate-key JSON even when its HMAC is valid. Enqueue refuses an empty signing result. C++/Python wire tests include Unicode keys, Nigerian text, emoji and all ASCII control values. Previously stored invalid packets are not silently rewritten or deleted; any pre-release journal recovery needs explicit evidence-preserving handling.

@@ -26,7 +26,8 @@ void identity(JsonDocument& p,const char* kind){p["kind"]=kind;p["device_id"]=id
 bool enqueue(JsonDocument& p){
  unsigned count=0;auto dir=LittleFS.openDir("/queue");while(dir.next())++count;
  FSInfo info;LittleFS.info(info);if(count>=64||info.totalBytes-info.usedBytes<16384){relayOff();return false;}
- return atomic(String("/queue/")+boot.c_str()+"-"+String(static_cast<unsigned long>(sequence))+".json",sc::signJson(p.as<JsonVariantConst>(),telemetry,id,epoch));
+ const auto bytes=sc::signJson(p.as<JsonVariantConst>(),telemetry,id,epoch);if(bytes.empty())return false;
+ return atomic(String("/queue/")+boot.c_str()+"-"+String(static_cast<unsigned long>(sequence))+".json",bytes);
 }
 int request(const char* path,const std::string& body,std::string& reply){
  if(outputOn)return -1; // No blocking TLS while the bounded bench output is active.
