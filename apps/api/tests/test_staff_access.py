@@ -24,6 +24,15 @@ class StaffAccess(LiveIntegration):
     with self.assertRaises(DomainError) as error:change_role(c,owner['id'],owner['id'],'internal_superadmin','homeowner','Cannot remove only administrator.')
     self.assertEqual(error.exception.code,'last_admin')
    finally:save.rollback()
+ def test_signed_measurement_authorization_tracks_commissioning(self):
+  from app.protocol import verify
+  owner=self.user('homeowner');d=self.provision(owner)
+  def permission():
+   r=self.client.post('/api/v1/device/poll',json=self.envelope(d,'poll',max_commands=1,board='nodemcuv2',ota_supported=False));self.assertEqual(r.status_code,200,r.json)
+   return verify(r.json['signed_time'],d['command_key'])['measurements_authorized']
+  self.assertTrue(permission())
+  with self.app.app_context(),transaction() as c:query(c,"UPDATE devices SET install_state='provisioned',calibration_status='uncalibrated' WHERE id=:id",id=d['id'])
+  self.assertFalse(permission())
  def test_refresh_iat_cannot_replace_recent_actual_sign_in(self):
   now=int(time.time())
   def token(amr):return 'header.'+base64.urlsafe_b64encode(json.dumps({'iat':now,'amr':amr}).encode()).decode().rstrip('=')+'.signature'

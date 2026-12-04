@@ -99,7 +99,7 @@ def poll():
         iid,ack,duplicate=inbox(c,d,p)
         query(c,"UPDATE commands SET status='expired' WHERE device_id=:id AND expires_at<=now() AND status IN('pending','pending_delivery')",id=d['id'])
         commands=rows(c,"SELECT signed_envelope FROM commands WHERE device_id=:id AND key_epoch=:epoch AND config_epoch=:config AND policy_epoch=:policy AND expires_at>now() AND status IN('pending','pending_delivery') ORDER BY seq LIMIT :maximum",id=d['id'],epoch=d['key_epoch'],config=d['config_epoch'],policy=d['policy_epoch'],maximum=maximum)
-        time_payload={'kind':'time','device_id':str(d['id']),'key_epoch':d['key_epoch'],'config_epoch':d['config_epoch'],'policy_epoch':d['policy_epoch'],'issued_at_s':int(datetime.now(timezone.utc).timestamp()),'request_boot_id':p['boot_id'],'request_seq':p['seq']}
+        time_payload={'kind':'time','device_id':str(d['id']),'key_epoch':d['key_epoch'],'config_epoch':d['config_epoch'],'policy_epoch':d['policy_epoch'],'issued_at_s':int(datetime.now(timezone.utc).timestamp()),'request_boot_id':p['boot_id'],'request_seq':p['seq'],'measurements_authorized':d['install_state']=='commissioned' and d['calibration_status']=='qualified'}
         signed_time=sign(time_payload,credential(c,d['id'],d['key_epoch'],'command'))
         from .firmware import offer
         firmware=offer(c,d,p) if p.get('board','esp32dev')=='esp32dev' and p.get('ota_supported',True) is True else None

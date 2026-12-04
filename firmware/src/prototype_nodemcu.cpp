@@ -13,6 +13,7 @@ namespace {
 DynamicJsonDocument cfg(6144);std::array<uint8_t,32> telemetry{},commandKey{};
 std::string id,origin,ca,boot,profile;unsigned epoch=1,configEpoch=1;uint64_t sequence=0,commandSequence=0,clockFloor=0;
 uint32_t lastSample=0,lastPublish=0,lastNetwork=0,onStarted=0,measuredUptime=0;uint64_t measuredUtc=0;bool measuredTrusted=false;uint64_t anchor=0;uint32_t anchorMs=0;
+bool measurementsAuthorized=false;uint32_t authorizationAt=0;
 bool ready=false,trusted=false,outputOn=false,activeLow=true,adcVerified=false;double gain=0,currentLimit=0;
 sc::CurrentSampler sampler;sc::CurrentWindow latest;
 uint64_t utcMs(){return trusted?anchor+static_cast<uint32_t>(millis()-anchorMs):0;}
@@ -51,6 +52,7 @@ void poll(){
  if(time["kind"]!="time"||time["request_boot_id"].as<std::string>()!=boot||time["request_seq"].as<uint64_t>()!=pollSeq||time["config_epoch"].as<unsigned>()!=configEpoch||seconds<clockFloor)return;
  DynamicJsonDocument state(512);state["command_seq"]=commandSequence;state["clock_floor"]=seconds;
  if(!atomic("/state.json",sc::canonicalJson(state.as<JsonVariantConst>()),true))return;
+ measurementsAuthorized=time["measurements_authorized"].is<bool>()&&time["measurements_authorized"].as<bool>();authorizationAt=millis();
  clockFloor=seconds;anchor=seconds*1000;anchorMs=millis();trusted=true;timeval now{static_cast<time_t>(seconds),0};settimeofday(&now,nullptr);
  for(JsonVariantConst envelope:reply["commands"].as<JsonArrayConst>()){
   DynamicJsonDocument c(2048);if(!sc::verifyJson(envelope,commandKey,id,epoch,c)||c["kind"]!="relay_command")continue;
@@ -66,10 +68,11 @@ void poll(){
  }
 }
 void publish(){
- DynamicJsonDocument p(2048);identity(p,latest.calibrated?"telemetry":"heartbeat");p["role"]=profile;p["quality"]=latest.calibrated?"valid":"uncalibrated";
- auto metrics=p.createNestedObject("metrics");if(latest.calibrated)metrics["current_ma"]=static_cast<int64_t>(std::llround(latest.amps*1000));
- if(latest.calibrated){p["uptime_ms"]=measuredUptime;p["clock_quality"]=measuredTrusted?"trusted":"unknown";if(measuredTrusted)p["occurred_at_ms"]=measuredUtc;else p["occurred_at_ms"]=nullptr;}
- auto diagnostics=p.createNestedObject("diagnostics");diagnostics["adc_input_verified"]=adcVerified;diagnostics["calibrated"]=latest.calibrated;diagnostics["waveform_valid"]=latest.waveformValid;if(latest.complete)diagnostics["adc_rms_counts"]=latest.adcRms;else diagnostics["adc_rms_counts"]=nullptr;diagnostics["contact_feedback"]=false;
+ const bool reportMeasurement=latest.calibrated&&measurementsAuthorized&&static_cast<uint32_t>(millis()-authorizationAt)<60000&&static_cast<uint32_t>(millis()-measuredUptime)<1500;
+ DynamicJsonDocument p(2048);identity(p,reportMeasurement?"telemetry":"heartbeat");p["role"]=profile;p["quality"]=latest.calibrated?"valid":"uncalibrated";
+ auto metrics=p.createNestedObject("metrics");if(reportMeasurement)metrics["current_ma"]=static_cast<int64_t>(std::llround(latest.amps*1000));
+ if(reportMeasurement){p["uptime_ms"]=measuredUptime;p["clock_quality"]=measuredTrusted?"trusted":"unknown";if(measuredTrusted)p["occurred_at_ms"]=measuredUtc;else p["occurred_at_ms"]=nullptr;}
+ auto diagnostics=p.createNestedObject("diagnostics");diagnostics["adc_input_verified"]=adcVerified;diagnostics["calibrated"]=latest.calibrated;diagnostics["waveform_valid"]=latest.waveformValid;if(latest.complete)diagnostics["adc_rms_counts"]=latest.adcRms;else diagnostics["adc_rms_counts"]=nullptr;diagnostics["contact_feedback"]=false;diagnostics["measurements_authorized"]=reportMeasurement;
  enqueue(p);
  Serial.printf("ADC RMS %.3f counts; calibrated=%s; ",latest.adcRms,latest.calibrated?"yes":"no");if(latest.calibrated)Serial.printf("current %.3f A\n",latest.amps);else Serial.println("current unavailable");
 }

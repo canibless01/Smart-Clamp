@@ -52,3 +52,7 @@ Routine confirmations now offer Dismiss. Warning/danger alerts retain Acknowledg
 ## Other-chat live findings supplied by owner
 
 122 application tables with RLS, 42 enabled expected triggers, 615 validated constraints and 202 valid unique indexes were reported. Browser own-row tests and sequence privilege checks passed. These are owner-supplied catalog results, not a new live receipt from this chat. The reported future-sequence default grants from supabase_admin still need targeted review. SMTP, Google/phone setup, Site URL/redirect configuration, deployed TLS, workers and real sign-in/provider tests remain unverified. No migration was added by this UI/admin/prototype checkpoint; reconcile all current migration hashes rather than inferring migration completeness from table counts.
+
+## Commissioning handshake update
+
+The signed poll time response now includes `measurements_authorized`, derived from the stored commissioned/qualified state. The NodeMCU requires a verified affirmative response less than 60 seconds old and a calibrated sample less than 1.5 seconds old before publishing telemetry. Missing, expired or negative authorization leaves heartbeats/diagnostics available without converting them into accepted meter readings. This avoids generating premature telemetry that would block the durable upload queue. It does not grant commissioning or bypass server-side checks. Previously queued readings are not silently deleted if qualification is later revoked.

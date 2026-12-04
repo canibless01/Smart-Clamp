@@ -39,3 +39,7 @@ The present agent's health checks cover the commissioning transport/storage, not
 ## Software checks
 
 `bash tools/verify.sh` covers policy, crypto, bounded link frames/reassembly and latching-driver state logic. After the PlatformIO `house_full` build installs pinned ArduinoJson, run `python tools/test_firmware_wire.py` to compile the actual firmware JSON/HMAC/RSA implementation against independent Python-generated vectors. API integration covers canary gating, download scoping, pause/resume, staged versus new boot, failure pause and downgrade rejection. Browser integration uploads the actual built ESP32 binary; it must remain pending when no device is connected.
+
+### NodeMCU bench exception
+
+Use the separate prototype_nodemcu environment and matching private board configuration for the A0/D1 prototype. It does not accept OTA offers or verify/install ESP32 binaries; initial updates are wired. Local ADC calibration does not grant cloud commissioning. The signed poll response authorizes measurements only for commissioned, qualified devices; otherwise it continues heartbeats/diagnostics. Production ESP32 OTA remains separately gated and physically unqualified.
