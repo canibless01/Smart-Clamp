@@ -2,7 +2,7 @@
 import PowerControlPanel from "./PowerControlPanel";
 import {useWorkspaceLive} from "./WorkspaceLiveProvider";
 import { hasSession } from "@/lib/session";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import AppShell from "./AppShell";
 import {ElectricalGauge,ElectricalTrends,SupplyFlow,RelayDial} from './EnergyInstruments';
 import UsageChart from "./UsageChart";
@@ -19,25 +19,30 @@ export default function OverviewDashboard({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [auth, setAuth] = useState(false);
+  const activeRequest = useRef<AbortController|null>(null);
+  const accessBlocked = useRef(false);
   const load = useCallback(async (quiet=false) => {
+    activeRequest.current?.abort();
+    const controller = new AbortController();
+    activeRequest.current = controller;
     if(!quiet)setLoading(true);
     setError("");
     if (!hasSession()) {
-      setAuth(true);
-      setLoading(false);
+      accessBlocked.current = true; setData(null); setAuth(true); setLoading(false);
+      activeRequest.current = null;
       return;
     }
     try {
       setAuth(false);
-      setData(await apiFetch(`/dashboard/${role}`));
-    } catch (e) {
-      setError(
-        e instanceof Error
-          ? e.message
-          : "We couldn’t load your overview. Please try again.",
-      );
+      const next = await apiFetch(`/dashboard/${role}`, {signal: controller.signal});
+      if(!controller.signal.aborted){accessBlocked.current=false;setData(next);}
+    } catch (e: any) {
+      if(!controller.signal.aborted){
+        if([401,403,404].includes(e?.status)){accessBlocked.current=true;setData(null);}
+        setError(e instanceof Error ? e.message : "We couldn’t load your overview. Please try again.");
+      }
     } finally {
-      if(!quiet)setLoading(false);
+      if(activeRequest.current===controller){activeRequest.current=null;if(!quiet)setLoading(false);}
     }
   }, [role]);
   useEffect(() => {
@@ -45,17 +50,15 @@ export default function OverviewDashboard({
 
     const refreshed = () => void load();
     window.addEventListener("smartclamp:session-updated", refreshed);
-    return () => {window.removeEventListener("smartclamp:session-updated", refreshed);};
+    return () => {activeRequest.current?.abort();activeRequest.current=null;window.removeEventListener("smartclamp:session-updated", refreshed);};
   }, [load]);
-  useEffect(()=>{if(live.snapshot?.context.authorized_context?.role===role){setData(live.snapshot.context);setLoading(false);}},[live.snapshot,role]);
+  useEffect(()=>{if(!activeRequest.current&&!accessBlocked.current&&live.snapshot?.context.authorized_context?.role===role){setData(live.snapshot.context);setLoading(false);}},[live.snapshot,role]);
   const device = data?.devices?.[0];
   const measured = device?.measurement;
   const wallet = device?.wallet;
   const observed = measured?.observed_at;
-  const fresh =
-    observed &&
-    Number.isFinite(Date.parse(observed)) &&
-    Date.now() - Date.parse(observed) >= 0 && Date.now() - Date.parse(observed) < 180000;
+  const observedMs = typeof observed === 'string' ? Date.parse(observed) : NaN;
+  const fresh = Number.isFinite(observedMs) && Date.now() - observedMs >= 0 && Date.now() - observedMs < 180000;
   const readingStatus=!fresh?'stale':measured?.quality!=='valid'||device?.electrical?.clock_quality!=='trusted'?'Unverified reading':'fresh';
   const watts = measured?.value ?? data?.live_watts ?? null;
   const relay = device?.relay;
@@ -106,8 +109,7 @@ export default function OverviewDashboard({
         <>
           {error && (
             <div className="error-panel" role="alert">
-              We couldn’t update your overview. Check your connection and try
-              Refresh. {data ? "Existing values may be out of date." : ""}
+              {accessBlocked.current ? "Your overview is unavailable for this account. Refresh after your access has been restored." : "We couldn’t update your overview. Check your connection and try Refresh."} {data ? "Existing values may be out of date." : ""}
             </div>
           )}
           {loading && !data ? (
@@ -143,9 +145,9 @@ export default function OverviewDashboard({
                   <div className="overview-note">
                     <Icon name="history" size={17} />
                     <span>
-                      {observed
-                        ? "These are last-recorded values, not confirmed live readings."
-                        : "The connected API has not supplied device observation times. These values are unconfirmed."}
+                      {Number.isFinite(observedMs)
+                        ? <>Last reported observation: <time dateTime={observed}>{new Date(observedMs).toLocaleString('en-NG',{timeZone:'Africa/Lagos'})} (Lagos)</time>. These values are not confirmed live readings.{device?.electrical?.clock_quality!=='trusted'?' The device timestamp is unverified.':''}</>
+                        : "The connected API has not supplied a valid observation time. These values are unconfirmed."}
                     </span>
                   </div>
                 )}
