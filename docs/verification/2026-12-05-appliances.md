@@ -50,3 +50,5 @@ Changed files in this checkpoint:
 - `tools/tests/test_check_config.py`
 
 Screens touched: customer Settings discovery, new private appliance page, shared electrical-event guidance actions, staff Business settings guidance editor. Other public, demo, usage, control, wallet, landlord, staff and installer screens retain the approved UI because this requirement does not require their redesign. Pitch screenshots are unchanged and remain in the separate pitch folder.
+
+Register consistency follow-up: the JSON source still had the old D05/P03/F07 statuses even though the detailed handoff had their newer evidence. Those three rows are now reconciled, and a tools test checks every requirement status and published count against the curated source. Totals remain66/85/1/36. Tools now21 tests,19 passed, two credential-dependent skips. Changed additionally: `tools/tests/test_build_register.py`.
