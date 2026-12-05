@@ -1,5 +1,6 @@
 "use client";
 import {historyWindow,type HistoryWindow} from "@/lib/history-window";
+import {historyChannels} from "@/lib/history-channels";
 import UsageComparison from "@/components/UsageComparison";
 import SupplyHistory from "@/components/SupplyHistory";
 import {useWorkspaceLive} from "@/components/WorkspaceLiveProvider";
@@ -7,13 +8,13 @@ import {ElectricalTrends} from '@/components/EnergyInstruments';
 import { useState, useEffect } from "react";
 import RecordWorkspace, { RecordTable } from "@/components/RecordWorkspace";
 import { apiFetch, formatKwh } from "@/lib/api";
-function Readings({ id,initialRange={} }: { id: string;initialRange?:{from_ms?:number;to_ms?:number} }) {
+function Readings({ id,manifest,initialRange={} }: { id: string;manifest:unknown;initialRange?:{from_ms?:number;to_ms?:number} }) {
   const live=useWorkspaceLive(),observation=live.snapshot?.context.devices?.find((device:any)=>device.id===id)?.measurement;
   const [items,setItems]=useState<any[]>([]),[error,setError]=useState(''),[loading,setLoading]=useState(true);
   const [start,setStart]=useState(''),[end,setEnd]=useState(''),[range,setRange]=useState<{from_ms?:number;to_ms?:number}>(initialRange);
   const [cursors,setCursors]=useState<(string|null)[]>([null]),[pageIndex,setPageIndex]=useState(0),[next,setNext]=useState<string|null>(null),[refresh,setRefresh]=useState(0);
   const changeKey=pageIndex===0&&range.from_ms===undefined&&observation?String(observation.observed_at)+'|'+String(observation.value)+'|'+String(observation.quality):'';
-  const cursor=cursors[pageIndex];
+  const cursor=cursors[pageIndex],channelView=historyChannels(manifest,items);
   useEffect(()=>{
     const controller=new AbortController();setLoading(true);setError('');
     const query=new URLSearchParams({limit:'100'});
@@ -27,7 +28,7 @@ function Readings({ id,initialRange={} }: { id: string;initialRange?:{from_ms?:n
     if(!Number.isFinite(from)||!Number.isFinite(to)||from>=to){setError('Choose a start date before the exclusive end date.');return;}
     setCursors([null]);setPageIndex(0);setRange({from_ms:from,to_ms:to});
   }
-  return <section className="card" aria-labelledby="measurement-history-heading">
+  return <section className="card history-readings" aria-labelledby="measurement-history-heading">
     <h2 id="measurement-history-heading">Electrical readings</h2>
     {range.from_ms!==undefined&&<p role="status">Selected window: {new Date(range.from_ms).toLocaleString('en-NG',{timeZone:'Africa/Lagos'})} – {new Date(range.to_ms!).toLocaleString('en-NG',{timeZone:'Africa/Lagos'})} (Lagos, end exclusive). Access is checked again when loading readings.</p>}
     <form className="form-grid" onSubmit={apply}>
@@ -37,11 +38,13 @@ function Readings({ id,initialRange={} }: { id: string;initialRange?:{from_ms?:n
     </form>
     {error&&<p role="alert">{error}</p>}
     {loading?<p role="status">Loading measurements…</p>:!error&&<>
-      <ElectricalTrends key={id+':'+(cursor??'first')+':'+String(range.from_ms)} zoomable samples={items.filter(r=>r.occurred_at_ms!=null).slice().reverse().map(r=>({at:r.occurred_at_ms,voltage:r.quality==='valid'&&r.clock_quality==='trusted'&&r.voltage_mv!=null?r.voltage_mv/1000:null,current:r.quality==='valid'&&r.clock_quality==='trusted'&&r.current_ma!=null?r.current_ma/1000:null,power:r.quality==='valid'&&r.clock_quality==='trusted'&&r.real_power_mw!=null?r.real_power_mw/1000:null}))}/>
+      {channelView.metrics.length>0?<ElectricalTrends key={id+':'+(cursor??'first')+':'+String(range.from_ms)} zoomable metrics={channelView.metrics} samples={items.filter(r=>r.occurred_at_ms!=null).slice().reverse().map(r=>({at:r.occurred_at_ms,voltage:r.quality==='valid'&&r.clock_quality==='trusted'&&r.voltage_mv!=null?r.voltage_mv/1000:null,current:r.quality==='valid'&&r.clock_quality==='trusted'&&r.current_ma!=null?r.current_ma/1000:null,power:r.quality==='valid'&&r.clock_quality==='trusted'&&r.real_power_mw!=null?r.real_power_mw/1000:null}))}/>:<p>No electrical trend channels are declared or recorded on this page.</p>}
       <details className="instrument-data"><summary>Measurement records</summary><RecordTable items={items} columns={[
         {key:'occurred_at_ms',label:'Time (Lagos)',render:r=>r.occurred_at_ms==null?'Unknown':new Date(r.occurred_at_ms).toLocaleString('en-NG',{timeZone:'Africa/Lagos'})},
-        {key:'real_power_mw',label:'Measured power',render:r=>r.real_power_mw==null?'Unavailable':`${r.real_power_mw/1000} W`},
-        {key:'import_mwh',label:'Cumulative import',render:r=>r.import_mwh==null?'Unavailable':formatKwh(r.import_mwh)},
+        ...(channelView.fields.includes('voltage_mv')?[{key:'voltage_mv',label:'Voltage',render:(r:any)=>r.voltage_mv==null?'Unavailable':`${r.voltage_mv/1000} V`}]:[]),
+        ...(channelView.fields.includes('current_ma')?[{key:'current_ma',label:'Current',render:(r:any)=>r.current_ma==null?'Unavailable':`${r.current_ma/1000} A`}]:[]),
+        ...(channelView.fields.includes('real_power_mw')?[{key:'real_power_mw',label:'Measured power',render:(r:any)=>r.real_power_mw==null?'Unavailable':`${r.real_power_mw/1000} W`}]:[]),
+        ...(channelView.fields.includes('import_mwh')?[{key:'import_mwh',label:'Cumulative import',render:(r:any)=>r.import_mwh==null?'Unavailable':formatKwh(r.import_mwh)}]:[]),
         {key:'quality',label:'Quality'},{key:'clock_quality',label:'Clock confidence'}
       ]}/></details>
       <p role="status">Page {pageIndex+1} · {items.length} observations. Charts show this page only. Cumulative counters are not period totals; missing intervals remain unknown.{range.from_ms!==undefined?' Records with unknown timestamps cannot be assigned to these dates.':''}</p>
@@ -64,7 +67,8 @@ export default function Page() {
       endpoint="/users/me/context"
     >
       {(data) => {
-        const chosenId=data.devices.find((d:any)=>d.id===selected)?.id??data.devices[0]?.id;
+        const chosen=data.devices.find((d:any)=>d.id===selected)??data.devices[0];
+        const chosenId=chosen?.id,channels=historyChannels(chosen?.channel_manifest,[]);
         return data.devices.length ? (
           <>
             <label>
@@ -81,9 +85,10 @@ export default function Page() {
                 ))}
               </select>
             </label>
+            {!channels.known?<p className="quiet-note">This device has not supplied a channel declaration. Unavailable values do not establish which sensors are fitted.</p>:channels.missing.length>0&&<p className="quiet-note">The latest device declaration does not include {channels.missing.join(', ')}. Earlier readings may come from a different configuration; a declaration does not prove calibration or present operation.</p>}
             <SupplyHistory deviceId={chosenId}/>
             <UsageComparison deviceId={chosenId}/>
-            {windowReady&&<Readings key={chosenId} id={chosenId} initialRange={linkedWindow&&linkedWindow.deviceId===chosenId?{from_ms:linkedWindow.from_ms,to_ms:linkedWindow.to_ms}:{}} />}
+            {windowReady&&<Readings key={chosenId} id={chosenId} manifest={chosen?.channel_manifest} initialRange={linkedWindow&&linkedWindow.deviceId===chosenId?{from_ms:linkedWindow.from_ms,to_ms:linkedWindow.to_ms}:{}} />}
             <div className="resource-actions"><a className="btn btn-secondary" href="/reports">Create a signed report or CSV export</a></div>
           </>
         ) : (

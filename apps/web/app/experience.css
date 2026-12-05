@@ -76,6 +76,9 @@ legend{max-inline-size:100%;white-space:normal;overflow-wrap:anywhere}
  .demo-main{padding-bottom:calc(102px + env(safe-area-inset-bottom))}
 }
 
+.history-readings .trend-toolbar{flex-wrap:wrap}
+.history-readings .trend-ranges{flex-shrink:0}
+.history-readings .trend-ranges button{white-space:nowrap}
 .electrical-trends[data-metric-count="1"] .instrument-grid{grid-template-columns:1fr}
 @media(min-width:701px){.electrical-trends[data-metric-count="2"] .instrument-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
