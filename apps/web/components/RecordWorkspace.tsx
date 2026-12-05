@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import {useWorkspaceLive} from "./WorkspaceLiveProvider";
 import ShortId from "./ShortId";
 import AppShell from "./AppShell";
@@ -25,24 +25,38 @@ export default function RecordWorkspace({
   const [data, setData] = useState<any>(null),
     [loading, setLoading] = useState(true),
     [error, setError] = useState("");
-  const load = useCallback(async () => {
-    setLoading(true);
+  const activeRequest=useRef<AbortController|null>(null);
+  const load = useCallback(async (quiet=false) => {
+    if(quiet&&activeRequest.current)return;
+    activeRequest.current?.abort();
+    const controller=new AbortController();activeRequest.current=controller;
+    if(!quiet)setLoading(true);
     setError("");
     try {
-      setData(await apiFetch(endpoint));
+      const value=await apiFetch(endpoint,{signal:controller.signal});
+      if(!controller.signal.aborted)setData(value);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Unable to connect.");
-      setData(null);
+      if(!controller.signal.aborted){
+        setError(e instanceof Error ? e.message : "Unable to connect.");
+        setData(null);
+      }
     } finally {
-      setLoading(false);
+      if(activeRequest.current===controller){activeRequest.current=null;setLoading(false);}
     }
   }, [endpoint]);
   useEffect(() => {
     void load();
     const refreshed = () => void load();
     window.addEventListener("smartclamp:session-updated", refreshed);
-    return () => {window.removeEventListener("smartclamp:session-updated", refreshed);};
+    return () => {activeRequest.current?.abort();activeRequest.current=null;window.removeEventListener("smartclamp:session-updated", refreshed);};
   }, [load]);
+  useEffect(()=>{
+    if(!Number.isFinite(refreshSeconds)||refreshSeconds<=0)return;
+    const update=()=>{if(document.visibilityState==='visible')void load(true);};
+    const timer=setInterval(update,Math.max(1000,refreshSeconds*1000));
+    document.addEventListener('visibilitychange',update);
+    return()=>{clearInterval(timer);document.removeEventListener('visibilitychange',update);};
+  },[load,refreshSeconds]);
   useEffect(()=>{if(!live.snapshot)return;if(endpoint==='/users/me/context'){setData(live.snapshot.context);setLoading(false);}if(endpoint==='/alerts'){setData({items:live.snapshot.notifications});setLoading(false);}},[live.snapshot,endpoint]);
 
   return (

@@ -1,0 +1,96 @@
+{
+  "date": "2026-12-05",
+  "source_commit": "3dbdb56244086f8470ab0c253cae5c4161730025",
+  "route": "/demo",
+  "source": "Actual local browser screenshots; isolated QA sample data; no real charges or hardware actions.",
+  "slides": [
+    {
+      "title": "Power and credit, within reach",
+      "caption": "The daily actions come first: room power, remaining units and a direct top-up action.",
+      "images": [
+        "screenshots/01-daily-controls.png"
+      ],
+      "labels": []
+    },
+    {
+      "title": "See the electrical picture",
+      "caption": "Voltage, current and real-power instruments sit alongside their recorded trends.",
+      "images": [
+        "screenshots/02-electrical-monitoring.png"
+      ],
+      "labels": []
+    },
+    {
+      "title": "Know when supply is absent",
+      "caption": "Grid availability and relay position stay separate: an ON switch does not prove incoming supply.",
+      "images": [
+        "screenshots/03-supply-absent.png"
+      ],
+      "labels": []
+    },
+    {
+      "title": "Make voltage warnings visible",
+      "caption": "The walkthrough illustrates low and high voltage. Production protection limits require installation-specific configuration.",
+      "images": [
+        "screenshots/04a-low-voltage.png",
+        "screenshots/04b-high-voltage.png"
+      ],
+      "labels": [
+        "Low-voltage scenario",
+        "High-voltage scenario"
+      ]
+    },
+    {
+      "title": "Buy units for your own room",
+      "caption": "A tenant purchase credits the selected room; sharing a central meter does not require buying together.",
+      "images": [
+        "screenshots/05-individual-purchase.png"
+      ],
+      "labels": []
+    },
+    {
+      "title": "Share a new purchase when needed",
+      "caption": "Optional joint allocation divides the new purchase across rooms without moving existing balances.",
+      "images": [
+        "screenshots/06-joint-allocation.png"
+      ],
+      "labels": []
+    },
+    {
+      "title": "Monitor the building room by room",
+      "caption": "The landlord view compares room measurements without taking over tenant wallets or power controls.",
+      "images": [
+        "screenshots/07-landlord-rooms.png"
+      ],
+      "labels": []
+    },
+    {
+      "title": "Power requests stay pending",
+      "caption": "The walkthrough keeps the previous relay state while a request is waiting for feedback.",
+      "images": [
+        "screenshots/08a-control-pending.png"
+      ],
+      "labels": []
+    },
+    {
+      "title": "Feedback changes the displayed state",
+      "caption": "This screen uses explicit isolated-QA feedback; it is not a signed physical-device receipt.",
+      "images": [
+        "screenshots/08b-control-feedback.png"
+      ],
+      "labels": []
+    },
+    {
+      "title": "The same journey on mobile",
+      "caption": "Bottom navigation keeps daily actions available while users move between controls and measurements.",
+      "images": [
+        "screenshots/09a-mobile-actions.png",
+        "screenshots/09b-mobile-instruments.png"
+      ],
+      "labels": [
+        "Daily actions",
+        "Measurements"
+      ]
+    }
+  ]
+}
