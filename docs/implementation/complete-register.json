@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-04",
+  "updated": "2026-12-05",
   "scope_decision": "Focused electricity launch; retain deferred requirements without advertising them as launch-ready.",
   "areas": [
     {
@@ -144,7 +144,7 @@
     },
     {
       "id": "U",
-      "title": "Internal operations panels A–M",
+      "title": "Internal operations panels A\u2013M",
       "source": "AtoZ T; supplement 2.9",
       "scope": "Launch",
       "lane": "Core"
@@ -922,10 +922,10 @@
       "id": "G08",
       "area": "G",
       "feature": "Appliance inventory and sensitivity guidance",
-      "status": "Missing",
-      "evidence": "",
-      "remaining": "User appliance list, guidance rules and event-specific checklist; no appliance identification guessed.",
-      "settings": "Proposed: guidance classification rules",
+      "status": "Built",
+      "evidence": "apps/api/app/appliances.py; apps/api/app/appliance_model.py; apps/web/components/ApplianceInventory.tsx; apps/web/components/ApplianceGuidanceEditor.tsx; apps/api/tests/test_appliances.py; apps/web/tests/appliance-inventory.spec.ts",
+      "remaining": "Manual private inventory, optional nameplate/sensitivity, authorized device associations, version-safe CRUD and configured event/category checklists implemented. Publish reviewed manufacturer/installer guidance and perform live account acceptance. No measured appliance attribution or checklist-based protection clearing.",
+      "settings": "Current: appliances.guidance_rules; optional APPLIANCE_GUIDANCE_JSON",
       "source": "AtoZ C,D,4.1-4.3; supplement 2.7",
       "scope": "Launch",
       "lane": "Core"
@@ -1956,7 +1956,7 @@
       "feature": "Landlord audit/export and scoped usage reports",
       "status": "Partial",
       "evidence": "apps/api/app/reports.py; apps/api/app/live_resources.py",
-      "remaining": "Separate authorised aggregate reports from public sharing of a tenant’s private device report.",
+      "remaining": "Separate authorised aggregate reports from public sharing of a tenant\u2019s private device report.",
       "settings": "No business value introduced by this item.",
       "source": "AtoZ Q; supplement 2.10",
       "scope": "Launch",
@@ -2748,7 +2748,7 @@
       "feature": "External migrations and immutable checksums",
       "status": "Partial",
       "evidence": "tools/supabase_migrate.py; docs/deployment/SUPABASE-fmjzskjkvdbffwkiujnu.md",
-      "remaining": "Owner reports 001–039 externally verified. Pending development migrations stay local until one final bundle.",
+      "remaining": "Owner reports 001\u2013039 externally verified. Pending development migrations stay local until one final bundle.",
       "settings": "No business value introduced by this item.",
       "source": "AtoZ 1,9,14; supplement 0,2.14",
       "scope": "Launch",
@@ -2760,7 +2760,7 @@
       "feature": "Browser sequence privilege fix",
       "status": "Partial",
       "evidence": "database/migrations/042_revoke_browser_sequence_access.sql; apps/api/tests/test_sequence_security.py",
-      "remaining": "Locally tested; include in final consolidated migration, not the other chat’s conflicting draft 040.",
+      "remaining": "Locally tested; include in final consolidated migration, not the other chat\u2019s conflicting draft 040.",
       "settings": "No business value introduced by this item.",
       "source": "AtoZ 1,9,14; supplement 0,2.14",
       "scope": "Launch",

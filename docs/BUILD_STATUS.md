@@ -1,6 +1,6 @@
 # Complete SmartClamp build register
 
-Updated 2026-12-04 (Africa/Lagos). 224 curated requirements across A–Z. This is the authoritative current register; [historical status](BUILD_STATUS-HISTORY-2026-11-27.md) is retained separately.
+Updated 2026-12-05 (Africa/Lagos). 224 curated requirements across A–Z. This is the authoritative current register; [historical status](BUILD_STATUS-HISTORY-2026-11-27.md) is retained separately.
 
 The owner approved a focused electricity launch. Deferred requirements remain in this inventory, with flags off and no claim of launch availability. Preserve the approved light UI and familiar navigation. Status describes the named software path, not provider approval, certification, hardware qualification or live deployment.
 
@@ -12,7 +12,7 @@ The machine-readable source is [complete-register.json](implementation/complete-
 
 | Scope | Built | Partial | Stub | Missing | Total |
 |---|---:|---:|---:|---:|---:|
-| Launch | 63 | 86 | 1 | 38 | 188 |
+| Launch | 64 | 86 | 1 | 37 | 188 |
 | Deferred | 0 | 5 | 5 | 26 | 36 |
 
 Counts are an inventory, not a completion percentage. One missing physical adapter can block several otherwise implemented loops.
@@ -124,7 +124,7 @@ Source: AtoZ C,D,4.1-4.3; supplement 2.7.
 | G05 Low-voltage bounded override | Missing / Launch | No executable implementation identified. | Risk sheet, acknowledged appliance guidance, step-up, signed timebox and local expiry/hard-floor enforcement. | Proposed: approved override durations and hard floor; Core |
 | G06 High-voltage strict bounded override | Missing / Launch | No executable implementation identified. | Stronger warning/hold-or-type confirmation, approved hardware envelope, expiry/recovery and receipts. | Proposed: approved override policy; never arbitrary unsafe limits; Core |
 | G07 Current/power overload and spike policy | Partial / Launch | apps/api/app/device_experience.py; firmware/include/runtime.hpp | Qualified load thresholds/dwell and current/power trip receipts. | Proposed: install-specific current/power limits; Core |
-| G08 Appliance inventory and sensitivity guidance | Missing / Launch | No executable implementation identified. | User appliance list, guidance rules and event-specific checklist; no appliance identification guessed. | Proposed: guidance classification rules; Core |
+| G08 Appliance inventory and sensitivity guidance | Built / Launch | apps/api/app/appliances.py; apps/api/app/appliance_model.py; apps/web/components/ApplianceInventory.tsx; apps/web/components/ApplianceGuidanceEditor.tsx; apps/api/tests/test_appliances.py; apps/web/tests/appliance-inventory.spec.ts | Manual private inventory, optional nameplate/sensitivity, authorized device associations, version-safe CRUD and configured event/category checklists implemented. Publish reviewed manufacturer/installer guidance and perform live account acceptance. No measured appliance attribution or checklist-based protection clearing. | Current: appliances.guidance_rules; optional APPLIANCE_GUIDANCE_JSON; Core |
 | G09 Linked smart-plug turn-off action | Stub / Deferred | apps/web/app/settings/smart-devices/page.tsx | Partner adapter, consent, state receipts and actual accessory availability. | Proposed: plug provider flags; Core |
 ## H. Electricity wallet and payment lifecycle
 
@@ -404,11 +404,9 @@ Source: AtoZ 1,9,14; supplement 0,2.14.
 
 ## Current external and acceptance boundaries
 
-- Owner reports external migrations 001–039 verified with matching checksums. 039 hash: `80d823892481e1b2a3390c65d146e2f52d19c76ed7e22ad1a8de50170778b7e8`. The receipts are in the other chat’s checkout; this workspace has not read those files.
-- Development migrations 040–052 are local pending work for one final consolidated handoff. The other chat’s proposed sequence fix must not overwrite this branch’s existing 040 transport migration.
-- An earlier checkpoint reported Supabase project health HTTP 401; no fresh remote health observation was made in the December implementation batches. No callable Supabase connector or configured administrative/runtime credentials are exposed in this chat. No review accounts have been created here.
-- Live Auth findings relayed by the owner: email confirmation on; SMTP unset; Google and phone disabled; localhost Site URL; no redirect allowlist; JWT 3600s, refresh rotation enabled. Production API/worker/TLS and app-level checks remain unverified behind the protected preview.
-- Latest full API checkpoint: 124 tests run, one separate SMTP class skipped (123 passed). December targeted browser checks cover session inventory, refresh/throttle recovery, paged history and invited signup/profile completion. Earlier main browser suite passed 77/77; it has not been rerun in full after every December change. See dated verification documents for exact run boundaries.
-- Responsive checkpoint: clean 21-test matrix passed across 390/768/1440 (234 visits; guards/error states explicitly included). Functional browser run 52 passed plus two corrected fixture retries; Auth-only readiness profile tests passed 3/3. Live sign-in/provider acceptance remains unverified.
-- All six ESP profiles compiled in the automation checkpoint; native policy tests pass. This does not instantiate production sensing, actuation, BLE, GSM or local-link adapters.
-- Exact launch BOM/pin map is still requested. No new price, payout, loss-allocation policy or claimed certification is invented.
+- Local migrations are through057; see deployment/SQL-CHAT-CATCHUP-2026-12-04.md and deployment/migrations-through-057.json. Expected hashes are not a live deployment receipt. No appliance or schedule migration was added.
+- The owner relayed live catalog/RLS checks from the SQL chat. This chat has not independently verified all current live hashes, runtime credentials, provider sign-in or deployed database TLS. Auth provider/origin configuration and protected-preview application checks remain outstanding.
+- Latest local full API checkpoint:167 tests,166 passed and one dedicated SMTP skip. Tools:20 tests,18 passed and two credential-dependent skips. Customer/staff appliance browser contracts, schedule preview and responsive checks passed; see verification/2026-12-05-appliances.md. These are isolated local checks, not live provider or hardware acceptance.
+- The separate pitch folder contains ten actual-browser sample-data screenshot slides and a16:9 PDF; isolation labels remain visible. No real charges or hardware actions are claimed.
+- Firmware compilation/native policy tests do not prove production sensing, actuation feedback, BLE, GSM or local-link adapters. Production BOM/driver/feedback/modem details remain requested. Missing measurements remain unknown.
+- Preserve configured business values, signed-message/receipt checks and qualified electrical bounds. No invented price, savings, appliance attribution or certification is a completion claim.

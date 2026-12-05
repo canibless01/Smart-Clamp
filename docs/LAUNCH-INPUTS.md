@@ -164,3 +164,9 @@ Exports read up to 1,000 rows per database visit and release the transaction bef
 ## Optional schedule templates
 
 Administrators can configure `automation.schedule_templates` in Business settings using the structured day/time editor. Optional fallback `AUTOMATION_SCHEDULE_TEMPLATES_JSON` is checked by tools/check_config.py. An unset catalogue stays empty; no template is automatically applied. Qualified device execution and signed receipts remain required independently.
+
+## Manual appliance inventory and guidance (5 December 2026)
+
+Users manage their own records at `/settings/appliances`, discovered from Settings and electrical-event actions. Optional ratings and sensitivity stay unknown until entered; this is not measured appliance attribution. Records use version-checked existing account preferences. No new SQL beyond057.
+
+Administrators publish `appliances.guidance_rules` globally from Business settings using structured fields. Optional fallback `APPLIANCE_GUIDANCE_JSON` is validated by tools/check_config.py; unset means an empty catalogue. Each rule has unique `id`, recognized `event_type`, `category` (or `all`), `title`, one to eight `steps` and optional credential-free HTTPS `source_url`. Up to24 rules are supported. Publish reviewed manufacturer/installer content before promising appliance-specific advice. The API exposes supported categories/topics to the editor. Checklists are local acknowledgements only; they never clear protection, confirm present faults or send relay actions.

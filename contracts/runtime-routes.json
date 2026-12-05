@@ -751,6 +751,26 @@
   },
   {
     "method": "GET",
+    "path": "/api/v1/users/me/appliances",
+    "handler": "appliances.collection"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/users/me/appliances",
+    "handler": "appliances.collection"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/users/me/appliances/{item_id}",
+    "handler": "appliances.item"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/users/me/appliances/{item_id}",
+    "handler": "appliances.item"
+  },
+  {
+    "method": "GET",
     "path": "/api/v1/users/me/billing-export.csv",
     "handler": "billing_history.export"
   },

@@ -1,6 +1,6 @@
 # Complete SmartClamp remaining-work inventory — 4 December 2026
 
-Every one of the 224 registered requirements appears once below. Status is from the current checked-out code, not a claim of live deployment. Launch: 188 (65 Built, 85 Partial, 1 Stub, 37 Missing); deferred: 36. A Partial item may have working software and still need code, hardware/provider integration or acceptance. A Built item still lists its exact outstanding acceptance. These are not completion percentages.
+Every one of the 224 registered requirements appears once below. Status is from the current checked-out code, not a claim of live deployment. Launch: 188 (66 Built, 85 Partial, 1 Stub, 36 Missing); deferred: 36. A Partial item may have working software and still need code, hardware/provider integration or acceptance. A Built item still lists its exact outstanding acceptance. These are not completion percentages.
 
 Additional cross-cutting launch work: apply/check current SQL through 057; supply API/Auth/database/proxy origins and secrets; run API, electricity and billing workers; configure Google/phone/SMTP, Paystack/vending and notification providers; approve tariffs/prices/policies; provision device keys and signing keys; qualify physical hardware, OTA recovery and topology; complete mobile/PWA/push/accessibility/live role journeys; supply approved company/legal/contact content. No live SQL, provider transaction, device qualification or publication is implied.
 
@@ -85,7 +85,7 @@ Additional cross-cutting launch work: apply/check current SQL through 057; suppl
 - **G05 — Low-voltage bounded override** (Launch; Missing). Remaining: Risk sheet, acknowledged appliance guidance, step-up, signed timebox and local expiry/hard-floor enforcement. Configuration: Proposed: approved override durations and hard floor
 - **G06 — High-voltage strict bounded override** (Launch; Missing). Remaining: Stronger warning/hold-or-type confirmation, approved hardware envelope, expiry/recovery and receipts. Configuration: Proposed: approved override policy; never arbitrary unsafe limits
 - **G07 — Current/power overload and spike policy** (Launch; Partial). Remaining: Qualified load thresholds/dwell and current/power trip receipts. Configuration: Proposed: install-specific current/power limits
-- **G08 — Appliance inventory and sensitivity guidance** (Launch; Missing). Remaining: User appliance list, guidance rules and event-specific checklist; no appliance identification guessed. Configuration: Proposed: guidance classification rules
+- **G08 — Appliance inventory and sensitivity guidance** (Launch; Built). Remaining: Publish reviewed manufacturer/installer guidance and run live account acceptance. Private version-safe inventory, unknown-preserving nameplate/sensitivity, authorized associations and configured topic/category checklists are implemented. No measured appliance attribution or protection clearing. Configuration: Current: appliances.guidance_rules; optional APPLIANCE_GUIDANCE_JSON
 - **G09 — Linked smart-plug turn-off action** (Deferred; Stub). Remaining: Partner adapter, consent, state receipts and actual accessory availability. Configuration: Proposed: plug provider flags
 
 ## H. Electricity wallet and payment lifecycle

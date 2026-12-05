@@ -11,7 +11,10 @@ export function experienceActions(event:ExperienceEvent,devices:any[]):Experienc
  if(details.template_key==='report.monthly_ready'&&typeof details.report_id==='string'&&uuid.test(details.report_id))return [{label:'Open summary',href:'/reports?report='+encodeURIComponent(details.report_id)}];
  if(['under_voltage','over_voltage','over_current','under_current','supply_lost','supply_restored','relay_changed','tamper'].includes(event.alertType)){
   const href=devices.some(item=>item.id===details.device_id)?eventHistoryHref(details.device_id,details.observed_at):null;
-  return href?[{label:'View readings around this event',href}]:[];
+  const actions=href?[{label:'View readings around this event',href}]:[];
+  const resident=devices.find(item=>item.id===details.device_id);
+  if(event.alertType!=='relay_changed'&&resident?.access?.can_control===true&&typeof details.device_id==='string'&&uuid.test(details.device_id))actions.push({label:'Review appliance guidance',href:'/settings/appliances?'+new URLSearchParams({device:details.device_id,event:event.alertType})});
+  return actions;
  }
  if(event.alertType!=='low_credit'&&event.alertType!=='credit_empty')return [];
  const device=devices.find(item=>item.id===details.device_id),wallet=device?.wallet;

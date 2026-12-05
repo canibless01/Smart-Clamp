@@ -47,6 +47,7 @@ Generated from current App Router files. An existing route does not prove its fe
 | `/ops/incidents/[id]` | `apps/web/app/ops/incidents/[id]/page.tsx` | Existing explicit availability gate; not feature completion. |
 | `/ops` | `apps/web/app/ops/page.tsx` | Existing page/shared components retained; see register for functionality and gaps. |
 | `/ops/settings` | `apps/web/app/ops/settings/page.tsx` | Existing page/shared components retained; see register for functionality and gaps. |
+| `/ops/staff` | `apps/web/app/ops/staff/page.tsx` | Existing page/shared components retained; see register for functionality and gaps. |
 | `/orders` | `apps/web/app/orders/page.tsx` | Existing page/shared components retained; see register for functionality and gaps. |
 | `/` | `apps/web/app/page.tsx` | Existing page/shared components retained; see register for functionality and gaps. |
 | `/payments/return` | `apps/web/app/payments/return/page.tsx` | Existing page/shared components retained; see register for functionality and gaps. |
@@ -58,6 +59,7 @@ Generated from current App Router files. An existing route does not prove its fe
 | `/privacy` | `apps/web/app/privacy/page.tsx` | Existing page/shared components retained; see register for functionality and gaps. |
 | `/products/[slug]` | `apps/web/app/products/[slug]/page.tsx` | Existing page/shared components retained; see register for functionality and gaps. |
 | `/reports` | `apps/web/app/reports/page.tsx` | Existing page/shared components retained; see register for functionality and gaps. |
+| `/settings/appliances` | `apps/web/app/settings/appliances/page.tsx` | Existing page/shared components retained; see register for functionality and gaps. |
 | `/settings` | `apps/web/app/settings/page.tsx` | Existing page/shared components retained; see register for functionality and gaps. |
 | `/settings/smart-devices` | `apps/web/app/settings/smart-devices/page.tsx` | Existing explicit availability gate; not feature completion. |
 | `/settings/subscription` | `apps/web/app/settings/subscription/page.tsx` | Existing page/shared components retained; see register for functionality and gaps. |

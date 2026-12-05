@@ -16,3 +16,7 @@ class AuthConfiguration(unittest.TestCase):
  def test_optional_schedule_catalogue_is_checked_without_echoing_values(self):
   _,invalid=config.validate({**self.values(),'AUTOMATION_SCHEDULE_TEMPLATES_JSON':'[{"private-invalid-value":true}]'},'auth');self.assertTrue(any('AUTOMATION_SCHEDULE_TEMPLATES_JSON' in value for value in invalid));self.assertNotIn('private-invalid-value',str(invalid))
   self.assertEqual(config.validate({**self.values(),'AUTOMATION_SCHEDULE_TEMPLATES_JSON':'[]'},'auth'),([],[]))
+
+ def test_optional_appliance_guidance_rejects_unsafe_references(self):
+  _,invalid=config.validate({**self.values(),'APPLIANCE_GUIDANCE_JSON':'[{"private-test-text":true}]'},'auth');self.assertTrue(any('APPLIANCE_GUIDANCE_JSON' in value for value in invalid));self.assertNotIn('private-test-text',str(invalid))
+  self.assertEqual(config.validate({**self.values(),'APPLIANCE_GUIDANCE_JSON':'[]'},'auth'),([],[]))

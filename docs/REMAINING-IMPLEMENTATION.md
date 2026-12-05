@@ -23,7 +23,7 @@ Counts describe requirements, not a completion percentage. Partial items mix imp
 
 | Scope | Built | Partial | Stub | Missing | Total |
 |---|---:|---:|---:|---:|---:|
-| Launch | 65 | 85 | 1 | 37 | 188 |
+| Launch | 66 | 85 | 1 | 36 | 188 |
 | Deferred | 0 | 5 | 5 | 26 | 36 |
 
 ## Immediate next implementation priorities
@@ -131,7 +131,7 @@ Every non-Built Launch requirement is listed below; Partial items include remain
 - [ ] **G05 — Low-voltage bounded override (Missing).** Risk sheet, acknowledged appliance guidance, step-up, signed timebox and local expiry/hard-floor enforcement.
 - [ ] **G06 — High-voltage strict bounded override (Missing).** Stronger warning/hold-or-type confirmation, approved hardware envelope, expiry/recovery and receipts.
 - [ ] **G07 — Current/power overload and spike policy (Partial).** Qualified load thresholds/dwell and current/power trip receipts.
-- [ ] **G08 — Appliance inventory and sensitivity guidance (Missing).** User appliance list, guidance rules and event-specific checklist; no appliance identification guessed.
+- [x] **G08 — Appliance inventory and sensitivity guidance (Built).** Private version-safe manual inventory and configured event/category checklists implemented; publish reviewed guidance and complete live acceptance. No measured attribution or protection clearing.
 
 ### H. Electricity wallet and payment lifecycle
 

@@ -5,6 +5,7 @@ from flask import Blueprint,current_app,g,request,jsonify
 from .db import transaction,one,rows,query,json_text,uuid_string,audit,DomainError
 from .live_auth import authenticated,staff
 from .idempotency import idempotent
+from .appliance_model import CATEGORIES as APPLIANCE_CATEGORIES,EVENTS as APPLIANCE_EVENTS
 bp=Blueprint('business_rules',__name__)
 # Bounds protect representation/approved software capacity; values are not invented prices.
 SPECS={
@@ -15,6 +16,7 @@ SPECS={
  'reconciliation.tolerance_bps':dict(label='Energy comparison approved tolerance (basis points)',kind='int',default=None,nullable=True,min=0,max=10000),
  'roles.agent.enabled':dict(label='Agent programme',kind='bool',env='ROLE_AGENT_ENABLED',default=False,available=False,scopes=['global']),
  'roles.referrer.enabled':dict(label='Referrer programme',kind='bool',env='ROLE_REFERRER_ENABLED',default=False,available=False,scopes=['global']),
+ 'appliances.guidance_rules':dict(label='Configured appliance guidance',kind='appliance_guidance',env='APPLIANCE_GUIDANCE_JSON',default=[],scopes=['global'],categories=APPLIANCE_CATEGORIES,events=APPLIANCE_EVENTS),
  'automation.schedule_templates':dict(label='Approved weekly schedule templates',kind='schedule_templates',env='AUTOMATION_SCHEDULE_TEMPLATES_JSON',default=[]),
  'features.automation':dict(label='Budget/schedule rollout',kind='bool',env='AUTOMATION_ENABLED',default=False),
  'features.pro_relay_control':dict(label='Resident relay-control rollout',kind='bool',default=False,legacy='pro_relay_control'),
@@ -45,6 +47,9 @@ def validate(key,value,publishing=False):
   if type(value) is not int or not s['min']<=value<=s['max']:raise DomainError('invalid_rule','Enter a whole value within the displayed bounds.')
  elif kind=='band':
   if not isinstance(value,list) or len(value)!=2 or any(type(v) is not int for v in value) or not s['min']<=value[0]<value[1]<=s['max']:raise DomainError('invalid_rule','Supply an increasing integer band within the declared bounds.')
+ elif kind=='appliance_guidance':
+  from .appliance_model import guidance_rules
+  guidance_rules(value)
  elif kind=='schedule_templates':
   from .schedule_windows import validate_windows
   if not isinstance(value,list) or len(value)>12:raise DomainError('invalid_rule','Supply at most twelve named weekly templates.')

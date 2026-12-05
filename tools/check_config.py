@@ -55,6 +55,11 @@ def validate(values,profile='full'):
         from app.db import DomainError
         try:rule_validate('automation.schedule_templates',json.loads(values['AUTOMATION_SCHEDULE_TEMPLATES_JSON']))
         except (ValueError,TypeError,DomainError):invalid.append('AUTOMATION_SCHEDULE_TEMPLATES_JSON must contain valid named, non-overlapping weekly windows')
+    if values.get('APPLIANCE_GUIDANCE_JSON'):
+        from app.appliance_model import guidance_rules
+        from app.db import DomainError
+        try:guidance_rules(json.loads(values['APPLIANCE_GUIDANCE_JSON']))
+        except (ValueError,TypeError,DomainError):invalid.append('APPLIANCE_GUIDANCE_JSON must contain valid bounded guidance rules and public HTTPS references')
     fees={}
     for name in ['PAYMENT_FEE_BPS','PAYMENT_FIXED_FEE_KOBO','PLATFORM_MARKUP_BPS']:
         if values.get(name):

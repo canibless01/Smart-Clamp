@@ -97,6 +97,7 @@ export default function Page() {
           </section>
           <section className="card"><h2>Devices & shared access</h2><p>Manage family viewers and expiring guests from your SmartClamp.</p><div className="resource-actions">{data.devices.map((device:any,index:number)=><a key={device.id} className="btn btn-secondary" href={`/devices/${device.id}`}>SmartClamp {index+1} · installation & access</a>)}{!data.devices.length&&<p>Link a device to manage access.</p>}</div></section>
           <AccountSessions/>
+          <section className="card"><h2>Appliances & guidance</h2><p>Keep a private user-entered appliance list and review configured checklists. Nameplate ratings are not measured consumption.</p><a className="btn btn-secondary" href="/settings/appliances">Manage my appliances</a></section>
           <ConsentHistory/>
           <SensorySettings/>
           <PwaControls/>
