@@ -25,6 +25,7 @@ Migration057 only adds the resident/device audit lookup index. Use `docs/deploym
 
 Files changed since the previous history-zoom checkpoint, including the pitch artifacts:
 
+- `.gitattributes`
 - `apps/api/app/db.py`
 - `apps/api/app/live_resources.py`
 - `apps/api/app/supply_history.py`
