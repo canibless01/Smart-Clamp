@@ -12,3 +12,7 @@ class AuthConfiguration(unittest.TestCase):
   _,invalid=config.validate({**self.values(),'LEGAL_TERMS_VERSION':'preview-v1'},'auth');self.assertTrue(any('LEGAL_TERMS_VERSION' in issue for issue in invalid))
  def test_invalid_urls_fail_without_echoing_the_credential(self):
   _,invalid=config.validate({**self.values(),'SUPABASE_URL':'https://private-fixture:fixture-password@db.example'},'auth');self.assertTrue(invalid);self.assertNotIn('fixture-password',str(invalid))
+
+ def test_optional_schedule_catalogue_is_checked_without_echoing_values(self):
+  _,invalid=config.validate({**self.values(),'AUTOMATION_SCHEDULE_TEMPLATES_JSON':'[{"private-invalid-value":true}]'},'auth');self.assertTrue(any('AUTOMATION_SCHEDULE_TEMPLATES_JSON' in value for value in invalid));self.assertNotIn('private-invalid-value',str(invalid))
+  self.assertEqual(config.validate({**self.values(),'AUTOMATION_SCHEDULE_TEMPLATES_JSON':'[]'},'auth'),([],[]))

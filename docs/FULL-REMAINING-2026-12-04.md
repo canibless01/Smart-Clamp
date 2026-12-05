@@ -1,8 +1,8 @@
 # Complete SmartClamp remaining-work inventory — 4 December 2026
 
-Every one of the 224 registered requirements appears once below. Status is from the current checked-out code, not a claim of live deployment. Launch: 188 (65 Built, 84 Partial, 1 Stub, 38 Missing); deferred: 36. A Partial item may have working software and still need code, hardware/provider integration or acceptance. A Built item still lists its exact outstanding acceptance. These are not completion percentages.
+Every one of the 224 registered requirements appears once below. Status is from the current checked-out code, not a claim of live deployment. Launch: 188 (65 Built, 85 Partial, 1 Stub, 37 Missing); deferred: 36. A Partial item may have working software and still need code, hardware/provider integration or acceptance. A Built item still lists its exact outstanding acceptance. These are not completion percentages.
 
-Additional cross-cutting launch work: apply/check current SQL through 056; supply API/Auth/database/proxy origins and secrets; run API, electricity and billing workers; configure Google/phone/SMTP, Paystack/vending and notification providers; approve tariffs/prices/policies; provision device keys and signing keys; qualify physical hardware, OTA recovery and topology; complete mobile/PWA/push/accessibility/live role journeys; supply approved company/legal/contact content. No live SQL, provider transaction, device qualification or publication is implied.
+Additional cross-cutting launch work: apply/check current SQL through 057; supply API/Auth/database/proxy origins and secrets; run API, electricity and billing workers; configure Google/phone/SMTP, Paystack/vending and notification providers; approve tariffs/prices/policies; provision device keys and signing keys; qualify physical hardware, OTA recovery and topology; complete mobile/PWA/push/accessibility/live role journeys; supply approved company/legal/contact content. No live SQL, provider transaction, device qualification or publication is implied.
 
 ## A. Accounts and account lifecycle
 
@@ -68,12 +68,12 @@ Additional cross-cutting launch work: apply/check current SQL through 056; suppl
 ## F. Offline schedules and budgets
 
 - **F01 — Daily/monthly durable offline budget engine** (Launch; Partial). Remaining: Qualified store/counter/clock/actuator application integration and physical acceptance. Configuration: Proposed: per-device signed user budgets
-- **F02 — Weekly offline allowed windows and manual-OFF rule** (Launch; Partial). Remaining: Templates/grid editor, per-trigger execution receipts and full runtime integration. Configuration: Current WIP: explicit preserve-manual-OFF policy
+- **F02 — Weekly offline allowed windows and manual-OFF rule** (Launch; Partial). Remaining: Structured window editing, configured templates and weekly preview are built. Per-trigger execution receipts and full qualified runtime integration remain. Configuration: Current WIP: explicit preserve-manual-OFF policy
 - **F03 — Versioned action-confirmed cloud settings** (Launch; Partial). Remaining: Cloud/UI/configuration receipt path tested; qualified runtime execution and per-trigger feedback remain unfinished. Configuration: Current WIP: AUTOMATION_ENABLED; qualification flag
 - **F04 — Signed poll offer and configuration receipts** (Launch; Partial). Remaining: Commissioning image truthfully rejects unqualified execution; qualified firmware must actually apply/journal policy. Configuration: No business value introduced by this item.
 - **F05 — Extra daily allowance and midnight/month reset** (Launch; Partial). Remaining: Device-reported remaining units, reset events and physical receipts; wallet funding remains separate. Configuration: No business value introduced by this item.
 - **F06 — 80/100 percent alerts and budget progress** (Launch; Missing). Remaining: Signed live policy state, threshold transitions and source-backed remaining allowance. Configuration: Proposed: budget warning fractions and notification rules
-- **F07 — Schedule templates, preview and hours saved** (Launch; Missing). Remaining: Templates/preview; saved-hours calculation requires trustworthy relay+supply intervals. Configuration: Proposed: schedule templates; estimate methodology
+- **F07 — Schedule templates, preview and hours saved** (Launch; Partial). Remaining: Versioned scoped template catalogue, structured staff/customer window editors, daily/weekday repeat, overnight/week-boundary handling and visual Lagos-week preview are built. Measured hours saved remains unimplemented and requires attributed signed relay/supply evidence; planned hours are not savings. Configuration: Current: automation.schedule_templates; optional AUTOMATION_SCHEDULE_TEMPLATES_JSON
 - **F08 — Handover disables old policy and reanchors new resident** (Launch; Partial). Remaining: Native/API handover and new-subject anchor tests pass; real hardware acceptance remains. Configuration: No business value introduced by this item.
 
 ## G. Protection, override and appliance guidance

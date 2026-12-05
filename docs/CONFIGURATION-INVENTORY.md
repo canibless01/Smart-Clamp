@@ -33,3 +33,9 @@ Operational configuration must remain distinct from cryptographic/security invar
 Authentication security now uses `AUTH_RATE_LIMIT_SECRET`, bounded `AUTH_RATE_<GROUP>_NETWORK/CONTACT` caps and explicit `TRUSTED_PROXY_HOPS`; see launch inputs section 14. Migration 047 is locally tested only. Provider throttles preserve unavailable-vs-invalid session semantics.
 
 Private monthly summaries now use per-device consent and `REPORT_SCHEDULER_BATCH_SIZE` / `REPORT_SCHEDULER_TICK_SECONDS`, the report signing key, durable worker and existing optional notice preferences. See launch inputs section 15.
+
+## Weekly schedule starting points (5 December 2026)
+
+`automation.schedule_templates` is a versioned setting at global/region/organisation/building/device scope. Optional environment fallback: `AUTOMATION_SCHEDULE_TEMPLATES_JSON`; the default is an empty catalogue, not invented household schedules. Each entry has a unique `id`, `name`, `description` and sorted `windows` with Monday-based integer minute `start`/`end` (0–10080). At most12 templates and8 non-overlapping windows per template are supported. The staff settings editor provides ordinary text/day/time fields; customers choose a template, edit their draft, preview the week and still confirm the resulting full policy through the existing operation-bound flow. Publishing a template never rewrites an existing policy.
+
+The preview totals planned permission windows only. It does not claim supply availability, executed switching or measured hours/energy saved. A malformed optional catalogue is shown as unavailable without hiding the current device settings or weakening qualification/confirmation checks. No new SQL beyond057 is needed.

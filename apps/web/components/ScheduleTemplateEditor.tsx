@@ -1,0 +1,11 @@
+"use client";
+import ScheduleWindowEditor from './ScheduleWindowEditor';
+import {scheduleRow,weeklyWindows,type ScheduleRow} from '@/lib/schedule-preview';
+export type ScheduleTemplateDraft={id:string;name:string;description:string;rows:ScheduleRow[]};
+export function templateDrafts(value:any[]):ScheduleTemplateDraft[]{return value.map(v=>({id:v.id,name:v.name,description:v.description,rows:v.windows.map(scheduleRow)}));}
+export function templateValues(value:ScheduleTemplateDraft[]){return value.map(v=>{const windows=weeklyWindows(v.rows);if(!windows.length)throw new Error('Each template needs at least one allowed window.');return {id:v.id,name:v.name,description:v.description,windows};});}
+export default function ScheduleTemplateEditor({value,onChange}:{value:ScheduleTemplateDraft[];onChange:(value:ScheduleTemplateDraft[])=>void}){
+ const add=()=>{let next=1;while(value.some(v=>v.id==='template-'+next))next++;onChange([...value,{id:'template-'+next,name:'',description:'',rows:[]}]);};
+ const templates=Array.isArray(value)?value:[],change=(index:number,patch:Partial<ScheduleTemplateDraft>)=>onChange(templates.map((v,i)=>i===index?{...v,...patch}:v));
+ return <div><p>Templates are editable starting points in Lagos time. Publishing a template does not change an existing device policy. Customers still review and confirm their own settings.</p>{templates.map((template,index)=><fieldset key={index} className="resource-form"><legend>Template {index+1}</legend><label>Template identifier<input value={template.id} maxLength={40} onChange={e=>change(index,{id:e.target.value})}/></label><label>Template name<input value={template.name} maxLength={80} onChange={e=>change(index,{name:e.target.value})}/></label><label>Template description<textarea value={template.description} maxLength={240} onChange={e=>change(index,{description:e.target.value})}/></label><ScheduleWindowEditor rows={template.rows} onChange={rows=>change(index,{rows})}/><button type="button" className="btn btn-secondary" onClick={()=>onChange(templates.filter((_,i)=>i!==index))}>Remove template {index+1}</button></fieldset>)}<button type="button" className="btn btn-secondary" disabled={templates.length>=12} onClick={add}>Add schedule template</button></div>;
+}

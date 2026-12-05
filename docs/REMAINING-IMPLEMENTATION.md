@@ -1,6 +1,6 @@
 # SmartClamp remaining implementation and launch handoff
 
-Current working checkpoint: 4 December 2026 (Africa/Lagos), branch `ui-revamp`. Work resumed at the owner’s request after the 28 November handoff. This is a remaining-work register, not a production-ready declaration.
+Current working checkpoint: 5 December 2026 (Africa/Lagos), branch `ui-revamp`. Work resumed at the owner’s request after the 28 November handoff. This is a remaining-work register, not a production-ready declaration.
 
 Installer evidence checkpoint: assigned work orders now show signed heartbeat diagnostic status and channel declarations through a scoped allowlist; raw ADC RMS uses integer wire units. This is read-only bring-up evidence. Physical commissioning and limits approval remain unfinished.
 
@@ -11,7 +11,7 @@ Complete owner-requested inventory: [all 224 requirements and their remaining wo
 ## Current facts
 
 - A07 now has own-account session inventory and provider-backed sign-out-other-refresh-sessions. The current browser remains signed in; existing access tokens may remain usable until expiry.
-- Full isolated API suite: **160 tests, 159 passed, one dedicated SMTP class skipped**. Previous full main browser suite: **77 passed**. Current session/browser-refresh/three-size settings checks: **5 passed**. Production web build and native/protocol checks passed.
+- Full isolated API suite: **163 tests, 162 passed, one dedicated SMTP class skipped**. Previous full main browser suite: **77 passed**. Current session/browser-refresh/three-size settings checks: **5 passed**. Production web build and native/protocol checks passed.
 - These are local software checks with labelled, signed QA fixtures. No physical relay operation, genuine merchant charge, live review-account creation or manual publication occurred.
 - Local migrations are through **057**. The latest owner-relayed catalog checks report 122 RLS-enabled application tables and 42 expected triggers; that report is not a migration checksum receipt through 057. Reconcile live hashes before applying anything. External receipts remain in the other chat’s workspace.
 - Target only: Supabase project `fmjzskjkvdbffwkiujnu`. No callable Supabase connector or configured remote administrative/runtime credentials were available in this implementation chat.
@@ -23,7 +23,7 @@ Counts describe requirements, not a completion percentage. Partial items mix imp
 
 | Scope | Built | Partial | Stub | Missing | Total |
 |---|---:|---:|---:|---:|---:|
-| Launch | 65 | 84 | 1 | 38 | 188 |
+| Launch | 65 | 85 | 1 | 37 | 188 |
 | Deferred | 0 | 5 | 5 | 26 | 36 |
 
 ## Immediate next implementation priorities
@@ -115,12 +115,12 @@ Every non-Built Launch requirement is listed below; Partial items include remain
 ### F. Offline schedules and budgets
 
 - [ ] **F01 — Daily/monthly durable offline budget engine (Partial).** Qualified store/counter/clock/actuator application integration and physical acceptance.
-- [ ] **F02 — Weekly offline allowed windows and manual-OFF rule (Partial).** Templates/grid editor, per-trigger execution receipts and full runtime integration.
+- [ ] **F02 — Weekly offline allowed windows and manual-OFF rule (Partial).** Templates, structured editing and visual weekly preview are built; per-trigger receipts and qualified runtime integration remain.
 - [ ] **F03 — Versioned action-confirmed cloud settings (Partial).** Cloud/UI/configuration receipt path tested; qualified runtime execution and per-trigger feedback remain unfinished.
 - [ ] **F04 — Signed poll offer and configuration receipts (Partial).** Commissioning image truthfully rejects unqualified execution; qualified firmware must actually apply/journal policy.
 - [ ] **F05 — Extra daily allowance and midnight/month reset (Partial).** Device-reported remaining units, reset events and physical receipts; wallet funding remains separate.
 - [ ] **F06 — 80/100 percent alerts and budget progress (Missing).** Signed live policy state, threshold transitions and source-backed remaining allowance.
-- [ ] **F07 — Schedule templates, preview and hours saved (Missing).** Templates/preview; saved-hours calculation requires trustworthy relay+supply intervals.
+- [ ] **F07 — Schedule templates, preview and hours saved (Partial).** Configured templates, structured editors, repeat actions and weekly preview are implemented. Measured hours saved remains unfinished; planned hours are not savings.
 - [ ] **F08 — Handover disables old policy and reanchors new resident (Partial).** Native/API handover and new-subject anchor tests pass; real hardware acceptance remains.
 
 ### G. Protection, override and appliance guidance

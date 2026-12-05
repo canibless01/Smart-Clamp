@@ -50,6 +50,11 @@ def validate(values,profile='full'):
     if values.get('DEVICE_HMAC_ENCRYPTION_KEY'):
         try:Fernet(values['DEVICE_HMAC_ENCRYPTION_KEY'].encode())
         except (ValueError,TypeError):invalid.append('DEVICE_HMAC_ENCRYPTION_KEY is not a Fernet key')
+    if values.get('AUTOMATION_SCHEDULE_TEMPLATES_JSON'):
+        from app.business_rules import validate as rule_validate
+        from app.db import DomainError
+        try:rule_validate('automation.schedule_templates',json.loads(values['AUTOMATION_SCHEDULE_TEMPLATES_JSON']))
+        except (ValueError,TypeError,DomainError):invalid.append('AUTOMATION_SCHEDULE_TEMPLATES_JSON must contain valid named, non-overlapping weekly windows')
     fees={}
     for name in ['PAYMENT_FEE_BPS','PAYMENT_FIXED_FEE_KOBO','PLATFORM_MARKUP_BPS']:
         if values.get(name):

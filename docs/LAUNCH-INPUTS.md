@@ -160,3 +160,7 @@ No new SQL, environment variable, provider or worker is required. `/users/me/sha
 `/users/me/billing-export.csv?kind=electricity|platform|shared` exports only the authenticated account’s own records. Electricity purchases, platform subscription charges and gifted shares remain separate. The API emits UTF-8 CSV with a BOM for spreadsheet compatibility, exact integer mWh/kobo, blank unknown facts and formula-safe text. Customer contacts, reusable card details, status tokens and full meter numbers are excluded. Private/no-store response headers apply. This is not native XLSX/PDF, a tax invoice, a refund confirmation or a physical meter-balance reading.
 
 Exports read up to 1,000 rows per database visit and release the transaction before yielding bytes. They do not silently stop at the UI page limit. Wallet/payment history, shared receipts and platform billing provide authenticated download buttons using the existing session-refresh behavior; no access tokens are put in URLs.
+
+## Optional schedule templates
+
+Administrators can configure `automation.schedule_templates` in Business settings using the structured day/time editor. Optional fallback `AUTOMATION_SCHEDULE_TEMPLATES_JSON` is checked by tools/check_config.py. An unset catalogue stays empty; no template is automatically applied. Qualified device execution and signed receipts remain required independently.

@@ -16,12 +16,9 @@ def configuration(value):
         if type(value[key]) is not int or not 0<=value[key]<=1000000000000:raise DomainError('invalid_automation','Limits must be bounded nonnegative whole mWh.')
     if value['extra_daily_mwh'] and not value['daily_mwh']:raise DomainError('invalid_automation','An extra daily allowance requires a daily budget.')
     if value['extra_daily_mwh'] and value['extra_day']!=int((datetime.now(timezone.utc).timestamp()+3600)//86400):raise DomainError('invalid_automation','Extra daily allowance must be for the current Lagos day.')
-    if type(value['schedule_enabled']) is not bool or not isinstance(value['allowed_windows'],list) or len(value['allowed_windows'])>8:raise DomainError('invalid_automation','Choose at most eight allowed-supply windows.')
-    last=0
-    for window in value['allowed_windows']:
-        if not isinstance(window,dict) or set(window)!={'start','end'} or type(window['start']) is not int or type(window['end']) is not int or not 0<=window['start']<window['end']<=10080 or window['start']<last:raise DomainError('invalid_automation','Weekly windows must be sorted, non-overlapping and use Monday-based minutes.')
-        last=window['end']
-    if value['schedule_enabled'] and not value['allowed_windows']:raise DomainError('invalid_automation','Add an allowed window or disable the schedule.')
+    if type(value['schedule_enabled']) is not bool:raise DomainError('invalid_automation','Choose enabled or disabled for the weekly schedule.')
+    from .schedule_windows import validate_windows
+    validate_windows(value['allowed_windows'],allow_empty=not value['schedule_enabled'])
     return value
 
 def qualified(d):
@@ -59,8 +56,14 @@ def settings(device_id):
         ready=qualified(d);pro=g.actor['subscription_tier']=='pro'
         from .business_rules import value,device_scope
         enabled=value(c,'features.automation',device_scope(c,d['id']))
-        if request.method=='GET':return jsonify(id=str(previous['id']) if previous else None,version=previous['seq'] if previous else 0,settings=previous['body']['settings'] if previous else DEFAULT,
-            status=receipt['result'] if receipt else 'awaiting_device' if previous else 'not_configured',receipt=dict(receipt) if receipt else None,
+        from .business_rules import resolve
+        if request.method=='GET':
+            template_warning=None
+            try:templates=resolve(c,'automation.schedule_templates',device_scope(c,d['id']))
+            except DomainError:
+                templates={'value':None,'source':'unavailable','version':None};template_warning='Approved schedule templates are unavailable. Your current device settings are still shown.'
+            return jsonify(id=str(previous['id']) if previous else None,version=previous['seq'] if previous else 0,settings=previous['body']['settings'] if previous else DEFAULT,
+            status=receipt['result'] if receipt else 'awaiting_device' if previous else 'not_configured',receipt=dict(receipt) if receipt else None,schedule_templates=templates['value'],schedule_template_warning=template_warning,schedule_template_source={'source':templates['source'],'version':templates['version']},
             can_configure=ready and pro and enabled,can_disable=ready and bool(previous),unavailable_reason=None if ready and pro and enabled else 'A qualified persistent counter, offline automation firmware and commissioned relay are required.' if not ready else 'Automation is not enabled for this rollout.' if not enabled else 'An eligible Pro plan is required for active automation.',
             physical_switching_confirmed=False,timezone='Africa/Lagos',manual_off_rule='Manual OFF remains until the resident changes it; schedules never clear protection, wallet or other restrictions.')
         data=request.get_json() or {};cfg=configuration(data.get('settings'));version=data.get('expected_version')

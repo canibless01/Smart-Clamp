@@ -15,6 +15,7 @@ SPECS={
  'reconciliation.tolerance_bps':dict(label='Energy comparison approved tolerance (basis points)',kind='int',default=None,nullable=True,min=0,max=10000),
  'roles.agent.enabled':dict(label='Agent programme',kind='bool',env='ROLE_AGENT_ENABLED',default=False,available=False,scopes=['global']),
  'roles.referrer.enabled':dict(label='Referrer programme',kind='bool',env='ROLE_REFERRER_ENABLED',default=False,available=False,scopes=['global']),
+ 'automation.schedule_templates':dict(label='Approved weekly schedule templates',kind='schedule_templates',env='AUTOMATION_SCHEDULE_TEMPLATES_JSON',default=[]),
  'features.automation':dict(label='Budget/schedule rollout',kind='bool',env='AUTOMATION_ENABLED',default=False),
  'features.pro_relay_control':dict(label='Resident relay-control rollout',kind='bool',default=False,legacy='pro_relay_control'),
  'features.public_reports':dict(label='Public report sharing',kind='bool',default=True),
@@ -44,6 +45,14 @@ def validate(key,value,publishing=False):
   if type(value) is not int or not s['min']<=value<=s['max']:raise DomainError('invalid_rule','Enter a whole value within the displayed bounds.')
  elif kind=='band':
   if not isinstance(value,list) or len(value)!=2 or any(type(v) is not int for v in value) or not s['min']<=value[0]<value[1]<=s['max']:raise DomainError('invalid_rule','Supply an increasing integer band within the declared bounds.')
+ elif kind=='schedule_templates':
+  from .schedule_windows import validate_windows
+  if not isinstance(value,list) or len(value)>12:raise DomainError('invalid_rule','Supply at most twelve named weekly templates.')
+  seen=set()
+  for template in value:
+   if not isinstance(template,dict) or set(template)!={'id','name','description','windows'} or not isinstance(template['id'],str) or not re.fullmatch('[a-z][a-z0-9_-]{0,39}',template['id']) or template['id'] in seen:raise DomainError('invalid_rule','Each template needs a unique short identifier and its name, description and windows.')
+   if not isinstance(template['name'],str) or not 1<=len(template['name'].strip())<=80 or not isinstance(template['description'],str) or len(template['description'])>240:raise DomainError('invalid_rule','Template names and descriptions must be bounded text.')
+   validate_windows(template['windows'],allow_empty=False);seen.add(template['id'])
  elif kind in ('prices','discounts'):
   keys={'currency','basic','basic_pro','pro'} if kind=='prices' else {'quarterly','yearly'}
   if not isinstance(value,dict) or set(value)!=keys or(kind=='prices' and value['currency']!='NGN'):raise DomainError('invalid_rule','Supply the complete supported price/discount structure.')
