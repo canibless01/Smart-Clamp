@@ -26,7 +26,14 @@ def guidance_rules(value):
         url=rule['source_url']
         if url is not None:
             if not isinstance(url,str) or len(url)>500:raise DomainError('invalid_rule','Use a public HTTPS documentation reference or leave it blank.')
-            parsed=urlparse(url)
-            if parsed.scheme!='https' or not parsed.hostname or parsed.username or parsed.password or any(ord(c)<33 for c in url):raise DomainError('invalid_rule','References must use HTTPS without credentials or whitespace.')
+            try:
+                parsed=urlparse(url)
+                # Accessing hostname/port can itself raise for malformed IPv6,
+                # Unicode authority delimiters or invalid/out-of-range ports.
+                hostname=parsed.hostname
+                _=parsed.port
+            except ValueError:
+                raise DomainError('invalid_rule','Use a valid HTTPS documentation reference.')
+            if parsed.scheme!='https' or not hostname or parsed.username or parsed.password or '\\' in url or any(ord(c)<33 or ord(c)==127 for c in url):raise DomainError('invalid_rule','References must use HTTPS without credentials, backslashes or whitespace.')
         seen.add(rule['id'])
     return value

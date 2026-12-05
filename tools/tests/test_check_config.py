@@ -20,3 +20,7 @@ class AuthConfiguration(unittest.TestCase):
  def test_optional_appliance_guidance_rejects_unsafe_references(self):
   _,invalid=config.validate({**self.values(),'APPLIANCE_GUIDANCE_JSON':'[{"private-test-text":true}]'},'auth');self.assertTrue(any('APPLIANCE_GUIDANCE_JSON' in value for value in invalid));self.assertNotIn('private-test-text',str(invalid))
   self.assertEqual(config.validate({**self.values(),'APPLIANCE_GUIDANCE_JSON':'[]'},'auth'),([],[]))
+  malformed='[{"id":"manual","event_type":"general","category":"all","title":"Manual","steps":["Consult manual"],"source_url":"https://[invalid"}]'
+  _,invalid=config.validate({**self.values(),'APPLIANCE_GUIDANCE_JSON':malformed},'auth')
+  self.assertTrue(any('APPLIANCE_GUIDANCE_JSON' in value for value in invalid))
+  self.assertNotIn('https://[invalid',str(invalid))
