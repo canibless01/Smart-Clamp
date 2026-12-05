@@ -59,21 +59,35 @@ def issue_summary(c,actor,dev,start,end):
     if overlap:raise DomainError('report_resident_scope','This month includes another or incomplete residency. Re-enable for a new complete month.',403)
     start_ms=int(start.timestamp()*1000);end_ms=int(end.timestamp()*1000)
     eligible="u.accounting_quality='measured' AND r.quality='valid' AND r.clock_quality='trusted' AND u.interval_start_ms>=:start AND u.interval_start_ms<r.occurred_at_ms"
-    result=one(c,f"""SELECT count(*) AS observations,count(*) FILTER(WHERE {eligible}) AS eligible,
-       sum(u.consumed_mwh) FILTER(WHERE {eligible}) AS energy,
-       sum(r.occurred_at_ms-u.interval_start_ms) FILTER(WHERE {eligible}) AS covered,
-       min(r.voltage_mv) FILTER(WHERE r.quality='valid' AND r.clock_quality='trusted') AS min_voltage_mv,
-       max(r.voltage_mv) FILTER(WHERE r.quality='valid' AND r.clock_quality='trusted') AS max_voltage_mv,
-       max(r.real_power_mw) FILTER(WHERE r.quality='valid' AND r.clock_quality='trusted') AS max_power_mw
-       FROM readings r LEFT JOIN usage_postings u ON u.reading_id=r.id WHERE r.device_id=:id AND r.occurred_at_ms>=:start AND r.occurred_at_ms<:end""",id=dev['id'],start=start_ms,end=end_ms)
+    result=one(c,f"""WITH source AS (
+       SELECT r.id,r.occurred_at_ms,r.quality,r.clock_quality,r.voltage_mv,r.real_power_mw,
+              u.interval_start_ms,u.consumed_mwh,({eligible}) AS eligible
+       FROM readings r LEFT JOIN usage_postings u ON u.reading_id=r.id
+       WHERE r.device_id=:id AND r.occurred_at_ms>=:start AND r.occurred_at_ms<:end
+    ), intervals AS (
+       SELECT *,max(occurred_at_ms) OVER(ORDER BY interval_start_ms,occurred_at_ms,id
+           ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING) AS prior_end
+       FROM source WHERE eligible
+    ), totals AS (
+       SELECT count(*) AS eligible,sum(consumed_mwh) AS energy,
+              sum(occurred_at_ms-interval_start_ms) AS covered,
+              coalesce(bool_or(interval_start_ms<prior_end),false) AS overlapping FROM intervals
+    ), observed AS (
+       SELECT count(*) AS observations,
+              min(voltage_mv) FILTER(WHERE quality='valid' AND clock_quality='trusted') AS min_voltage_mv,
+              max(voltage_mv) FILTER(WHERE quality='valid' AND clock_quality='trusted') AS max_voltage_mv,
+              max(real_power_mw) FILTER(WHERE quality='valid' AND clock_quality='trusted') AS max_power_mw FROM source
+    ) SELECT * FROM totals CROSS JOIN observed""",id=dev['id'],start=start_ms,end=end_ms)
+    from .report_intervals import aggregate_fields
+    aggregate=aggregate_fields(result['eligible'],result['energy'],result['covered'],result['overlapping'],end_ms-start_ms)
     key,public_key,key_id=signer();rid=str(uuid.uuid4());issued=datetime.now(timezone.utc)
-    coverage={'counter_interval_ms':min(int(result['covered'] or 0),end_ms-start_ms),'requested_period_ms':end_ms-start_ms,'eligible_intervals':result['eligible'],'observation_count':result['observations']}
+    coverage={'counter_interval_ms':aggregate['counter_interval_ms'],'requested_period_ms':end_ms-start_ms,'eligible_intervals':result['eligible'],'observation_count':result['observations']}
     snapshot={'schema_version':2,'environment':'isolated_qa' if current_app.testing is True else 'configured','report_id':rid,'issued_at':issued.isoformat(),'device_id':str(dev['id']),
        'period_start':start.isoformat(),'period_end':end.isoformat(),'period_kind':'calendar_month' if start.astimezone(LAGOS).day==1 and start.astimezone(LAGOS).time().isoformat()=='00:00:00' else 'partial_month_after_opt_in','display_timezone':'Africa/Lagos','issuance_mode':'monthly_schedule','summary_kind':'measured_interval_aggregate',
-       'coverage':coverage,'measured_consumption_mwh':int(result['energy']) if result['energy'] is not None else None,'consumption_status':'measured_intervals_only' if result['eligible'] else 'unavailable',
+       'coverage':coverage,'measured_consumption_mwh':aggregate['measured_consumption_mwh'],'consumption_status':aggregate['consumption_status'],
        'readings':[],'extrema':{name:result[name] for name in ('min_voltage_mv','max_voltage_mv','max_power_mw')},
        'limitations':['This signed summary contains aggregates, not every individual observation. Exact records remain in authorised measurement history.',
-         'Missing or boundary-crossing intervals remain unknown; measured consumption is not a complete bill or continuous supply-availability claim.',
+         'Missing or boundary-crossing intervals remain unknown; overlapping intervals make the aggregate and its coverage unavailable. Measured consumption is not a complete bill or continuous supply-availability claim.',
          'No theft determination, electrical certification, liability allocation or utility-approved credit is issued. Public sharing is disabled for scheduled summaries.']}
     raw=canonical(json.loads(json_text(snapshot)));digest=hashlib.sha256(raw).hexdigest();signature=base64.b64encode(key.sign(raw,padding.PKCS1v15(),hashes.SHA256())).decode();token=secrets.token_urlsafe(32)
     query(c,"""INSERT INTO reports(id,device_id,subject_type,subject_id,canonical_bytes,sha256,signature,key_id,public_key_pem,public_token_hash,coverage,created_by,period_start,period_end,issued_at,revoked_at)

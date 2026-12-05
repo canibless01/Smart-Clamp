@@ -56,6 +56,23 @@ class ReportSchedule(LiveIntegration):
   with self.app.app_context(),transaction() as c:query(c,'UPDATE device_report_schedules SET next_check_at=now() WHERE device_id=:id',id=dev['id'])
   with self.app.app_context():self.assertEqual(process_due(),1)
   rid=self.client.get(path,headers=self.headers(owner)).json['schedule']['last_report_id'];snap=self.client.get('/api/v1/reports/'+rid,headers=self.headers(owner)).json['snapshot'];self.assertIsNone(snap['measured_consumption_mwh']);self.assertEqual(snap['consumption_status'],'unavailable')
+  dates={'device_id':dev['id'],'period_start':start.astimezone(LAGOS).strftime('%Y-%m-%d'),'period_end':end.astimezone(LAGOS).strftime('%Y-%m-%d')}
+  created=self.client.post('/api/v1/reports',headers=self.headers(owner),json=dates);self.assertEqual(created.status_code,201,created.json)
+  manual=self.client.get('/api/v1/reports/'+created.json['id'],headers=self.headers(owner)).json['snapshot'];self.assertIsNone(manual['measured_consumption_mwh']);self.assertEqual(manual['consumption_status'],'unavailable')
+ def test_overlapping_intervals_make_manual_and_scheduled_aggregates_unknown(self):
+  owner,dev,path,start,end=self.setup_due(telemetry=False);base=int(start.timestamp()*1000)
+  for offset,begin,energy,clock in [(60000,0,100,'trusted'),(120000,30000,200,'trusted'),(180000,120000,300,'estimated')]:
+   response=self.client.post('/api/v1/device/events',json=self.envelope(dev,occurred_at_ms=base+offset,clock_quality=clock,metrics={'import_mwh':energy}));self.assertEqual(response.status_code,200,response.json)
+   with self.app.app_context(),transaction() as c:
+    reading=one(c,'SELECT id FROM readings WHERE device_id=:id AND occurred_at_ms=:at',id=dev['id'],at=base+offset)
+    query(c,"INSERT INTO usage_postings(reading_id,wallet_id,consumed_mwh,funded_mwh,interval_start_ms,accounting_quality) VALUES(:reading,:wallet,:energy,0,:start,'measured')",reading=reading['id'],wallet=dev['wallet']['id'],energy=energy,start=base+begin)
+  dates={'device_id':dev['id'],'period_start':start.astimezone(LAGOS).strftime('%Y-%m-%d'),'period_end':end.astimezone(LAGOS).strftime('%Y-%m-%d')}
+  created=self.client.post('/api/v1/reports',headers=self.headers(owner),json=dates);self.assertEqual(created.status_code,201,created.json)
+  with self.app.app_context():self.assertEqual(process_due(),1)
+  scheduled=self.client.get(path,headers=self.headers(owner)).json['schedule']['last_report_id']
+  for rid in (created.json['id'],scheduled):
+   response=self.client.get('/api/v1/reports/'+rid,headers=self.headers(owner));self.assertEqual(response.status_code,200,response.json)
+   snap=response.json['snapshot'];self.assertEqual(snap['consumption_status'],'overlapping_intervals');self.assertIsNone(snap['measured_consumption_mwh']);self.assertIsNone(snap['coverage']['counter_interval_ms']);self.assertEqual(snap['coverage']['eligible_intervals'],2)
  def test_scope_change_pauses_and_new_owner_cannot_receive_previous_report_reference(self):
   owner,dev,path,start,end=self.setup_due(telemetry=False)
   with self.app.app_context():self.assertEqual(process_due(),1)

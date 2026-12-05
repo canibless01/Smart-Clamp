@@ -79,13 +79,13 @@ def issue():
             LEFT JOIN usage_event_chain ch ON ch.reading_id=r.id WHERE r.device_id=:id AND r.occurred_at_ms>=:start AND r.occurred_at_ms<:end
             ORDER BY r.occurred_at_ms,r.id LIMIT 10001""",id=dev['id'],start=start_ms,end=end_ms)
         if len(readings)>10000:raise DomainError('report_period_too_large','This period has more than 10,000 observations. Choose a shorter period.',422)
-        eligible=[r for r in readings if r['accounting_quality']=='measured' and r['interval_start_ms'] is not None and start_ms<=r['interval_start_ms']<r['occurred_at_ms']]
-        covered=sum(r['occurred_at_ms']-r['interval_start_ms'] for r in eligible)
-        coverage={'counter_interval_ms':min(covered,end_ms-start_ms),'requested_period_ms':end_ms-start_ms,'eligible_intervals':len(eligible),'observation_count':len(readings)}
+        from .report_intervals import summarize_readings
+        aggregate=summarize_readings(readings,start_ms,end_ms)
+        coverage={'counter_interval_ms':aggregate['counter_interval_ms'],'requested_period_ms':end_ms-start_ms,'eligible_intervals':aggregate['eligible_intervals'],'observation_count':len(readings)}
         snapshot={'schema_version':1,'environment':'isolated_qa' if current_app.testing is True else 'configured','report_id':rid,'issued_at':issued.isoformat(),'device_id':str(dev['id']),'period_start':start.isoformat(),'period_end':end.isoformat(),
-                  'display_timezone':'Africa/Lagos','coverage':coverage,'measured_consumption_mwh':sum(r['consumed_mwh'] for r in eligible),
-                  'consumption_status':'measured_intervals_only' if eligible else 'unavailable','readings':readings,
-                  'limitations':['Missing intervals remain unknown.','Counter-interval coverage is not waveform accuracy or supply availability.','No theft determination, liability allocation or approved utility credit is issued.']}
+                  'display_timezone':'Africa/Lagos','coverage':coverage,'measured_consumption_mwh':aggregate['measured_consumption_mwh'],
+                  'consumption_status':aggregate['consumption_status'],'readings':readings,
+                  'limitations':['Missing intervals remain unknown. Overlapping measured intervals make the aggregate and its coverage unavailable.','Counter-interval coverage is not waveform accuracy or supply availability.','No theft determination, liability allocation or approved utility credit is issued.']}
         raw=canonical(json.loads(json_text(snapshot)));digest=hashlib.sha256(raw).hexdigest();signature=base64.b64encode(key.sign(raw,padding.PKCS1v15(),hashes.SHA256())).decode()
         r=one(c,"""INSERT INTO reports(id,device_id,subject_type,subject_id,canonical_bytes,sha256,signature,key_id,public_key_pem,public_token_hash,public_token_hint,coverage,expires_at,created_by,period_start,period_end,issued_at)
             VALUES(:id,:device,'device',:device,:raw,:hash,:signature,:key,:public,:token,:hint,CAST(:coverage AS jsonb),now()+make_interval(days=>:share_days),:uid,:start,:end,:issued) RETURNING id,expires_at""",
