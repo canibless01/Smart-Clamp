@@ -512,7 +512,13 @@ def dispute_create():
         bill=one(c,'SELECT * FROM bills WHERE id=:id',id=uuid_string(d.get('bill_id')))
         if not bill:raise DomainError('not_found','Bill not found.',404)
         if bill['subject_type']=='device':
-            device(c,g.actor,bill['subject_id'])
+            # A viewing grant or building oversight is not authority to open
+            # a case containing another resident's financial bill snapshot.
+            dev=device(c,g.actor,bill['subject_id'],write=True);original_room=dev['room_id']
+            if original_room:query(c,'SELECT id FROM rooms WHERE id=:id FOR UPDATE',id=original_room)
+            query(c,'SELECT id FROM devices WHERE id=:id FOR UPDATE',id=dev['id'])
+            dev=device(c,g.actor,bill['subject_id'],write=True)
+            if dev['room_id']!=original_room:raise DomainError('not_found','Bill not found.',404)
             if g.actor['role']=='tenant' and not one(c,"""SELECT o.id FROM occupancies o JOIN devices dev ON dev.room_id=o.room_id
               WHERE dev.id=:id AND o.tenant_id=:uid AND o.start_at<=CAST(:start AS timestamptz) AND(o.end_at IS NULL OR o.end_at>=CAST(:end AS timestamptz))""",id=bill['subject_id'],uid=g.actor['id'],start=bill['period_start'],end=bill['period_end']):
                 raise DomainError('not_found','Bill not found for your occupancy period.',404)
