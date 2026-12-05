@@ -1,7 +1,7 @@
 """Monthly reports: actual PostgreSQL, signed QA telemetry and immutable signatures."""
 import pathlib,tempfile
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime,timezone
+from datetime import datetime,timezone,timedelta
 from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.hazmat.primitives import serialization
 from test_api import LiveIntegration
@@ -73,6 +73,16 @@ class ReportSchedule(LiveIntegration):
   for rid in (created.json['id'],scheduled):
    response=self.client.get('/api/v1/reports/'+rid,headers=self.headers(owner));self.assertEqual(response.status_code,200,response.json)
    snap=response.json['snapshot'];self.assertEqual(snap['consumption_status'],'overlapping_intervals');self.assertIsNone(snap['measured_consumption_mwh']);self.assertIsNone(snap['coverage']['counter_interval_ms']);self.assertEqual(snap['coverage']['eligible_intervals'],2)
+ def test_manual_report_refuses_former_tenant_period_after_handover(self):
+  owner,dev,path,start,end=self.setup_due(telemetry=False);tenant=self.user()
+  with self.app.app_context(),transaction() as c:
+   building=one(c,"INSERT INTO buildings(landlord_id,name,address,meter_type) VALUES(:uid,'QA report scope','QA','with_meter') RETURNING id",uid=owner['id'])['id']
+   room=one(c,"INSERT INTO rooms(building_id,label) VALUES(:building,'QA report room') RETURNING id",building=building)['id']
+   query(c,'UPDATE devices SET room_id=:room,building_id=:building WHERE id=:device',room=room,building=building,device=dev['id'])
+   query(c,'INSERT INTO occupancies(room_id,tenant_id,start_at,end_at) VALUES(:room,:tenant,:start,:end)',room=room,tenant=tenant['id'],start=start+timedelta(days=1),end=start+timedelta(days=3))
+  def dates(a,b):return {'device_id':dev['id'],'period_start':a.astimezone(LAGOS).strftime('%Y-%m-%d'),'period_end':b.astimezone(LAGOS).strftime('%Y-%m-%d')}
+  denied=self.client.post('/api/v1/reports',headers=self.headers(owner),json=dates(start,end));self.assertEqual(denied.status_code,403,denied.json);self.assertEqual(denied.json['code'],'report_resident_scope')
+  safe=self.client.post('/api/v1/reports',headers=self.headers(owner),json=dates(start-timedelta(days=2),start));self.assertEqual(safe.status_code,201,safe.json)
  def test_scope_change_pauses_and_new_owner_cannot_receive_previous_report_reference(self):
   owner,dev,path,start,end=self.setup_due(telemetry=False)
   with self.app.app_context():self.assertEqual(process_due(),1)

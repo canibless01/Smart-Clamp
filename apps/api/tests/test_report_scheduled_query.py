@@ -43,7 +43,7 @@ class ScheduledReportQuery(unittest.TestCase):
             captured.update(value)
             return json.dumps(value, sort_keys=True).encode()
         app = Flask(__name__); app.testing = True
-        with app.app_context(), patch('app.report_schedule.one', side_effect=one), \
+        with app.app_context(), patch('app.report_schedule.one', side_effect=one), patch('app.reports.one', side_effect=one), \
              patch('app.report_schedule.signer', return_value=(Key(), 'public', 'key')), \
              patch('app.report_schedule.canonical', side_effect=canonical), \
              patch('app.report_schedule.query'), patch('app.report_schedule.audit'), patch('app.work.notify'):

@@ -9,7 +9,7 @@ from .db import transaction,one,rows,query,device,audit,json_text,DomainError
 from .live_auth import authenticated
 from .idempotency import idempotent
 from .protocol import canonical
-from .reports import signer
+from .reports import signer,ensure_resident_report_scope
 bp=Blueprint('report_schedule',__name__)
 LAGOS=ZoneInfo('Africa/Lagos')
 
@@ -54,9 +54,7 @@ def schedule(device_id):
 
 def issue_summary(c,actor,dev,start,end):
     # Recheck historical residence, not just who occupies the room today.
-    overlap=one(c,"""SELECT id,tenant_id,start_at,end_at FROM occupancies WHERE room_id=:room AND start_at<:end AND(end_at IS NULL OR end_at>:start)
-       AND(tenant_id<>:uid OR start_at>:start OR(end_at IS NOT NULL AND end_at<:end)) LIMIT 1""",room=dev['room_id'],uid=actor['id'],start=start,end=end)
-    if overlap:raise DomainError('report_resident_scope','This month includes another or incomplete residency. Re-enable for a new complete month.',403)
+    ensure_resident_report_scope(c,actor,dev,start,end)
     start_ms=int(start.timestamp()*1000);end_ms=int(end.timestamp()*1000)
     eligible="u.accounting_quality='measured' AND r.quality='valid' AND r.clock_quality='trusted' AND u.interval_start_ms>=:start AND u.interval_start_ms<r.occurred_at_ms"
     result=one(c,f"""WITH source AS (

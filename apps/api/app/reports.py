@@ -40,6 +40,13 @@ def period(d):
     return start,end
 
 
+def ensure_resident_report_scope(c,actor,dev,start,end):
+    """A report must not include a different or only partly covered residency."""
+    overlap=one(c,"""SELECT id FROM occupancies WHERE room_id=:room AND start_at<:end AND(end_at IS NULL OR end_at>:start)
+       AND(tenant_id<>:uid OR start_at>:start OR(end_at IS NOT NULL AND end_at<:end)) LIMIT 1""",room=dev['room_id'],uid=actor['id'],start=start,end=end)
+    if overlap:raise DomainError('report_resident_scope','This period includes another or incomplete residency. Choose a period within your own access.',403)
+
+
 def owned_report(c,report_id):
     r=one(c,'SELECT * FROM reports WHERE id=:id AND created_by=:uid',id=uuid_string(report_id),uid=g.actor['id'])
     if not r:raise DomainError('not_found','Report not found.',404)
@@ -67,6 +74,13 @@ def issue():
     d=request.get_json() or {};start,end=period(d);key,public,key_id=signer();token=secrets.token_urlsafe(32);rid=str(uuid.uuid4());issued=datetime.now(timezone.utc)
     with transaction() as c:
         dev=device(c,g.actor,d.get('device_id'),write=True)
+        # Match room-transfer lock order and recheck authority after waiting.
+        original_room=dev['room_id']
+        if original_room:query(c,'SELECT id FROM rooms WHERE id=:id FOR UPDATE',id=original_room)
+        query(c,'SELECT id FROM devices WHERE id=:id FOR UPDATE',id=dev['id'])
+        dev=device(c,g.actor,d.get('device_id'),write=True)
+        if dev['room_id']!=original_room:raise DomainError('device_scope_changed','The device assignment changed. Refresh before issuing a report.',409)
+        ensure_resident_report_scope(c,g.actor,dev,start,end)
         if g.actor['role']=='tenant':
             occupancy=one(c,'SELECT start_at FROM occupancies WHERE room_id=:room AND tenant_id=:uid AND end_at IS NULL',room=dev['room_id'],uid=g.actor['id'])
             if not occupancy or start<occupancy['start_at']:raise DomainError('report_occupancy_scope','Reports cannot include another resident’s occupancy.',403)
