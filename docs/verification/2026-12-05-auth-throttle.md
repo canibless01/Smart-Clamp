@@ -1,0 +1,7 @@
+# Authentication throttling — 5 December 2026
+
+A08 is Built for the described local software path: shared database-backed network/contact rate limits, temporary retry messaging, no permanent-lockout claim, and preservation of upstream 429 responses. The API fails closed when its throttle secret is missing. Forwarded headers are ignored unless explicit trusted proxy configuration is used; that setting must match the actual deployment.
+
+Four tests ran against disposable PostgreSQL with a dedicated temporary schema and stubbed Auth provider: concurrent requests share the network cap, a contact cap applies across addresses, expired windows reset, stored identifiers are keyed hashes, missing secret fails closed, and upstream 429 with Retry-After stays 429. Three mocked browser tests at 390/768/1440 verify the temporary-lockout message. Existing isolated QA tests additionally cover trusted proxy configuration and session refresh behavior, but the real GoTrue/schema suite was not run in this batch. The disposable schema reproduces the counter table needed by the code; it is not a migration receipt or deployed ingress test.
+
+Acceptance remains: compare migration 047 and all other live hashes, configure a securely generated secret and approved limits, verify trusted ingress attribution and actual Supabase provider limits and login/refresh journeys. No live schema, provider or production configuration was changed. Built does not mean deployed or independently accepted.

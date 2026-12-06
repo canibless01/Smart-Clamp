@@ -25,7 +25,7 @@ Counts describe requirements, not a completion percentage. Partial items mix imp
 
 | Scope | Built | Partial | Stub | Missing | Total |
 |---|---:|---:|---:|---:|---:|
-| Launch | 66 | 85 | 1 | 36 | 188 |
+| Launch | 67 | 84 | 1 | 36 | 188 |
 | Deferred | 0 | 5 | 5 | 26 | 36 |
 
 ## Immediate next implementation priorities
@@ -76,7 +76,7 @@ Every non-Built Launch requirement is listed below; Partial items include remain
 ### A. Accounts and account lifecycle
 
 - [x] **A06 — Role cards, invite-forced tenant role, enabled role discovery (Built).** Valid room invitations constrain new account/profile setup to tenant, retain explicit legal consent and return to explicit room acceptance. Existing trusted roles remain unchanged. Live Google provider and deployed role journeys still require acceptance.
-- [ ] **A08 — Rate limits, lockout and security messaging (Partial).** Shared configurable database-backed attempt caps, temporary retry windows and provider-429 preservation are implemented. Confirm deployed ingress client attribution, approved capacity and Supabase provider limits; no permanent account lockout is fabricated.
+- [x] **A08 — Rate limits, lockout and security messaging (Built locally).** Shared configurable database-backed temporary attempt caps, clear retry messaging and provider-429 preservation are locally verified. Confirm deployed ingress client attribution, approved capacity and Supabase provider limits; no permanent account lockout is fabricated.
 - [ ] **A10 — Populated real review accounts for all roles (Missing).** Build guarded staging account/data provisioning, secure credential output and role journey matrix; no live fake metrology or real charges.
 
 ### B. Configuration, entitlements and rollout
