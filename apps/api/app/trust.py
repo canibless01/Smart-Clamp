@@ -21,9 +21,11 @@ def visible_signals(c,d,signal_id=None):
 def trust(device_id):
     with transaction() as c:
         d=device(c,g.actor,device_id);signals=visible_signals(c,d)
+        from .reading_integrity import reading_integrity
+        integrity=reading_integrity(c,g.actor,d)
         occupancy=one(c,'SELECT tenant_id FROM occupancies WHERE room_id=:room AND end_at IS NULL',room=d['room_id'])
         can_request=(str(occupancy['tenant_id'])==g.actor['id']) if occupancy else str(d['owner_id'])==g.actor['id']
-    return jsonify(items=signals,can_request_review=can_request,limitations=['A signed device signal is evidence of what the device reported, not proof of theft.',
+    return jsonify(items=signals,reading_integrity=integrity,can_request_review=can_request,limitations=['A signed device signal is evidence of what the device reported, not proof of theft.',
                     'Connectivity loss or a difference between nearby supply readings does not establish bypass.','No public alarm, accusation or automatic punitive cutoff is issued.'])
 
 @bp.post('/api/v1/devices/<device_id>/signals/<signal_id>/review')

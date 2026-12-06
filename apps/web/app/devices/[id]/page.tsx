@@ -51,7 +51,7 @@ export default function Page({ params: { id } }: { params: { id: string } }) {
             {d.can_manage_automation&&<a className="btn btn-secondary" href={`/devices/${id}/automation`}>Budgets & schedules</a>}
           </div>
         </section>
-        <DeviceTrust deviceId={id}/>
+        <DeviceTrust key={id} deviceId={id}/>
         {d.can_manage_viewers&&<><DeviceViewers deviceId={id}/><ViewerAccessHistory key={id} deviceId={id}/></>}
         </>
       )}

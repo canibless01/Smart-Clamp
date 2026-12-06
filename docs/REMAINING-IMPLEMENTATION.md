@@ -166,7 +166,7 @@ Every non-Built Launch requirement is listed below; Partial items include remain
 
 ### K. Signals, reconciliation and investigation
 
-- [ ] **K03 — Reading hash chain and integrity surface (Partial).** Dedicated verified chain traversal/UI; distinguish integrity from metrology accuracy.
+- [ ] **K03 — Reading hash chain and integrity surface (Partial).** Bounded scoped integrity check and device UI are implemented. Full chain traversal, independently anchored head and report integration remain unimplemented; live Auth and device acceptance remain.
 - [ ] **K04 — Topology chain with aligned numbers/coverage (Partial).** Qualified building incoming/branch values and evidence are implemented. Full transformer/pole/building/room chain, source provisioning and multi-level break visualisation remain unimplemented.
 - [ ] **K06 — Relay/current and zero-balance correlation (Missing).** Qualified feedback/current/time alignment; missing source stays unknown.
 - [ ] **K07 — Partial bypass and neighbour-pattern review (Missing).** Validated statistical flags, no suspect naming, contested period and inspection flow.

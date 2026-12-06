@@ -48,3 +48,17 @@ def test_utility_alert_fanout_is_contract_scoped(self):
  self.assertEqual(self.client.post('/api/v1/device/events',json=self.envelope(d,kind='tamper',active=False)).status_code,200);self.drain()
  self.assertEqual(len([n for n in self.client.get('/api/v1/alerts',headers=self.headers(utility)).json['items'] if n['template_key']=='tamper']),1)
 TrustIntegration.test_utility_alert_fanout_is_contract_scoped=test_utility_alert_fanout_is_contract_scoped
+
+def test_reading_chain_scoped_device_access_and_tamper(self):
+ owner=self.user('homeowner');other=self.user('homeowner');d=self.provision(owner)
+ self.assertEqual(self.client.post('/api/v1/device/events',json=self.envelope(d)).status_code,200)
+ self.drain()
+ path='/api/v1/devices/'+d['id']+'/trust'
+ self.assertEqual(self.client.get(path,headers=self.headers(other)).status_code,404)
+ result=self.client.get(path,headers=self.headers(owner));self.assertEqual(result.status_code,200,result.json)
+ self.assertEqual(result.json['reading_integrity']['status'],'consistent')
+ self.assertGreaterEqual(result.json['reading_integrity']['checked_entries'],1)
+ with self.app.app_context(),transaction() as c:
+  query(c,"UPDATE usage_event_chain SET chain_hash=repeat('0',64) WHERE device_id=:id",id=d['id'])
+ result=self.client.get(path,headers=self.headers(owner));self.assertEqual(result.json['reading_integrity']['status'],'mismatch')
+TrustIntegration.test_reading_chain_scoped_device_access_and_tamper=test_reading_chain_scoped_device_access_and_tamper
