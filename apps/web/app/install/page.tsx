@@ -44,6 +44,9 @@ export default function Page() {
             <a className="btn btn-secondary" href="/support">
               Discuss installation
             </a>
+            <a className="text-link" href="/faqs#readings-glossary">
+              Understand your readings
+            </a>
             <a className="text-link" href="/#devices">
               Explore the device range
             </a>

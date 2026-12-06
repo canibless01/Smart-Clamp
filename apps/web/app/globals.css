@@ -4150,3 +4150,8 @@ tr:last-child td {
 
 /* Demo credit is a known sample ledger balance, not a physical meter reading. */
 .demo-credit-overview{flex:1;min-width:0}.demo-credit-overview .credit-balance-track{margin-top:10px;max-width:260px}
+
+/* Reading definitions use the existing light card treatment. */
+.readings-glossary { display: grid; gap: 1rem; margin: 1.5rem 0; }
+.readings-glossary dt { font-weight: 700; }
+.readings-glossary dd { margin: .25rem 0 0; }

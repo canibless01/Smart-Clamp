@@ -195,7 +195,7 @@ Every non-Built Launch requirement is listed below; Partial items include remain
 
 - [ ] **O02 — Plans and hardware-required/available disclosures (Partial).** Wire configured products/entitlements; do not sell unimplemented features.
 - [ ] **O04 — Connection help and service connectivity test (Partial).** Browser-to-API health check and browser/device/supply explainer are implemented; device-specific diagnostics, independently confirmed supply and deployed proxy/API acceptance remain outstanding.
-- [ ] **O05 — Installation, safety, glossary and FAQ help (Partial).** Approved electrical safety copy and complete readings glossary.
+- [ ] **O05 — Installation, safety, glossary and FAQ help (Partial).** Public readings glossary and installation link are implemented. Approved electrical safety copy and qualified device-specific installation instructions remain outstanding.
 - [ ] **O07 — Hardware/IR installation request and cancellation (Partial).** Scheduling, installer contact, retrofit type, warranty and completion flow.
 - [ ] **O09 — Legal pages, footer and data-rights requests (Partial).** Approved final legal copy, retention/export/deletion workflow.
 
