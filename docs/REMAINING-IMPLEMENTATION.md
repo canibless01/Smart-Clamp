@@ -1,12 +1,14 @@
 # SmartClamp remaining implementation and launch handoff
 
-Current working checkpoint: 5 December 2026 (Africa/Lagos), branch `ui-revamp`. Work resumed at the owner’s request after the 28 November handoff. This is a remaining-work register, not a production-ready declaration.
+Current working checkpoint: 5 December 2026 (Africa/Lagos), branch `arena/7269a474-smart-clamp`. Work resumed at the owner’s request after the 28 November handoff. This is a remaining-work register, not a production-ready declaration.
 
 Installer evidence checkpoint: assigned work orders now show signed heartbeat diagnostic status and channel declarations through a scoped allowlist; raw ADC RMS uses integer wire units. This is read-only bring-up evidence. Physical commissioning and limits approval remain unfinished.
 
 Device-channel checkpoint: the NodeMCU now emits a signed current/heartbeat declaration, and homeowner/tenant instruments and trends follow declared channels. This is progress on truthful hardware integration, not completion of production HAL, installer commissioning or field configuration delivery.
 
 Complete owner-requested inventory: [all 224 requirements and their remaining work](FULL-REMAINING-2026-12-04.md). [First-device walkthrough](FIRST-SMARTCLAMP-WALKTHROUGH.md), [hardware costing](hardware/COSTING-BOM-2026-12-04.md), [ESP boundary](ESP-CONNECTION-STATUS-2026-12-04.md), and [SQL-chat catch-up](deployment/SQL-CHAT-CATCHUP-2026-12-04.md).
+
+Connection help checkpoint: the public check now uses the unauthenticated API health endpoint, distinguishes unavailable and invalid responses, and does not infer device or electricity state. See [verification](verification/2026-12-05-connection-help.md). O04 remains Partial because device-specific and supply diagnostics are not implemented.
 
 ## Current facts
 
@@ -192,7 +194,7 @@ Every non-Built Launch requirement is listed below; Partial items include remain
 ### O. Public site, help and access
 
 - [ ] **O02 — Plans and hardware-required/available disclosures (Partial).** Wire configured products/entitlements; do not sell unimplemented features.
-- [ ] **O04 — Connection help and service connectivity test (Partial).** Working scoped browser/API/device/supply diagnostic rather than a generic online claim.
+- [ ] **O04 — Connection help and service connectivity test (Partial).** Browser-to-API health check and browser/device/supply explainer are implemented; device-specific diagnostics, independently confirmed supply and deployed proxy/API acceptance remain outstanding.
 - [ ] **O05 — Installation, safety, glossary and FAQ help (Partial).** Approved electrical safety copy and complete readings glossary.
 - [ ] **O07 — Hardware/IR installation request and cancellation (Partial).** Scheduling, installer contact, retrofit type, warranty and completion flow.
 - [ ] **O09 — Legal pages, footer and data-rights requests (Partial).** Approved final legal copy, retention/export/deletion workflow.

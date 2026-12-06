@@ -1,0 +1,5 @@
+# Connection help — 5 December 2026
+
+The public check previously called an authenticated feature-flags endpoint without credentials. It now requests the unauthenticated `/api/v1/health`, with an eight-second timeout and no cache. It accepts the API's `api_ready` status, distinguishes its known 503 readiness responses, and does not treat arbitrary 200 HTML as success. The page explains that neither API reachability nor missing reports establish device connectivity or supply state. It no longer promises local outage recording on unqualified hardware.
+
+Local verification: TypeScript typecheck and four mocked Playwright checks passed, including widths 390, 768 and 1440, API ready/unready, invalid proxy response and network failure. These tests do not exercise a deployed proxy, actual database readiness, physical devices or power supply. The endpoint reports database/schema readiness, not worker, payment provider or hardware readiness. Timeout behavior uses the existing abort timer and was not separately browser-tested. O04 remains Partial: the broader device-specific and supply diagnostic is not implemented. No migrations, settings or live systems changed.

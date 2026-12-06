@@ -14,15 +14,20 @@ export default function Page() {
     const c = new AbortController();
     const timer = setTimeout(() => c.abort(), 8000);
     try {
-      const r = await fetch(`${API_BASE}/feature-flags/active`, {
+      const r = await fetch(`${API_BASE}/health`, {
         signal: c.signal,
         cache: "no-store",
       });
-      setResult(
-        r.ok
-          ? "Your browser reached the SmartClamp service. This does not confirm your device’s connection or electricity supply."
-          : `The service responded, but could not complete the check (${r.status}). Please try again shortly.`,
-      );
+      const data: unknown = await r.json().catch(() => null);
+      const status = data && typeof data === "object" && "status" in data
+        ? (data as { status: unknown }).status : null;
+      if (r.ok && status === "api_ready") {
+        setResult("Your browser reached the SmartClamp API. This does not confirm your device’s connection or electricity supply.");
+      } else if (r.status === 503 && (status === "unavailable" || status === "migration_required")) {
+        setResult("Your browser reached the SmartClamp API, but the service reports it is not ready. Try again later. Your device and supply state are unconfirmed.");
+      } else {
+        setResult("The service connection could not be verified. Try again later. Your device and supply state are unconfirmed.");
+      }
     } catch {
       setResult(
         "Your browser couldn’t reach SmartClamp. Check your internet, then try again. Your device’s supply state is unconfirmed.",
@@ -62,7 +67,7 @@ export default function Page() {
             {
               icon: "bolt",
               title: "Your electricity is off.",
-              text: "A supply interruption can also power down a device. Supported hardware saves an outage record locally and reports it after recovery.",
+              text: "A supply interruption can also power down a device. A missing report alone cannot confirm an outage.",
             },
           ].map((f) => (
             <article key={f.title}>
