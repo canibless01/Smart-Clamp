@@ -1,6 +1,6 @@
 from datetime import datetime,timezone,timedelta
 from decimal import Decimal
-import hashlib,json,secrets,uuid
+import hashlib,json,re,secrets,uuid
 from flask import Blueprint,request,jsonify,g,current_app
 from .db import transaction,one,rows,query,scalar,DomainError,device,building,audit,json_text,uuid_string,reading_since,resident_authority
 from .live_auth import authenticated,staff
@@ -238,17 +238,43 @@ def link_meter():
         query(c,'INSERT INTO wallets(linked_meter_id) VALUES(:id) ON CONFLICT(linked_meter_id) DO NOTHING',id=record['id'])
     return jsonify({**dict(record),'connection_status':'Account validated; live optical readings require a supported installed reader.'}),201
 
+def validate_manual_reading(data):
+    if set(data)!={'reading_kwh','recorded_at'} or type(data.get('reading_kwh')) not in (str,int):
+        raise DomainError('validation_error','Provide a cumulative reading and its observation timestamp. Attachments are not available.')
+    text=str(data.get('reading_kwh',''))
+    if not re.fullmatch(r'[0-9]{1,12}(?:\.[0-9]{1,6})?',text):
+        raise DomainError('validation_error','Use a non-negative reading with at most 12 whole and 6 decimal digits.')
+    try:
+        value=Decimal(text)
+        if not isinstance(data['recorded_at'],str):raise ValueError()
+        at=datetime.fromisoformat(data['recorded_at'].replace('Z','+00:00'))
+        if at.tzinfo is None or at.utcoffset() is None or at>datetime.now(timezone.utc):raise ValueError()
+    except (ValueError,TypeError,OverflowError):
+        raise DomainError('validation_error','A valid observation timestamp with timezone, not in the future, is required.')
+    return value,at
+
 @bp.post('/api/v1/meters/<linked_meter_id>/manual-reading')
 @authenticated
+@idempotent
 def manual_reading(linked_meter_id):
-    d=body()
-    try:value=Decimal(str(d['reading_kwh']));at=datetime.fromisoformat(d['recorded_at'].replace('Z','+00:00'))
-    except Exception:raise DomainError('validation_error','A non-negative reading and timestamp are required.')
-    if not value.is_finite() or value<0 or at.tzinfo is None or at>datetime.now(timezone.utc):raise DomainError('validation_error','Reading or timestamp is invalid.')
+    value,at=validate_manual_reading(body())
+    with transaction() as c:
+        if not one(c,'SELECT id FROM linked_meters WHERE id=:id AND owner_id=:uid FOR UPDATE',id=uuid_string(linked_meter_id),uid=g.actor['id']):raise DomainError('not_found','Meter not found.',404)
+        if one(c,"SELECT id FROM devices WHERE linked_meter_id=:id AND profile='ir_reader' LIMIT 1",id=linked_meter_id):raise DomainError('reader_paired','Manual entry is unavailable while an optical reader is paired.',409)
+        row=one(c,'INSERT INTO manual_readings(linked_meter_id,entered_by,reading_kwh,recorded_at) VALUES(:id,:uid,:v,:at) RETURNING id',id=linked_meter_id,uid=g.actor['id'],v=value,at=at)
+        audit(c,g.actor['id'],'manual_meter_reading_recorded',str(row['id']),{'linked_meter_id':str(linked_meter_id),'source':'manual'})
+    return jsonify(id=row['id'],status='recorded',source='manual'),201
+
+@bp.get('/api/v1/meters/<linked_meter_id>/manual-reading')
+@authenticated
+def manual_reading_history(linked_meter_id):
+    if request.args:raise DomainError('validation_error','Manual reading history does not accept filters.')
     with transaction() as c:
         if not one(c,'SELECT id FROM linked_meters WHERE id=:id AND owner_id=:uid',id=uuid_string(linked_meter_id),uid=g.actor['id']):raise DomainError('not_found','Meter not found.',404)
-        row=one(c,'INSERT INTO manual_readings(linked_meter_id,entered_by,reading_kwh,recorded_at) VALUES(:id,:uid,:v,:at) RETURNING id',id=linked_meter_id,uid=g.actor['id'],v=value,at=at)
-    return jsonify(id=row['id'],status='recorded',source='manual'),201
+        paired=bool(one(c,"SELECT id FROM devices WHERE linked_meter_id=:id AND profile='ir_reader' LIMIT 1",id=linked_meter_id))
+        result=rows(c,"SELECT id,reading_kwh,recorded_at,created_at FROM manual_readings WHERE linked_meter_id=:id AND entered_by=:uid ORDER BY recorded_at DESC,id DESC LIMIT 51",id=linked_meter_id,uid=g.actor['id'])
+    return jsonify(items=[{**r,'source':'manual'} for r in result[:50]],older_readings_not_shown=len(result)>50,manual_entry_available=not paired,
+        qualification='Customer-entered cumulative readings are not independently verified or live meter balance. No usage is calculated.')
 
 def manage_viewers(c,device_id):
     d=device(c,g.actor,device_id,write=True)

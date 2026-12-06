@@ -224,7 +224,7 @@ Additional cross-cutting launch work: apply/check current SQL through 057; suppl
 - **S04 — Bank transfer with attributable device reference** (Launch; Partial). Remaining: Actual provider-issued bank details and reference reconciliation; no fabricated account number. Configuration: No business value introduced by this item.
 - **S05 — Manufacturer meter balance/control adapters** (Deferred; Missing). Remaining: Per-manufacturer interface, authorised contract/key handling and genuine result states. Configuration: Proposed: approved meter adapters
 - **S06 — IR supported-meter reading and setup** (Launch; Partial). Remaining: Qualified optical protocol/reader HAL and source-aware meter history. Configuration: Proposed: supported meter models
-- **S07 — Manual meter reading with photo provenance** (Launch; Partial). Remaining: UI, optional safe attachment, history/dispute/report propagation; always manual-labelled. Configuration: No business value introduced by this item.
+- **S07 — Manual meter reading with photo provenance** (Launch; Partial). Remaining: Own-meter manual entry and recent labelled history are implemented, with idempotent retry and a paired-reader guard. Photo provenance, stable older-history pagination, dispute/report propagation and live Auth/reader acceptance remain. Configuration: No business value introduced by this item.
 - **S08 — Meter linking states and no-live-balance honesty** (Launch; Built). Remaining: Provider/reader physical acceptance; account validation is not optical connectivity. Configuration: No business value introduced by this item.
 
 ## T. Utility and NEPA workspace

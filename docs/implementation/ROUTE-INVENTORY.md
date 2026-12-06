@@ -43,6 +43,7 @@ Generated from current App Router files. An existing route does not prove its fe
 | `/join` | `apps/web/app/join/page.tsx` | Existing page/shared components retained; see register for functionality and gaps. |
 | `/login` | `apps/web/app/login/page.tsx` | Existing page/shared components retained; see register for functionality and gaps. |
 | `/meters/link` | `apps/web/app/meters/link/page.tsx` | Existing page/shared components retained; see register for functionality and gaps. |
+| `/meters/readings` | `apps/web/app/meters/readings/page.tsx` | Existing page/shared components retained; see register for functionality and gaps. |
 | `/ops/firmware` | `apps/web/app/ops/firmware/page.tsx` | Existing page/shared components retained; see register for functionality and gaps. |
 | `/ops/incidents/[id]` | `apps/web/app/ops/incidents/[id]/page.tsx` | Existing explicit availability gate; not feature completion. |
 | `/ops` | `apps/web/app/ops/page.tsx` | Existing page/shared components retained; see register for functionality and gaps. |

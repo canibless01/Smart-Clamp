@@ -50,6 +50,10 @@ body('/support/tickets/{ticket_id}/workflow','post',{'action':{'type':'string','
 body('/devices/claim','post',{'claim_code':{'type':'string','minLength':32,'maxLength':128},'room_id':uid},['claim_code'])
 body('/meters/validate','post',{'meter_number':{'type':'string','pattern':'^[0-9]{6,20}$'},'service_id':string,'utility_type':{'type':'string','enum':['electricity']}},['meter_number'])
 body('/meters/link','post',{'meter_number':{'type':'string','pattern':'^[0-9]{6,20}$'},'service_id':string},['meter_number'])
+body('/meters/{linked_meter_id}/manual-reading','post',{'reading_kwh':{'oneOf':[{'type':'string','pattern':r'^[0-9]{1,12}(\.[0-9]{1,6})?$'},{'type':'integer','minimum':0,'maximum':999999999999}]},'recorded_at':{'type':'string','format':'date-time'}},['reading_kwh','recorded_at'])
+paths['/meters/{linked_meter_id}/manual-reading']['post']['parameters'].append({'name':'Idempotency-Key','in':'header','required':True,'schema':{'type':'string','maxLength':128},'description':'Reuse for the same entry after an uncertain response.'})
+paths['/meters/{linked_meter_id}/manual-reading']['get']['description']='Own meter only; up to 50 most recent customer-entered cumulative readings, explicitly manual. No usage or live balance is inferred.'
+
 body('/payments/quotes','post',{'destination_token':string,'amount_kobo':{'type':'integer','minimum':100,'maximum':100000000},'utility_type':{'type':'string','enum':['electricity']}},['destination_token','amount_kobo'])
 body('/payments/checkout','post',{'quote_id':uid,'payer_email':{'type':'string','format':'email'},'return_path':string},['quote_id','payer_email'])
 body('/devices/{device_id}/relay','post',{'state':{'type':'string','enum':['on','off']},'authorization_ref':uid},['state','authorization_ref'])

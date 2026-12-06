@@ -37,9 +37,8 @@ export default function Page() {
               <Icon name="shield" />
               <h3>Keep your own evidence.</h3>
               <p>
-                Supported manual reading and photo records can help you follow
-                usage. They stay clearly distinguished from automatically
-                measured readings.
+                Manual meter readings can be recorded separately from automatically
+                measured data. Photo attachments and report inclusion are not yet available.
               </p>
               <Link href="/meters/link" className="text-link">
                 Link a meter <Icon name="arrow" size={15} />

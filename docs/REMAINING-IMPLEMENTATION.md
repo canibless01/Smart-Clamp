@@ -227,7 +227,7 @@ Every non-Built Launch requirement is listed below; Partial items include remain
 
 - [ ] **S04 — Bank transfer with attributable device reference (Partial).** Actual provider-issued bank details and reference reconciliation; no fabricated account number.
 - [ ] **S06 — IR supported-meter reading and setup (Partial).** Qualified optical protocol/reader HAL and source-aware meter history.
-- [ ] **S07 — Manual meter reading with photo provenance (Partial).** UI, optional safe attachment, history/dispute/report propagation; always manual-labelled.
+- [ ] **S07 — Manual meter reading with photo provenance (Partial).** Own-meter manual entry and recent labelled history are implemented, with idempotent retry and a paired-reader guard. Photo provenance, stable older-history pagination, dispute/report propagation and live Auth/reader acceptance remain.
 
 ### T. Utility and NEPA workspace
 

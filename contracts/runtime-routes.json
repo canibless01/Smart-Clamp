@@ -440,6 +440,11 @@
     "handler": "live_resources.manual_reading"
   },
   {
+    "method": "GET",
+    "path": "/api/v1/meters/{linked_meter_id}/manual-reading",
+    "handler": "live_resources.manual_reading_history"
+  },
+  {
     "method": "POST",
     "path": "/api/v1/meters/link",
     "handler": "live_resources.link_meter"
