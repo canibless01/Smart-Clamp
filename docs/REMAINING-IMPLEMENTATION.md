@@ -10,10 +10,12 @@ Complete owner-requested inventory: [all 224 requirements and their remaining wo
 
 Connection help checkpoint: the public check now uses the unauthenticated API health endpoint, distinguishes unavailable and invalid responses, and does not infer device or electricity state. See [verification](verification/2026-12-05-connection-help.md). O04 remains Partial because device-specific and supply diagnostics are not implemented.
 
+Latest batches: A08 is locally Built after disposable PostgreSQL and mocked browser checks. K03 has a bounded scoped reading-chain check; S07 has own-meter manual entry and recent history. Both remain Partial; see their verification files for missing features and unrun full Auth tests. No migration or live change was made.
+
 ## Current facts
 
 - A07 now has own-account session inventory and provider-backed sign-out-other-refresh-sessions. The current browser remains signed in; existing access tokens may remain usable until expiry.
-- Full isolated API suite: **163 tests, 162 passed, one dedicated SMTP class skipped**. Previous full main browser suite: **77 passed**. Current session/browser-refresh/three-size settings checks: **5 passed**. Production web build and native/protocol checks passed.
+- Historical isolated API suite: **163 tests, 162 passed, one dedicated SMTP class skipped** (not rerun in these latest batches). Previous full main browser suite: **77 passed**. Current session/browser-refresh/three-size settings checks: **5 passed**. Production web build and native/protocol checks passed.
 - These are local software checks with labelled, signed QA fixtures. No physical relay operation, genuine merchant charge, live review-account creation or manual publication occurred.
 - Local migrations are through **057**. The latest owner-relayed catalog checks report 122 RLS-enabled application tables and 42 expected triggers; that report is not a migration checksum receipt through 057. Reconcile live hashes before applying anything. External receipts remain in the other chat’s workspace.
 - Target only: Supabase project `fmjzskjkvdbffwkiujnu`. No callable Supabase connector or configured remote administrative/runtime credentials were available in this implementation chat.
