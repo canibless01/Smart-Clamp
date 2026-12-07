@@ -1,5 +1,6 @@
 "use client";
 import PowerControlPanel from "./PowerControlPanel";
+import CreditEstimate from "./CreditEstimate";
 import ManualMeterReadings from "./ManualMeterReadings";
 import {useWorkspaceLive} from "./WorkspaceLiveProvider";
 import { hasSession } from "@/lib/session";
@@ -21,6 +22,7 @@ export default function OverviewDashboard({
   const [error, setError] = useState("");
   const [auth, setAuth] = useState(false);
   const [manualOpen,setManualOpen]=useState(false);
+  const [estimateOpen,setEstimateOpen]=useState(false);
   const activeRequest = useRef<AbortController|null>(null);
   const accessBlocked = useRef(false);
   const load = useCallback(async (quiet=false) => {
@@ -158,6 +160,7 @@ export default function OverviewDashboard({
                 {device&&missingChannels.length>0&&<p className="overview-note channel-note">The current device declaration does not include {missingChannels.join(', ')}. This is a declaration, not independent confirmation of fitted or calibrated sensors.</p>}
                 {device&&!channels&&<p className="overview-note channel-note">No channel declaration is available. Unavailable readings do not confirm which sensors are fitted.</p>}
                 {!!device&&<><SupplyFlow hasRelay={device?.capabilities?.includes('relay')===true} supply={fresh ? device?.supply_state : 'unknown'} relay={relayFresh ? relay?.observed ?? null : null} power={readingStatus==='fresh' ? watts : null}/>
+                {device.access?.can_view_finances===true&&wallet&&<details className="card" onToggle={e=>setEstimateOpen(e.currentTarget.open)}><summary>Estimate credit duration</summary>{estimateOpen&&<CreditEstimate key={device.id} deviceId={device.id}/>}</details>}
                 <div className="grid-12 overview-metrics">
                   <div style={{ gridColumn: "span 4" }}>
                     <WalletCard

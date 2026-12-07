@@ -93,6 +93,7 @@ def create_app(settings=None):
     from .automation import bp as automation
     from .trust import bp as trust
     from .supply_history import bp as supply_history
+    from . import credit_estimate,history_summary # register routes on the supply-history blueprint
     from .live_stream import bp as live_stream
     from .live_auth import bp as auth
     from .live_resources import bp as resources

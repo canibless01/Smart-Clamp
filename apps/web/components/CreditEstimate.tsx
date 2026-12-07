@@ -1,0 +1,9 @@
+"use client";
+import {useEffect,useState} from 'react';
+import {apiFetch} from '@/lib/api';
+const reasons:Record<string,string>={policy_unconfigured:'Estimate rules have not been configured.',wallet_unavailable:'No eligible electricity wallet is available.',conflicting_intervals:'Recorded intervals conflict; the estimate is unavailable.',insufficient_coverage:'Measured coverage is below the approved threshold.',stale_measurements:'The latest eligible measurement is too old or unconfirmed.',zero_or_unknown_pace:'A positive measured usage pace is not available.',estimate_out_of_range:'The calculated estimate is outside the supported display range.'};
+export default function CreditEstimate({deviceId}:{deviceId:string}){
+ const [data,setData]=useState<any>(null),[error,setError]=useState('');
+ useEffect(()=>{const controller=new AbortController();setData(null);setError('');apiFetch(`/devices/${deviceId}/credit-estimate`,{signal:controller.signal}).then(v=>{if(!controller.signal.aborted)setData(v);}).catch(e=>{if(!controller.signal.aborted)setError(e instanceof Error?e.message:'Estimate unavailable.');});return()=>controller.abort();},[deviceId]);
+ return <section aria-labelledby="credit-estimate-heading"><h3 id="credit-estimate-heading">Estimated credit duration</h3>{error?<p role="alert">{error}</p>:!data?<p role="status">Checking measured coverage…</p>:<><p>{data.days_remaining===null?reasons[data.reason]||'The estimate is unavailable.':`About ${data.days_remaining} days at the observed pace.`}</p><p>{data.qualification}</p>{data.period&&<p>{data.period.coverage==null?'Coverage unavailable':`${(data.period.coverage*100).toFixed(1)}% of the selected window had measured coverage.`}</p>}<p>Rules and wallet are checked for your current financial access. This is not a physical meter balance or a promise of future supply.</p></>}</section>;
+}

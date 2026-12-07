@@ -301,8 +301,18 @@
   },
   {
     "method": "GET",
+    "path": "/api/v1/devices/{device_id}/credit-estimate",
+    "handler": "supply_history.credit_estimate"
+  },
+  {
+    "method": "GET",
     "path": "/api/v1/devices/{device_id}/events",
     "handler": "live_resources.history"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/devices/{device_id}/history-summary",
+    "handler": "supply_history.history_summary"
   },
   {
     "method": "POST",

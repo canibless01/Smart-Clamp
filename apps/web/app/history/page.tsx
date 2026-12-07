@@ -3,6 +3,7 @@ import ManualMeterReadings from "@/components/ManualMeterReadings";
 import {historyWindow,type HistoryWindow} from "@/lib/history-window";
 import {historyChannels} from "@/lib/history-channels";
 import UsageComparison from "@/components/UsageComparison";
+import CalendarHistory from "@/components/CalendarHistory";
 import SupplyHistory from "@/components/SupplyHistory";
 import {useWorkspaceLive} from "@/components/WorkspaceLiveProvider";
 import {ElectricalTrends} from '@/components/EnergyInstruments';
@@ -89,6 +90,7 @@ export default function Page() {
             {!channels.known?<p className="quiet-note">This device has not supplied a channel declaration. Unavailable values do not establish which sensors are fitted.</p>:channels.missing.length>0&&<p className="quiet-note">The latest device declaration does not include {channels.missing.join(', ')}. Earlier readings may come from a different configuration; a declaration does not prove calibration or present operation.</p>}
             <SupplyHistory deviceId={chosenId}/>
             <UsageComparison deviceId={chosenId}/>
+            <CalendarHistory key={chosenId} deviceId={chosenId}/>
             {windowReady&&<Readings key={chosenId} id={chosenId} manifest={chosen?.channel_manifest} initialRange={linkedWindow&&linkedWindow.deviceId===chosenId?{from_ms:linkedWindow.from_ms,to_ms:linkedWindow.to_ms}:{}} />}
             <ManualMeterReadings />
             <div className="resource-actions"><a className="btn btn-secondary" href="/reports">Create a signed report or CSV export</a></div>

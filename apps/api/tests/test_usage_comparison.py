@@ -37,3 +37,19 @@ class UsageComparison(LiveIntegration):
 for name in dir(LiveIntegration):
  if name.startswith('test_') and name not in UsageComparison.__dict__:setattr(UsageComparison,name,None)
 del LiveIntegration
+
+class CalendarAndCreditIntegration(UsageComparison):
+ def test_calendar_and_credit_scopes(self):
+  owner=self.user('homeowner');other=self.user('homeowner');d=self.provision(owner);base='/api/v1/devices/'+d['id']
+  for path in ('/history-summary','/credit-estimate'):
+   self.assertEqual(self.client.get(base+path,headers=self.headers(other)).status_code,404)
+   self.assertEqual(self.client.get(base+path+'?unexpected=1',headers=self.headers(owner)).status_code,400)
+  history=self.client.get(base+'/history-summary',headers=self.headers(owner));self.assertEqual(history.status_code,200,history.json);self.assertEqual(len(history.json['daily']),7);self.assertEqual(len(history.json['monthly']),6);self.assertIsNone(history.json['observed_peak'])
+  credit=self.client.get(base+'/credit-estimate',headers=self.headers(owner));self.assertEqual(credit.status_code,200,credit.json);self.assertEqual(credit.json['reason'],'policy_unconfigured');self.assertIsNone(credit.json['days_remaining'])
+  grant=self.client.post(base+'/viewers',headers=self.headers(owner),json={'viewer_phone':other['phone'],'expires_in_hours':1});self.assertEqual(grant.status_code,201,grant.json)
+  self.assertEqual(self.client.get(base+'/history-summary',headers=self.headers(other)).status_code,200)
+  self.assertEqual(self.client.get(base+'/credit-estimate',headers=self.headers(other)).status_code,404)
+  self.assertEqual(self.client.delete(base+'/viewers/'+grant.json['id'],headers=self.headers(owner)).status_code,200)
+  self.assertEqual(self.client.get(base+'/history-summary',headers=self.headers(other)).status_code,404)
+for name in dir(UsageComparison):
+ if name.startswith('test_') and name not in CalendarAndCreditIntegration.__dict__:setattr(CalendarAndCreditIntegration,name,None)
