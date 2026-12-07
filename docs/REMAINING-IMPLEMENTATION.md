@@ -103,7 +103,7 @@ Every non-Built Launch requirement is listed below; Partial items include remain
 ### D. Daily dashboard and measured history
 
 - [x] **D05 — Historical charts, counter labels and exact readings (Built).** Stable scoped pagination, Lagos date filtering, keyboard-accessible page zoom, exact readings, measured equal-period comparisons with explicit unknown coverage, and observed-time alert drill-down links are implemented. Deployed real-account/hardware acceptance remains; no missing interval is estimated.
-- [ ] **D07 — Source-backed peaks, daily/monthly energy and typical-hour comparison (Partial).** Complete aggregation/coverage and comparison UI without inventing gaps.
+- [ ] **D07 — Source-backed peaks, daily/monthly energy and typical-hour comparison (Partial).** Closed Lagos day/month aggregates and sampled peak added locally; typical-hour comparison, full aggregation acceptance and real Auth/schema concurrency remain.
 - [ ] **D08 — First-link onboarding/checklist and sensory sequence (Partial).** Real account first-run state, checklist persistence and reported-data-only welcome progression.
 - [ ] **D09 — Unified meter-only, clamp-only and combined account view (Partial).** Manual meter records now appear in history and overview alongside device data, without fabricating measurements. Optical-reader data, complete unified source-aware analytics and deployed acceptance remain.
 - [ ] **D10 — Capability-specific voltage/current absence states (Partial).** Overview and history explain undeclared channels without inferring hardware. Audit the remaining sensor surfaces and qualify fitted hardware.
@@ -146,7 +146,7 @@ Every non-Built Launch requirement is listed below; Partial items include remain
 - [ ] **H09 — Payment receipts and billing export (Partial).** Complete own-account electricity/platform/shared CSV exports and private stable receipt/review pagination are implemented. CSV preserves exact integer units/value, blanks unknown facts and neutralizes spreadsheet formula text. Native PDF/XLSX artifacts, optional receipt delivery and provider-specific refunds remain; CSV is not a tax invoice.
 - [ ] **H10 — Dual tariff and transparent monthly bill (Partial).** Time-qualified tariff splits and bill UI; supplied rates must be approved.
 - [ ] **H11 — Low credit percentage, zero and restored allowance loop (Partial).** Configurable percentage reference; qualified local cutoff/restore receipts and user warnings.
-- [ ] **H12 — Days-left estimate and reminders (Partial).** Measured-coverage pace estimate and dedicated administrative reminder actions.
+- [ ] **H12 — Days-left estimate and reminders (Partial).** Configured measured-coverage pace estimate added locally; policy approval, dedicated administrative reminder actions and real Auth/schema concurrency remain.
 
 ### I. Shared housing with a central meter
 
