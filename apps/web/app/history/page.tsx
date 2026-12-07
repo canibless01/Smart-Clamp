@@ -1,4 +1,5 @@
 "use client";
+import ManualMeterReadings from "@/components/ManualMeterReadings";
 import {historyWindow,type HistoryWindow} from "@/lib/history-window";
 import {historyChannels} from "@/lib/history-channels";
 import UsageComparison from "@/components/UsageComparison";
@@ -89,16 +90,19 @@ export default function Page() {
             <SupplyHistory deviceId={chosenId}/>
             <UsageComparison deviceId={chosenId}/>
             {windowReady&&<Readings key={chosenId} id={chosenId} manifest={chosen?.channel_manifest} initialRange={linkedWindow&&linkedWindow.deviceId===chosenId?{from_ms:linkedWindow.from_ms,to_ms:linkedWindow.to_ms}:{}} />}
-            <div className="resource-actions"><a className="btn btn-secondary" href="/meters/readings">Manual meter readings</a><a className="btn btn-secondary" href="/reports">Create a signed report or CSV export</a></div>
+            <ManualMeterReadings />
+            <div className="resource-actions"><a className="btn btn-secondary" href="/reports">Create a signed report or CSV export</a></div>
           </>
         ) : (
+          <>
+          <ManualMeterReadings />
           <div className="workspace-empty">
             <h2>No device measurements yet.</h2>
-            <a className="btn btn-secondary" href="/meters/readings">Manual meter readings</a>
             <a className="btn btn-primary" href="/devices/link">
               Link SmartClamp
             </a>
           </div>
+          </>
         )
       }}
     </RecordWorkspace>

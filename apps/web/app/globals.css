@@ -4155,3 +4155,5 @@ tr:last-child td {
 .readings-glossary { display: grid; gap: 1rem; margin: 1.5rem 0; }
 .readings-glossary dt { font-weight: 700; }
 .readings-glossary dd { margin: .25rem 0 0; }
+
+.overview-note.channel-note { color: #354b37; }

@@ -19,6 +19,7 @@ paths['/billing/allocation-reviews']['get']['parameters']=[{'name':'before','in'
 paths['/users/me/billing-export.csv']['get']['parameters']=[{'name':'kind','in':'query','schema':{'type':'string','enum':['electricity','platform','shared'],'default':'electricity'}}]
 paths['/users/me/billing-export.csv']['get']['responses']['200']={'description':'Complete private own-account CSV with exact integer mWh/kobo, empty unknown fields and spreadsheet-safe text. Not a tax invoice or meter-balance report.','content':{'text/csv':{'schema':{'type':'string'}}}}
 paths['/users/me/subscription/charges']['get']['parameters'] = [{'name':'before','in':'query','schema':{'type':'string','maxLength':128},'description':'Previous next_cursor from this account’s verified charge history; another account’s reference returns not found.'}]
+paths['/devices/{device_id}/trust']['get']['parameters'].append({'name':'chain_cursor','in':'query','schema':{'type':'string','maxLength':1024},'description':'Next bounded chain page; scope is rechecked. A page is not whole-chain or metrology verification.'})
 paths['/devices/{device_id}/events']['get']['parameters'] += [
     {'name':'limit','in':'query','schema':{'type':'integer','minimum':1,'maximum':100,'default':50}},
     {'name':'cursor','in':'query','schema':{'type':'string','maxLength':2048},'description':'Opaque page reference bound to device/date filters. Each page rechecks current scope.'},
@@ -52,7 +53,8 @@ body('/meters/validate','post',{'meter_number':{'type':'string','pattern':'^[0-9
 body('/meters/link','post',{'meter_number':{'type':'string','pattern':'^[0-9]{6,20}$'},'service_id':string},['meter_number'])
 body('/meters/{linked_meter_id}/manual-reading','post',{'reading_kwh':{'oneOf':[{'type':'string','pattern':r'^[0-9]{1,12}(\.[0-9]{1,6})?$'},{'type':'integer','minimum':0,'maximum':999999999999}]},'recorded_at':{'type':'string','format':'date-time'}},['reading_kwh','recorded_at'])
 paths['/meters/{linked_meter_id}/manual-reading']['post']['parameters'].append({'name':'Idempotency-Key','in':'header','required':True,'schema':{'type':'string','maxLength':128},'description':'Reuse for the same entry after an uncertain response.'})
-paths['/meters/{linked_meter_id}/manual-reading']['get']['description']='Own meter only; up to 50 most recent customer-entered cumulative readings, explicitly manual. No usage or live balance is inferred.'
+paths['/meters/{linked_meter_id}/manual-reading']['get']['description']='Own meter only; cursor-paged customer-entered cumulative readings, explicitly manual. No usage or live balance is inferred.'
+paths['/meters/{linked_meter_id}/manual-reading']['get']['parameters'].append({'name':'cursor','in':'query','schema':{'type':'string','maxLength':1024},'description':'Next page reference bound to this meter; ownership is rechecked on every page.'})
 
 body('/payments/quotes','post',{'destination_token':string,'amount_kobo':{'type':'integer','minimum':100,'maximum':100000000},'utility_type':{'type':'string','enum':['electricity']}},['destination_token','amount_kobo'])
 body('/payments/checkout','post',{'quote_id':uid,'payer_email':{'type':'string','format':'email'},'return_path':string},['quote_id','payer_email'])

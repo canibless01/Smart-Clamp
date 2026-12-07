@@ -1,5 +1,6 @@
 "use client";
 import PowerControlPanel from "./PowerControlPanel";
+import ManualMeterReadings from "./ManualMeterReadings";
 import {useWorkspaceLive} from "./WorkspaceLiveProvider";
 import { hasSession } from "@/lib/session";
 import { useState, useEffect, useCallback, useRef } from "react";
@@ -19,6 +20,7 @@ export default function OverviewDashboard({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [auth, setAuth] = useState(false);
+  const [manualOpen,setManualOpen]=useState(false);
   const activeRequest = useRef<AbortController|null>(null);
   const accessBlocked = useRef(false);
   const load = useCallback(async (quiet=false) => {
@@ -63,6 +65,7 @@ export default function OverviewDashboard({
   const watts = measured?.value ?? data?.live_watts ?? null;
   const relay = device?.relay;
   const relayAge=relay?.observed_at?Date.now()-Date.parse(relay.observed_at):NaN,relayFresh=Number.isFinite(relayAge)&&relayAge>=0&&relayAge<180000,channels=device?.channel_manifest?.channels;
+  const missingChannels = channels && typeof channels==='object' && !Array.isArray(channels) ? ([['voltage_v','voltage'],['current_a','current'],['power_w','real power'],['energy_kwh_cum','cumulative energy']] as const).filter(([key])=>!Object.prototype.hasOwnProperty.call(channels,key)).map(([,label])=>label) : [];
   const trendMetrics = ([['voltage_v','voltage'],['current_a','current'],['power_w','power']] as const).filter(([key])=>!channels||channels[key]).map(([,metric])=>metric);
   const hasControl =
     fresh &&
@@ -152,7 +155,9 @@ export default function OverviewDashboard({
                   </div>
                 )}
                 {device?.capabilities?.includes('relay')&&(device.access?.can_control===true||device.controls?.can_request===true)&&<PowerControlPanel context={data} deviceId={device.id}/>}
-                <SupplyFlow hasRelay={device?.capabilities?.includes('relay')===true} supply={fresh ? device?.supply_state : 'unknown'} relay={relayFresh ? relay?.observed ?? null : null} power={readingStatus==='fresh' ? watts : null}/>
+                {device&&missingChannels.length>0&&<p className="overview-note channel-note">The current device declaration does not include {missingChannels.join(', ')}. This is a declaration, not independent confirmation of fitted or calibrated sensors.</p>}
+                {device&&!channels&&<p className="overview-note channel-note">No channel declaration is available. Unavailable readings do not confirm which sensors are fitted.</p>}
+                {!!device&&<><SupplyFlow hasRelay={device?.capabilities?.includes('relay')===true} supply={fresh ? device?.supply_state : 'unknown'} relay={relayFresh ? relay?.observed ?? null : null} power={readingStatus==='fresh' ? watts : null}/>
                 <div className="grid-12 overview-metrics">
                   <div style={{ gridColumn: "span 4" }}>
                     <WalletCard
@@ -219,7 +224,8 @@ export default function OverviewDashboard({
                       </p>
                     </div>
                   </div>
-                </div>
+                </div></>}
+                <details className="card" onToggle={e=>setManualOpen(e.currentTarget.open)}><summary>Manual meter records</summary>{manualOpen&&<ManualMeterReadings />}</details>
               </>
             )
           )}

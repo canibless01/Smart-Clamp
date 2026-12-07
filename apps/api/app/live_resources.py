@@ -268,12 +268,13 @@ def manual_reading(linked_meter_id):
 @bp.get('/api/v1/meters/<linked_meter_id>/manual-reading')
 @authenticated
 def manual_reading_history(linked_meter_id):
-    if request.args:raise DomainError('validation_error','Manual reading history does not accept filters.')
+    from .manual_reading_pages import decode_cursor,page as reading_page
+    meter=uuid_string(linked_meter_id);anchor,at,rid=decode_cursor(str(meter))
     with transaction() as c:
-        if not one(c,'SELECT id FROM linked_meters WHERE id=:id AND owner_id=:uid',id=uuid_string(linked_meter_id),uid=g.actor['id']):raise DomainError('not_found','Meter not found.',404)
-        paired=bool(one(c,"SELECT id FROM devices WHERE linked_meter_id=:id AND profile='ir_reader' LIMIT 1",id=linked_meter_id))
-        result=rows(c,"SELECT id,reading_kwh,recorded_at,created_at FROM manual_readings WHERE linked_meter_id=:id AND entered_by=:uid ORDER BY recorded_at DESC,id DESC LIMIT 51",id=linked_meter_id,uid=g.actor['id'])
-    return jsonify(items=[{**r,'source':'manual'} for r in result[:50]],older_readings_not_shown=len(result)>50,manual_entry_available=not paired,
+        if not one(c,'SELECT id FROM linked_meters WHERE id=:id AND owner_id=:uid',id=meter,uid=g.actor['id']):raise DomainError('not_found','Meter not found.',404)
+        paired=bool(one(c,"SELECT id FROM devices WHERE linked_meter_id=:id AND profile='ir_reader' LIMIT 1",id=meter))
+        result=reading_page(c,str(meter),g.actor['id'],anchor,at,rid)
+    return jsonify(**result,manual_entry_available=not paired,
         qualification='Customer-entered cumulative readings are not independently verified or live meter balance. No usage is calculated.')
 
 def manage_viewers(c,device_id):

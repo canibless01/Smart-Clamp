@@ -34,6 +34,22 @@ class ManualReadingPostgres(unittest.TestCase):
      self.assertEqual(denied.exception.status,404)
      with app.test_request_context(path):
       g.actor={'id':owner};result=manual_reading_history.__wrapped__(meter).get_json();self.assertEqual(len(result['items']),1);self.assertEqual(result['items'][0]['source'],'manual');self.assertTrue(result['manual_entry_available'])
+     c.execute(text("INSERT INTO manual_readings(linked_meter_id,entered_by,reading_kwh,recorded_at) SELECT :meter,:owner,n,'2025-01-01T00:00:00Z'::timestamptz FROM generate_series(1,55) n"),{'meter':meter,'owner':owner})
+     with app.test_request_context(path):
+      g.actor={'id':owner};first_page=manual_reading_history.__wrapped__(meter).get_json()
+     self.assertEqual(len(first_page['items']),50);self.assertTrue(first_page['next_cursor'])
+     with app.test_request_context(path,query_string={'cursor':first_page['next_cursor']}):
+      g.actor={'id':owner};second_page=manual_reading_history.__wrapped__(meter).get_json()
+     self.assertEqual(len(second_page['items']),6);self.assertIsNone(second_page['next_cursor'])
+     self.assertFalse({x['id'] for x in first_page['items']} & {x['id'] for x in second_page['items']})
+     with app.test_request_context(path,query_string={'cursor':first_page['next_cursor']}):
+      g.actor={'id':other}
+      with self.assertRaises(DomainError) as denied:manual_reading_history.__wrapped__(meter)
+      self.assertEqual(denied.exception.status,404)
+     with app.test_request_context(path,query_string={'cursor':'not-a-cursor'}):
+      g.actor={'id':owner}
+      with self.assertRaises(DomainError) as invalid:manual_reading_history.__wrapped__(meter)
+      self.assertEqual(invalid.exception.code,'invalid_cursor')
      c.execute(text("INSERT INTO devices VALUES (:id,:meter,'ir_reader')"),{'id':other,'meter':meter})
      with app.test_request_context(path):
       g.actor={'id':owner};self.assertFalse(manual_reading_history.__wrapped__(meter).get_json()['manual_entry_available'])

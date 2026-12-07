@@ -13,7 +13,7 @@ test('dashboard marks old and invalid observation times without calling them liv
     return route.fulfill({ json: path.endsWith('/alerts') ? { items: [] } : path.endsWith('/preferences') ? { value: {} } : data });
   });
   await page.goto('/dashboard/homeowner');
-  const note = page.locator('.overview-note');
+  const note = page.locator('.overview-note:not(.channel-note)');
   await expect(note).toContainText('Last reported observation:');
   await expect(note.locator('time')).toHaveAttribute('datetime', '2020-01-02T12:00:00Z');
   await expect(note).toContainText('not confirmed live readings');
