@@ -8,9 +8,9 @@ Device-channel checkpoint: the NodeMCU now emits a signed current/heartbeat decl
 
 Complete owner-requested inventory: [all 224 requirements and their remaining work](FULL-REMAINING-2026-12-04.md). [First-device walkthrough](FIRST-SMARTCLAMP-WALKTHROUGH.md), [hardware costing](hardware/COSTING-BOM-2026-12-04.md), [ESP boundary](ESP-CONNECTION-STATUS-2026-12-04.md), and [SQL-chat catch-up](deployment/SQL-CHAT-CATCHUP-2026-12-04.md).
 
-Connection help checkpoint: the public check now uses the unauthenticated API health endpoint, distinguishes unavailable and invalid responses, and does not infer device or electricity state. See [verification](verification/2026-12-05-connection-help.md). O04 remains Partial because device-specific and supply diagnostics are not implemented.
+Connection help checkpoint: the public check now uses the unauthenticated API health endpoint, distinguishes unavailable and invalid responses, and does not infer device or electricity state. See [verification](verification/2026-12-05-connection-help.md). O04 now also has an optional scoped last-contact lookup; current connectivity and supply remain unconfirmed.
 
-Latest batches: A08 is locally Built after disposable PostgreSQL and mocked browser checks. K03 has a bounded scoped reading-chain check; S07 has own-meter manual entry and recent history. Both remain Partial; see their verification files for missing features and unrun full Auth tests. No migration or live change was made.
+Latest batches: A08 is locally Built after disposable PostgreSQL and mocked browser checks. K03 has scoped paged reading-chain checks; S07 has own-meter manual entry and paged history. Both remain Partial; see their verification files for missing features and unrun full Auth tests. No migration or live change was made.
 
 ## Current facts
 
@@ -105,8 +105,8 @@ Every non-Built Launch requirement is listed below; Partial items include remain
 - [x] **D05 — Historical charts, counter labels and exact readings (Built).** Stable scoped pagination, Lagos date filtering, keyboard-accessible page zoom, exact readings, measured equal-period comparisons with explicit unknown coverage, and observed-time alert drill-down links are implemented. Deployed real-account/hardware acceptance remains; no missing interval is estimated.
 - [ ] **D07 — Source-backed peaks, daily/monthly energy and typical-hour comparison (Partial).** Complete aggregation/coverage and comparison UI without inventing gaps.
 - [ ] **D08 — First-link onboarding/checklist and sensory sequence (Partial).** Real account first-run state, checklist persistence and reported-data-only welcome progression.
-- [ ] **D09 — Unified meter-only, clamp-only and combined account view (Partial).** Meter-only history/manual entries in one source-aware dashboard; no voltage/relay invented for meter-only accounts.
-- [ ] **D10 — Capability-specific voltage/current absence states (Partial).** Audit every unsupported sensor tile and show unavailable once; never infer fitted hardware.
+- [ ] **D09 — Unified meter-only, clamp-only and combined account view (Partial).** Manual meter records now appear in history and overview alongside device data, without fabricating measurements. Optical-reader data, complete unified source-aware analytics and deployed acceptance remain.
+- [ ] **D10 — Capability-specific voltage/current absence states (Partial).** Overview and history explain undeclared channels without inferring hardware. Audit the remaining sensor surfaces and qualify fitted hardware.
 
 ### E. Relay control and actuation integrity
 
@@ -168,7 +168,7 @@ Every non-Built Launch requirement is listed below; Partial items include remain
 
 ### K. Signals, reconciliation and investigation
 
-- [ ] **K03 — Reading hash chain and integrity surface (Partial).** Bounded scoped integrity check and device UI are implemented. Full chain traversal, independently anchored head and report integration remain unimplemented; live Auth and device acceptance remain.
+- [ ] **K03 — Reading hash chain and integrity surface (Partial).** Scoped chain pages with cross-page link checks are implemented, without a whole-chain verdict. Independent anchoring, report integration and live Auth/device acceptance remain.
 - [ ] **K04 — Topology chain with aligned numbers/coverage (Partial).** Qualified building incoming/branch values and evidence are implemented. Full transformer/pole/building/room chain, source provisioning and multi-level break visualisation remain unimplemented.
 - [ ] **K06 — Relay/current and zero-balance correlation (Missing).** Qualified feedback/current/time alignment; missing source stays unknown.
 - [ ] **K07 — Partial bypass and neighbour-pattern review (Missing).** Validated statistical flags, no suspect naming, contested period and inspection flow.
@@ -196,7 +196,7 @@ Every non-Built Launch requirement is listed below; Partial items include remain
 ### O. Public site, help and access
 
 - [ ] **O02 — Plans and hardware-required/available disclosures (Partial).** Wire configured products/entitlements; do not sell unimplemented features.
-- [ ] **O04 — Connection help and service connectivity test (Partial).** Browser-to-API health check and browser/device/supply explainer are implemented; device-specific diagnostics, independently confirmed supply and deployed proxy/API acceptance remain outstanding.
+- [ ] **O04 — Connection help and service connectivity test (Partial).** Browser/API check and an optional account-scoped last device contact lookup are implemented. Current device/supply diagnostics and deployed proxy/API acceptance remain unverified.
 - [ ] **O05 — Installation, safety, glossary and FAQ help (Partial).** Public readings glossary and installation link are implemented. Approved electrical safety copy and qualified device-specific installation instructions remain outstanding.
 - [ ] **O07 — Hardware/IR installation request and cancellation (Partial).** Scheduling, installer contact, retrofit type, warranty and completion flow.
 - [ ] **O09 — Legal pages, footer and data-rights requests (Partial).** Approved final legal copy, retention/export/deletion workflow.
@@ -229,7 +229,7 @@ Every non-Built Launch requirement is listed below; Partial items include remain
 
 - [ ] **S04 — Bank transfer with attributable device reference (Partial).** Actual provider-issued bank details and reference reconciliation; no fabricated account number.
 - [ ] **S06 — IR supported-meter reading and setup (Partial).** Qualified optical protocol/reader HAL and source-aware meter history.
-- [ ] **S07 — Manual meter reading with photo provenance (Partial).** Own-meter manual entry and recent labelled history are implemented, with idempotent retry and a paired-reader guard. Photo provenance, stable older-history pagination, dispute/report propagation and live Auth/reader acceptance remain.
+- [ ] **S07 — Manual meter reading with photo provenance (Partial).** Owner-only manual entry and cursor-paged labelled history are implemented with idempotent retry and a paired-reader guard. Photo provenance, dispute/report propagation, pairing concurrency and live Auth/reader acceptance remain.
 
 ### T. Utility and NEPA workspace
 
