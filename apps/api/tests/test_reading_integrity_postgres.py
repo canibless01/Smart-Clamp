@@ -33,3 +33,30 @@ class ReadingIntegrityPostgres(unittest.TestCase):
                     result=reading_integrity(c,{'id':'actor'},{'id':dev})
                 self.assertEqual(result['checked_entries'],4);self.assertEqual(result['status'],'consistent')
         finally:engine.dispose()
+
+    def test_paging_anchor_boundaries_and_scope_recheck(self):
+        from app.db import DomainError
+        url=os.environ['SMARTCLAMP_INTEGRITY_TEST_DATABASE_URL'].replace('postgresql://','postgresql+psycopg://',1)
+        engine=create_engine(url);dev='00000000-0000-0000-0000-000000000001'
+        try:
+            with engine.begin() as c:
+                c.execute(text('CREATE TEMP TABLE readings (id uuid PRIMARY KEY,device_id uuid,clock_quality text,occurred_at_ms bigint,import_mwh bigint) ON COMMIT DROP'))
+                c.execute(text('CREATE TEMP TABLE usage_event_chain (id bigint,reading_id uuid,device_id uuid,chain_hash text,prev_hash text) ON COMMIT DROP'))
+                def insert(n,prev):
+                    rid=f'00000000-0000-0000-0000-{n:012d}';r=record(rid,prev,at=n*1000)
+                    c.execute(text("INSERT INTO readings VALUES (:id,:dev,'trusted',:at,0)"),dict(id=rid,dev=dev,at=n*1000))
+                    c.execute(text('INSERT INTO usage_event_chain VALUES (:n,:id,:dev,:hash,:prev)'),dict(n=n,id=rid,dev=dev,hash=r['chain_hash'],prev=r['prev_hash']))
+                    return r['chain_hash']
+                prev=None
+                for n in range(1,106):prev=insert(n,prev)
+                with patch('app.reading_integrity.reading_since',return_value=None):
+                    first=reading_integrity(c,{'id':'actor'},{'id':dev});self.assertEqual(first['checked_entries'],100);self.assertTrue(first['next_cursor']);self.assertEqual(first['status'],'consistent')
+                    insert(106,prev)
+                    second=reading_integrity(c,{'id':'actor'},{'id':dev},first['next_cursor']);self.assertEqual(second['checked_entries'],5);self.assertIsNone(second['next_cursor']);self.assertTrue(second['starts_at_genesis'])
+                    c.execute(text("UPDATE usage_event_chain SET chain_hash=repeat('0',64) WHERE id=6"))
+                    bad=reading_integrity(c,{'id':'actor'},{'id':dev});self.assertEqual(bad['status'],'mismatch') # boundary lookahead
+                with patch('app.reading_integrity.reading_since',return_value=datetime.fromtimestamp(7,tz=timezone.utc)):
+                    with self.assertRaises(DomainError):reading_integrity(c,{'id':'actor'},{'id':dev},first['next_cursor'])
+                with patch('app.reading_integrity.reading_since',return_value=None):
+                    with self.assertRaises(DomainError):reading_integrity(c,{'id':'actor'},{'id':dev},'not-a-cursor')
+        finally:engine.dispose()

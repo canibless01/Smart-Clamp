@@ -20,9 +20,10 @@ def visible_signals(c,d,signal_id=None):
 @authenticated
 def trust(device_id):
     with transaction() as c:
+        if set(request.args)-{'chain_cursor'} or len(request.args.getlist('chain_cursor'))>1:raise DomainError('validation_error','Use one chain page reference.')
         d=device(c,g.actor,device_id);signals=visible_signals(c,d)
         from .reading_integrity import reading_integrity
-        integrity=reading_integrity(c,g.actor,d)
+        integrity=reading_integrity(c,g.actor,d,request.args.get('chain_cursor'))
         occupancy=one(c,'SELECT tenant_id FROM occupancies WHERE room_id=:room AND end_at IS NULL',room=d['room_id'])
         can_request=(str(occupancy['tenant_id'])==g.actor['id']) if occupancy else str(d['owner_id'])==g.actor['id']
     return jsonify(items=signals,reading_integrity=integrity,can_request_review=can_request,limitations=['A signed device signal is evidence of what the device reported, not proof of theft.',

@@ -20,3 +20,13 @@ for(const width of [390,768,1440]) {
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  });
 }
+test('chain traversal rechecks access and removes evidence on denial',async({page})=>{
+ await page.addInitScript(()=>localStorage.setItem('smartclamp_token','ui-contract-token'));let deny=false;
+ await page.route('**/api/v1/**',route=>{const url=new URL(route.request().url());
+  if(url.pathname.endsWith('/trust'))return deny?route.fulfill({status:404,json:{message:'Access changed'}}):route.fulfill({json:{items:[],can_request_review:false,reading_integrity:{status:url.searchParams.has('chain_cursor')?'mismatch':'consistent',checked_entries:url.searchParams.has('chain_cursor')?5:100,has_more_visible_entries:!url.searchParams.has('chain_cursor'),next_cursor:url.searchParams.has('chain_cursor')?null:'older-ref',limited_access_period:false,unchained_readings_present:false,qualification:'Only this page was checked, not the entire chain.'}}});
+  if(url.pathname.endsWith('/devices/'+id))return route.fulfill({json:{id,profile:'house_full',install_state:'pending',calibration_status:'unknown',capabilities:[],can_manage_viewers:false}});
+  return route.fulfill({json:{value:{},items:[],authorized_context:{id:'actor',role:'homeowner'},devices:[],allowed_actions:[]}});
+ });
+ await page.goto('/devices/'+id);await page.getByRole('button',{name:'Older chain entries'}).click();await expect(page.getByText('A mismatch was found in the checked entries; request a review.')).toBeVisible();await expect(page.getByText('Page 2; each page is checked separately',{exact:false})).toBeVisible();
+ deny=true;await page.getByRole('button',{name:'Newer chain entries'}).click();await expect(page.getByText('Access changed')).toBeVisible();await expect(page.getByText('A mismatch was found in the checked entries; request a review.')).toHaveCount(0);
+});
