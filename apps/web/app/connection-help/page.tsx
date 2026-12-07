@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import PublicShell from "@/components/PublicShell";
+import ConnectionDeviceCheck from "@/components/ConnectionDeviceCheck";
 import Icon from "@/components/Icon";
 import Link from "next/link";
 import { API_BASE } from "@/lib/api";
@@ -99,6 +100,7 @@ export default function Page() {
             )}
           </div>
         </section>
+        <ConnectionDeviceCheck />
         <div className="quiet-note">
           <Icon name="help" />
           <p>
